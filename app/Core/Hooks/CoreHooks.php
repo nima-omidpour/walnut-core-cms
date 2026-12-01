@@ -22,6 +22,9 @@ final class CoreHooks
     /** Action. A module was disabled. Arguments: string $name. */
     public const MODULE_DISABLED = 'module.disabled';
 
+    /** Action. Settings in a group changed. Arguments: string $group, list<string> $changedKeys (never the values). */
+    public const SETTINGS_UPDATED = 'settings.updated';
+
     /**
      * @return array<string, string> constant name => hook name
      */

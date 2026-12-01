@@ -38,3 +38,4 @@ The core fires these hooks through the constants in `App\Core\Hooks\CoreHooks`. 
 | `modules.loaded` | action | `array<string, ModuleManifest> $modules` | All enabled modules have been loaded during boot |
 | `module.enabled` | action | `ModuleManifest $module` | A module was enabled (`EnableModule`, `module:enable`) |
 | `module.disabled` | action | `string $name` | A module was disabled (`DisableModule`, `module:disable`) |
+| `settings.updated` | action | `string $group`, `list<string> $changedKeys` | Settings in a group changed. Only key names are passed, never values, because values can be secrets |

@@ -32,7 +32,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 ## Overview
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
-| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 5/17 |
+| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 6/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 20 | 2 / 9 / 9 | 0/20 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
@@ -78,7 +78,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** Unit: priority ordering, equal priorities keep registration order, filters chain and return the changed value, removing a hook, a listener exception does not swallow others. A test that every documented core hook name is fired somewhere
   - **Frontend tests:** n/a
 
-- [ ] **0.6 Settings system** · 🔵 _Sonnet 5.5_ · Effort **M**
+- [x] **0.6 Settings system** · 🔵 _Sonnet 5.5_ · Effort **M**
   - Typed settings groups stored in settings table, cached, with validation
   - Registry so modules add their own groups
   - **Backend tests:** Unit: casting per setting type, validation rejects bad values, defaults when unset. Feature: cache is cleared on update; a module-registered group appears in the registry
