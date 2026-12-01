@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Api\ApiServiceProvider;
 use App\Core\Auth\AuthServiceProvider;
 use App\Core\Hooks\HookServiceProvider;
 use App\Core\Modules\ModuleServiceProvider;
@@ -12,6 +13,7 @@ return [
     HookServiceProvider::class,
     SettingsServiceProvider::class,
     ModuleServiceProvider::class,
+    ApiServiceProvider::class,
     AuthServiceProvider::class,
     UsersServiceProvider::class,
 ];

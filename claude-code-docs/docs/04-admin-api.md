@@ -21,9 +21,9 @@ Every controller action calls a Policy. Permissions are named `module.action` (`
 | URLs | Plural nouns: `/entries`, `/entries/{id}`, `/entries/{id}/publish`, `/media`, `/menus/{id}/items` |
 | Methods | GET read, POST create or action, PATCH partial update, DELETE (soft) delete |
 | Filtering, sorting, includes | `?filter[status]=draft&filter[type]=post&sort=-published_at&include=author,terms` |
-| Pagination | `?page[number]=2&page[size]=25`; response `meta` with total, `links` with next/prev |
+| Pagination | `?page[number]=2&page[size]=25` (default 25, max 100); response `meta` `{ current_page, per_page, total, last_page }` and `links` `{ prev, next }` that keep the filters and sort |
 | Response body | `{ "data": ..., "meta": ... }`; resources typed by laravel-data |
-| Errors | 422 `{ message, errors: { field: [..] } }`; 401 (not logged in), 403, 404, 409, 419 (CSRF/session expired), 423 (password confirmation required), 429 (rate limited, with `Retry-After`) with `message`; machine `code` for client handling. Production errors never include stack traces, SQL or file paths |
+| Errors | Always `{ message, code }`, plus `errors: { field: [..] }` for 422. Codes: 400 `invalid_query` (unknown filter, sort or include), 401 `unauthenticated` / `session_expired`, 403 `forbidden` / `privilege_escalation`, 404 `not_found`, 405 `method_not_allowed`, 409 `edit_conflict` (with `current_updated_at`), 419 `csrf_token_mismatch`, 422 `validation_failed`, 423 `password_confirmation_required`, 429 `too_many_requests` (with `Retry-After`), 500 `server_error`. Production errors never include stack traces, SQL, file paths or class names. See ADR 0004 |
 | Input | Validated through Form Requests / laravel-data only; unknown fields are ignored, never mass-assigned; sort, filter and include names are allow-listed per endpoint |
 | Secrets | Secret fields (SMTP password, API keys) are write-only: responses return `has_value: true`, never the value |
 | Concurrency | Client sends back `updated_at` on save; 409 if someone else saved in between |

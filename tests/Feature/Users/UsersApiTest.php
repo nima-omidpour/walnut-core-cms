@@ -103,7 +103,7 @@ describe('listing', function () {
         expect($asc->json('data.*.name'))->toBe(['Aaron', 'Zed'])
             ->and($desc->json('data.*.name'))->toBe(['Zed', 'Aaron']);
 
-        $browser->json('GET', '/api/admin/v1/users', ['sort' => 'password'])->assertStatus(422)->assertJsonValidationErrors('sort');
+        $browser->json('GET', '/api/admin/v1/users', ['sort' => 'password'])->assertStatus(400)->assertJsonPath('code', 'invalid_query');
     });
 
     it('validates paging', function () {

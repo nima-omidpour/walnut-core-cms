@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Api\Exceptions\ApiExceptionRenderer;
 use App\Core\Auth\Http\Middleware\EnforceSessionTimeouts;
 use App\Core\Auth\Http\Middleware\RequirePasswordConfirmation;
 use App\Core\Auth\Http\Middleware\TrustConfiguredProxies;
@@ -37,6 +38,10 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*', 'admin/*') || $request->expectsJson(),
+            fn (Request $request) => ApiExceptionRenderer::applies($request),
         );
+
+        // One error format with machine codes for the admin API (docs/04); never a stack trace
+        // unless APP_DEBUG is on.
+        $exceptions->render(fn (Throwable $e, Request $request) => ApiExceptionRenderer::render($e, $request));
     })->create();

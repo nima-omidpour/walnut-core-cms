@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Users\Actions;
 
+use App\Core\Api\Exceptions\EditConflict;
+use App\Core\Api\Support\OptimisticLock;
 use App\Core\Auth\Notifications\PasswordChangedNotification;
 use App\Core\Auth\Support\UserSessions;
 use App\Core\Users\Exceptions\LastSuperAdmin;
@@ -32,8 +34,9 @@ final class UpdateUser
     ) {}
 
     /**
-     * @param  array{name?: string, email?: string, mobile?: string|null, locale?: string, password?: string, is_active?: bool, roles?: list<int>}  $data  validated input
+     * @param  array{name?: string, email?: string, mobile?: string|null, locale?: string, password?: string, is_active?: bool, roles?: list<int>, updated_at?: string|null}  $data  validated input
      *
+     * @throws EditConflict when updated_at is given and the user changed since
      * @throws PrivilegeEscalation
      * @throws LastSuperAdmin
      */
@@ -66,6 +69,12 @@ final class UpdateUser
         $passwordChange = isset($data['password']);
 
         $this->database->transaction(function () use ($target, $data, $roles, $rolesChange, $passwordChange): void {
+            // Refuse to overwrite a save that happened after the client loaded the user (409).
+            OptimisticLock::check(
+                User::query()->lockForUpdate()->findOrFail($target->id),
+                $data['updated_at'] ?? null,
+            );
+
             $attributes = array_intersect_key($data, array_flip(['name', 'email', 'mobile', 'locale', 'is_active']));
             if ($passwordChange) {
                 $attributes['password'] = $data['password'];

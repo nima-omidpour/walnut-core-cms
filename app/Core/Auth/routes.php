@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Api\AdminApi;
 use App\Core\Auth\Http\Controllers\AuthController;
 use App\Core\Auth\Http\Controllers\MeController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,6 @@ Route::middleware('web')->prefix('admin')->name('admin.')->group(function (): vo
     });
 });
 
-Route::middleware(['api', 'auth:sanctum'])->prefix('api/admin/v1')->name('admin.api.')->group(function (): void {
+AdminApi::routes(function (): void {
     Route::get('me', MeController::class)->name('me');
 });

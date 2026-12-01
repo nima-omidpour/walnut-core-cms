@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Core\Users\Http\Resources;
 
+use App\Core\Api\Http\Resources\ApiResource;
 use App\Core\Users\Models\Role;
 use App\Core\Users\Support\RoleUserCounts;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
-final class RoleResource extends JsonResource
+final class RoleResource extends ApiResource
 {
     /**
      * @return array<string, mixed>
@@ -36,6 +36,7 @@ final class RoleResource extends JsonResource
             'permissions' => $permissions,
             'users_count' => $usersCount,
             'created_at' => $role->created_at?->toIso8601String(),
+            'updated_at' => $role->updated_at?->toIso8601String(),
         ];
     }
 }

@@ -32,7 +32,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 ## Overview
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
-| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 8/17 |
+| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 9/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 20 | 2 / 9 / 9 | 0/20 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
@@ -108,7 +108,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** Unit: each Policy per role. Feature: users and roles API CRUD, filters, pagination, 401/403/422; privilege escalation rejected (granting a permission you lack, editing a higher role, removing the last Super Admin); route-walking permission-matrix test; seeders create the four roles
   - **Frontend tests:** n/a (screens come in 0.15)
 
-- [ ] **0.9 Admin API foundation** · 🟣 _Opus 5.5_ · Effort **M**
+- [x] **0.9 Admin API foundation** · 🟣 _Opus 5.5_ · Effort **M**
   - /api/admin/v1 route group, response envelope, error format with machine codes, query-builder filters/sort/includes, pagination meta, 409 conflict handling, Scramble OpenAPI at /docs/api (permission-gated in production)
   - 401/419/423/429 error codes
   - Production errors never leak stack traces

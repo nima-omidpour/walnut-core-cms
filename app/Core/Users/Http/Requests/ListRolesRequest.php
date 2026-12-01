@@ -4,28 +4,18 @@ declare(strict_types=1);
 
 namespace App\Core\Users\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use App\Core\Api\Http\Requests\ListRequest;
 
 /**
  * GET /roles?filter[search]=&sort=-level&page[number]=&page[size]=
+ * Filter and sort names are allow-listed in RoleController::index (unknown ones: 400).
  */
-final class ListRolesRequest extends FormRequest
+final class ListRolesRequest extends ListRequest
 {
-    public const SORTS = ['name', 'level', 'created_at'];
-
-    /**
-     * @return array<string, list<mixed>>
-     */
-    public function rules(): array
+    protected function filterRules(): array
     {
         return [
-            'filter' => ['sometimes', 'array'],
             'filter.search' => ['sometimes', 'nullable', 'string', 'max:100'],
-            'sort' => ['sometimes', 'string', Rule::in([...self::SORTS, ...array_map(fn (string $s): string => '-'.$s, self::SORTS)])],
-            'page' => ['sometimes', 'array'],
-            'page.number' => ['sometimes', 'integer', 'min:1'],
-            'page.size' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ];
     }
 }

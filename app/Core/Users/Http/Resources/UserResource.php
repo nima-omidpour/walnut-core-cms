@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Core\Users\Http\Resources;
 
+use App\Core\Api\Http\Resources\ApiResource;
 use App\Core\Users\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
-final class UserResource extends JsonResource
+final class UserResource extends ApiResource
 {
     /**
      * @return array<string, mixed>
@@ -38,6 +38,8 @@ final class UserResource extends JsonResource
             ])->all()),
             'last_login_at' => $user->last_login_at?->toIso8601String(),
             'created_at' => $user->created_at?->toIso8601String(),
+            // Send this back with PATCH to get a 409 instead of overwriting someone else's save.
+            'updated_at' => $user->updated_at?->toIso8601String(),
         ];
     }
 }

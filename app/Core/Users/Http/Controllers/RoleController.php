@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Users\Http\Controllers;
 
+use App\Core\Api\Support\Pagination;
 use App\Core\Users\Actions\CreateRole;
 use App\Core\Users\Actions\DeleteRole;
 use App\Core\Users\Actions\UpdateRole;
@@ -14,10 +15,13 @@ use App\Core\Users\Http\Resources\RoleResource;
 use App\Core\Users\Models\Role;
 use App\Core\Users\Support\RoleUserCounts;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 /**
  * Roles API. Authorisation is by the `can:` middleware on each route (RolePolicy); the
@@ -27,24 +31,26 @@ final class RoleController
 {
     public function index(ListRolesRequest $request): AnonymousResourceCollection
     {
-        $filter = (array) $request->input('filter', []);
-        $sort = (string) $request->input('sort', '-level');
-        $descending = str_starts_with($sort, '-');
+        $query = QueryBuilder::for(Role::query()->with('permissions'), $request)
+            ->allowedFilters(
+                AllowedFilter::callback('search', function (Builder $query, mixed $value): void {
+                    $text = is_array($value) ? implode(',', $value) : (string) $value;
+                    $query->where('name', 'like', '%'.addcslashes($text, '%_\\').'%');
+                }),
+            )
+            ->allowedSorts('name', 'level', 'created_at')
+            ->defaultSort('-level')
+            // Permissions are always included; any `include` is unknown and rejected.
+            ->allowedIncludes();
 
-        $roles = Role::query()
-            ->with('permissions')
-            ->when(isset($filter['search']) && $filter['search'] !== '', function ($query) use ($filter): void {
-                $query->where('name', 'like', '%'.addcslashes((string) $filter['search'], '%_\\').'%');
-            })
-            ->orderBy(ltrim($sort, '-'), $descending ? 'desc' : 'asc')
-            ->orderBy('id')
-            ->paginate(
-                perPage: (int) $request->input('page.size', 25),
-                page: (int) $request->input('page.number', 1),
-            );
+        $query->getEloquentBuilder()->orderBy('id');
 
-        $counts = RoleUserCounts::for(array_map(fn (Role $role): int => (int) $role->id, $roles->items()));
-        foreach ($roles->items() as $role) {
+        $roles = Pagination::paginate($query, $request);
+
+        /** @var list<Role> $items */
+        $items = $roles->items();
+        $counts = RoleUserCounts::for(array_map(fn (Role $role): int => (int) $role->id, $items));
+        foreach ($items as $role) {
             $role->setAttribute('users_count', $counts[$role->id] ?? 0);
         }
 

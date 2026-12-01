@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Users\Http\Controllers;
 
+use App\Core\Api\Support\Pagination;
 use App\Core\Users\Actions\CreateUser;
 use App\Core\Users\Actions\DeleteUser;
 use App\Core\Users\Actions\UpdateUser;
@@ -12,10 +13,13 @@ use App\Core\Users\Http\Requests\StoreUserRequest;
 use App\Core\Users\Http\Requests\UpdateUserRequest;
 use App\Core\Users\Http\Resources\UserResource;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 /**
  * Users API. Authorisation is by the `can:` middleware on each route (UserPolicy); the
@@ -25,32 +29,35 @@ final class UserController
 {
     public function index(ListUsersRequest $request): AnonymousResourceCollection
     {
-        $filter = (array) $request->input('filter', []);
-        $sort = (string) $request->input('sort', 'name');
-        $descending = str_starts_with($sort, '-');
+        $query = QueryBuilder::for(User::query()->with('roles'), $request)
+            ->allowedFilters(
+                AllowedFilter::callback('search', function (Builder $query, mixed $value): void {
+                    // The query builder splits values on commas; a search is one string.
+                    $text = is_array($value) ? implode(',', $value) : (string) $value;
+                    $term = '%'.addcslashes($text, '%_\\').'%';
+                    $query->where(fn (Builder $where) => $where
+                        ->where('name', 'like', $term)
+                        ->orWhere('email', 'like', $term)
+                        ->orWhere('mobile', 'like', $term));
+                }),
+                AllowedFilter::callback('role', fn (Builder $query, mixed $value) => $query->whereHas(
+                    'roles',
+                    fn (Builder $roles) => $roles->where('roles.id', (int) $value),
+                )),
+                AllowedFilter::callback('is_active', fn (Builder $query, mixed $value) => $query->where(
+                    'is_active',
+                    filter_var($value, FILTER_VALIDATE_BOOLEAN),
+                )),
+            )
+            ->allowedSorts('name', 'email', 'created_at', 'last_login_at')
+            ->defaultSort('name')
+            // Roles are always included; any `include` is unknown and rejected.
+            ->allowedIncludes();
 
-        $users = User::query()
-            ->with('roles')
-            ->when(isset($filter['search']) && $filter['search'] !== '', function ($query) use ($filter): void {
-                $term = '%'.addcslashes((string) $filter['search'], '%_\\').'%';
-                $query->where(fn ($where) => $where
-                    ->where('name', 'like', $term)
-                    ->orWhere('email', 'like', $term)
-                    ->orWhere('mobile', 'like', $term));
-            })
-            ->when(isset($filter['role']), fn ($query) => $query->whereHas(
-                'roles',
-                fn ($roles) => $roles->where('roles.id', (int) $filter['role']),
-            ))
-            ->when(isset($filter['is_active']), fn ($query) => $query->where('is_active', filter_var($filter['is_active'], FILTER_VALIDATE_BOOLEAN)))
-            ->orderBy(ltrim($sort, '-'), $descending ? 'desc' : 'asc')
-            ->orderBy('id')
-            ->paginate(
-                perPage: (int) $request->input('page.size', 25),
-                page: (int) $request->input('page.number', 1),
-            );
+        // A stable order for equal values, so pages never overlap.
+        $query->getEloquentBuilder()->orderBy('id');
 
-        return UserResource::collection($users);
+        return UserResource::collection(Pagination::paginate($query, $request));
     }
 
     public function show(User $user): UserResource

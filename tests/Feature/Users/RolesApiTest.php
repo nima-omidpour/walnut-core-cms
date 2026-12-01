@@ -49,7 +49,7 @@ describe('listing', function () {
             ->and($sorted->json('data.*.name'))->toBe(['Admin', 'Author'])
             ->and($sorted->json('meta.total'))->toBe(6);
 
-        $browser->json('GET', '/api/admin/v1/roles', ['sort' => 'secret'])->assertStatus(422);
+        $browser->json('GET', '/api/admin/v1/roles', ['sort' => 'secret'])->assertStatus(400)->assertJsonPath('code', 'invalid_query');
     });
 
     it('lists the declared permissions grouped by module', function () {
@@ -57,8 +57,8 @@ describe('listing', function () {
 
         $response = rolesAdmin()->json('GET', '/api/admin/v1/permissions')->assertOk();
 
-        expect($response->json('data.*.module'))->toBe(['Blog', 'Roles', 'Users'])
-            ->and($response->json('data.2.permissions'))->toBe(['users.create', 'users.delete', 'users.update', 'users.view']);
+        expect($response->json('data.*.module'))->toBe(['Blog', 'Roles', 'System', 'Users'])
+            ->and($response->json('data.3.permissions'))->toBe(['users.create', 'users.delete', 'users.update', 'users.view']);
     });
 });
 

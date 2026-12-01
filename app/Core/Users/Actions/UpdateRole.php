@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Users\Actions;
 
+use App\Core\Api\Exceptions\EditConflict;
+use App\Core\Api\Support\OptimisticLock;
 use App\Core\Users\Exceptions\PrivilegeEscalation;
 use App\Core\Users\Models\Role;
 use App\Core\Users\Support\DefaultRoles;
@@ -28,8 +30,9 @@ final class UpdateRole
     ) {}
 
     /**
-     * @param  array{name?: string, level?: int, permissions?: list<string>}  $data  validated input
+     * @param  array{name?: string, level?: int, permissions?: list<string>, updated_at?: string|null}  $data  validated input
      *
+     * @throws EditConflict when updated_at is given and the role changed since
      * @throws PrivilegeEscalation
      */
     public function handle(User $actor, Role $role, array $data): Role
@@ -60,6 +63,12 @@ final class UpdateRole
         }
 
         $this->database->transaction(function () use ($role, $data, $permissions): void {
+            // Refuse to overwrite a save that happened after the client loaded the role (409).
+            OptimisticLock::check(
+                Role::query()->lockForUpdate()->findOrFail($role->id),
+                $data['updated_at'] ?? null,
+            );
+
             if (isset($data['name'])) {
                 $role->name = $data['name'];
             }

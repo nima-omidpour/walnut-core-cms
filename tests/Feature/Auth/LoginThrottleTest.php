@@ -26,7 +26,7 @@ it('throttles an account after 5 attempts in a minute, then lets it try again', 
     browser()->login($user->email, UserFactory::PASSWORD)
         ->assertStatus(429)
         ->assertHeader('Retry-After')
-        ->assertJsonPath('code', 'too_many_attempts');
+        ->assertJsonPath('code', 'too_many_requests');
 
     $this->travel(61)->seconds();
 

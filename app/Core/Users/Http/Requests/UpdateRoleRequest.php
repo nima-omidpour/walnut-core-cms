@@ -24,11 +24,12 @@ final class UpdateRoleRequest extends FormRequest
             'level' => ['sometimes', 'integer', 'min:1', 'max:99'],
             'permissions' => ['sometimes', 'array'],
             'permissions.*' => ['string', 'distinct', Rule::in(app(PermissionRegistry::class)->all())],
+            'updated_at' => ['sometimes', 'nullable', 'date'],
         ];
     }
 
     /**
-     * @return array{name?: string, level?: int, permissions?: list<string>}
+     * @return array{name?: string, level?: int, permissions?: list<string>, updated_at?: string|null}
      */
     public function roleData(): array
     {
@@ -38,7 +39,7 @@ final class UpdateRoleRequest extends FormRequest
             $data['permissions'] = array_values(array_map('strval', $data['permissions']));
         }
 
-        /** @var array{name?: string, level?: int, permissions?: list<string>} $data */
+        /** @var array{name?: string, level?: int, permissions?: list<string>, updated_at?: string|null} $data */
         return $data;
     }
 }

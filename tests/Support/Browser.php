@@ -50,6 +50,12 @@ final class Browser
         $cookie = (string) config('session.cookie');
         $test->withCookie($cookie, $this->sessionId ?? '');
 
+        // A browser sends GET parameters in the URL, not as a JSON body.
+        if (strtoupper($method) === 'GET' && $data !== []) {
+            $uri .= (str_contains($uri, '?') ? '&' : '?').http_build_query($data);
+            $data = [];
+        }
+
         // JSON requests only carry cookies after withCredentials(), as a browser's fetch() with
         // credentials does. Sanctum treats requests from the site's own host as stateful.
         $response = $test

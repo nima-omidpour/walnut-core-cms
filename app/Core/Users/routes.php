@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Api\AdminApi;
 use App\Core\Users\Http\Controllers\PermissionController;
 use App\Core\Users\Http\Controllers\RoleController;
 use App\Core\Users\Http\Controllers\UserController;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 | is not covered there.
 */
 
-Route::middleware(['api', 'auth:sanctum'])->prefix('api/admin/v1')->name('admin.api.')->group(function (): void {
+AdminApi::routes(function (): void {
     Route::get('users', [UserController::class, 'index'])
         ->middleware('can:viewAny,'.User::class)->name('users.index');
     Route::post('users', [UserController::class, 'store'])

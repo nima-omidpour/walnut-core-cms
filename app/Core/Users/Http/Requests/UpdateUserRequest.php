@@ -47,11 +47,13 @@ final class UpdateUserRequest extends FormRequest
             'password' => ['sometimes', 'string', new PasswordPolicy],
             'roles' => ['sometimes', 'array', 'min:1'],
             'roles.*' => ['integer', 'distinct', Rule::exists('roles', 'id')],
+            // The updated_at the client loaded; a different current value means a 409 edit conflict.
+            'updated_at' => ['sometimes', 'nullable', 'date'],
         ];
     }
 
     /**
-     * @return array{name?: string, email?: string, mobile?: string|null, locale?: string, password?: string, is_active?: bool, roles?: list<int>}
+     * @return array{name?: string, email?: string, mobile?: string|null, locale?: string, password?: string, is_active?: bool, roles?: list<int>, updated_at?: string|null}
      */
     public function userData(): array
     {
@@ -61,7 +63,7 @@ final class UpdateUserRequest extends FormRequest
             $data['roles'] = array_values(array_map('intval', $data['roles']));
         }
 
-        /** @var array{name?: string, email?: string, mobile?: string|null, locale?: string, password?: string, is_active?: bool, roles?: list<int>} $data */
+        /** @var array{name?: string, email?: string, mobile?: string|null, locale?: string, password?: string, is_active?: bool, roles?: list<int>, updated_at?: string|null} $data */
         return $data;
     }
 }

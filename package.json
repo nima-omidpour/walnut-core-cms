@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "vite build && node scripts/copy-docs-assets.mjs",
         "dev": "vite",
         "lint": "eslint . && prettier --check .",
         "format": "prettier --write .",
@@ -21,6 +21,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^9.39.5",
+        "@scalar/api-reference": "^1.86.1",
         "@tailwindcss/vite": "^4.0.0",
         "@types/node": "^26.6.11",
         "@types/react": "^19.3.3",

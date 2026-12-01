@@ -23,7 +23,7 @@ final class TooManyLoginAttempts extends RuntimeException
 
         return new JsonResponse([
             'message' => __('Too many login attempts. Try again in :minutes minute(s).', ['minutes' => $minutes]),
-            'code' => 'too_many_attempts',
+            'code' => 'too_many_requests',
         ], 429, ['Retry-After' => (string) max(1, $this->retryAfterSeconds)]);
     }
 }
