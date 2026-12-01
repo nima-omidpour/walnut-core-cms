@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Modules;
 
+use App\Core\Hooks\CoreHooks;
+use App\Core\Hooks\HookManager;
 use App\Core\Modules\Exceptions\DependencyException;
 use App\Core\Modules\Exceptions\InvalidManifestException;
 use App\Core\Modules\Exceptions\ModuleStateException;
@@ -29,6 +31,7 @@ final class ModuleKernel
         private readonly DependencyResolver $resolver,
         private readonly ModuleStateRepository $state,
         private readonly PermissionRegistry $permissions,
+        private readonly HookManager $hooks,
         private readonly LoggerInterface $logger,
     ) {}
 
@@ -87,6 +90,8 @@ final class ModuleKernel
                 $this->logger->error($e->getMessage().' The module was skipped.');
             }
         }
+
+        $this->hooks->doAction(CoreHooks::MODULES_LOADED, $this->loaded);
     }
 
     /**

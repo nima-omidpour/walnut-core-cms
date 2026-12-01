@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Modules\Actions;
 
+use App\Core\Hooks\CoreHooks;
+use App\Core\Hooks\HookManager;
 use App\Core\Modules\Exceptions\ModuleStateException;
 use App\Core\Modules\ModuleKernel;
 use App\Core\Modules\ModuleStateRepository;
@@ -16,6 +18,7 @@ final class DisableModule
     public function __construct(
         private readonly ModuleKernel $kernel,
         private readonly ModuleStateRepository $state,
+        private readonly HookManager $hooks,
     ) {}
 
     /**
@@ -49,5 +52,6 @@ final class DisableModule
 
         $this->state->markDisabled($name);
         $this->kernel->forgetRouteCache();
+        $this->hooks->doAction(CoreHooks::MODULE_DISABLED, $name);
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Modules\Actions;
 
+use App\Core\Hooks\CoreHooks;
+use App\Core\Hooks\HookManager;
 use App\Core\Modules\DependencyResolver;
 use App\Core\Modules\Exceptions\DependencyException;
 use App\Core\Modules\Exceptions\InvalidManifestException;
@@ -25,6 +27,7 @@ final class EnableModule
         private readonly ModuleKernel $kernel,
         private readonly ModuleStateRepository $state,
         private readonly DependencyResolver $resolver,
+        private readonly HookManager $hooks,
     ) {}
 
     /**
@@ -62,6 +65,7 @@ final class EnableModule
         $record = $this->state->markEnabled($module);
         $this->kernel->load($module);
         $this->kernel->forgetRouteCache();
+        $this->hooks->doAction(CoreHooks::MODULE_ENABLED, $module);
 
         return $record;
     }

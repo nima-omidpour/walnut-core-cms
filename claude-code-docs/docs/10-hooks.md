@@ -1,0 +1,40 @@
+# 10 Hooks reference
+
+Hooks let modules react to core actions and change data before it is saved or rendered, WordPress-style, without editing the core. They sit on top of Laravel events.
+
+## Using hooks
+```php
+use App\Core\Hooks\Facades\Hook;
+
+// Action: run code when something happens. The return value is ignored.
+Hook::action('module.enabled', function (ModuleManifest $module) {
+    // ...
+});
+
+// Filter: change a value. Always return the (possibly changed) value.
+Hook::filter('seo.title', fn (string $title) => $title.' | My Site', priority: 20);
+
+// Firing (core and modules)
+Hook::doAction('module.enabled', $module);
+$title = Hook::applyFilters('seo.title', $title, $entry);
+
+// Removing: pass the id that action()/filter() returned, or the same listener
+$id = Hook::filter('seo.title', $listener);
+Hook::removeFilter('seo.title', $id);
+```
+
+- **Priority:** lower numbers run first; the default is 10. Equal priorities run in the order they were added.
+- **Listeners** can be closures, other callables, an invokable class name or `"Class@method"`. Class names are resolved from the container when the hook fires, so registering is cheap.
+- **Errors:** a listener that throws is reported to the error log and skipped. The other listeners still run, and a failing filter leaves the value unchanged.
+- **Laravel events:** every action also dispatches `App\Core\Hooks\Events\ActionDispatched` (hook name and arguments), so normal Laravel listeners, queued listeners and `Event::fake()` work. Use a queued Laravel listener for slow work.
+- **Names** are lower-case dot-separated words: `area.thing` (`seo.title`, `module.enabled`).
+- **Register listeners** in a module's service provider `boot()` method.
+
+## Core hooks
+The core fires these hooks through the constants in `App\Core\Hooks\CoreHooks`. A test fails if this table, those constants and the code that fires them drift apart, so add a row here whenever a task adds a core hook.
+
+| Hook | Type | Arguments | Fired when |
+| --- | --- | --- | --- |
+| `modules.loaded` | action | `array<string, ModuleManifest> $modules` | All enabled modules have been loaded during boot |
+| `module.enabled` | action | `ModuleManifest $module` | A module was enabled (`EnableModule`, `module:enable`) |
+| `module.disabled` | action | `string $name` | A module was disabled (`DisableModule`, `module:disable`) |
