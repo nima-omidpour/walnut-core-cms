@@ -32,7 +32,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 ## Overview
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
-| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 10/17 |
+| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 11/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 20 | 2 / 9 / 9 | 0/20 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
@@ -122,7 +122,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** A test (and the CI step) that runs `typescript:transform` and fails when the output differs from the committed `types/generated.ts`; check it fails after changing a Data class
   - **Frontend tests:** `npm run typecheck` compiles a small fixture that imports the generated types
 
-- [ ] **0.11 React admin shell** · 🔵 _Sonnet 5.5_ · Effort **M**
+- [x] **0.11 React admin shell** · 🔵 _Sonnet 5.5_ · Effort **M**
   - Start from the shadcn-admin template (MIT, https://github.com/satnaing/shadcn-admin): Vite + React 19 + TS
   - TanStack Router with lazy routes
   - TanStack Query provider

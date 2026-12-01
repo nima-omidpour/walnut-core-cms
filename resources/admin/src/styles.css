@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/* Placeholder tokens; the design system and self-hosted Vazirmatn arrive in task 0.12. */
+@theme {
+    --color-surface: #ffffff;
+    --color-line: #e4e4e7;
+    --color-muted: #71717a;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --color-surface: #18181b;
+        --color-line: #3f3f46;
+        --color-muted: #a1a1aa;
+    }
+
+    body {
+        background: #09090b;
+        color: #fafafa;
+    }
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+}
