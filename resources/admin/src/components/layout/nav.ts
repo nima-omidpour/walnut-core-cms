@@ -2,24 +2,25 @@ import type { CurrentUserData } from '../../types/generated';
 
 export type NavItem = {
     to: '/' | '/users' | '/roles';
-    label: string;
+    /** Translation key of the label. */
+    labelKey: string;
     /** Permission the user needs to see this item; undefined means everyone signed in. */
     permission?: string;
 };
 
 export type NavGroup = {
-    label: string;
+    labelKey: string;
     items: NavItem[];
 };
 
 // Grouped by job (docs/01 UX direction). Later milestones add Content, Media and Settings.
 export const navGroups: NavGroup[] = [
-    { label: 'کار روزانه', items: [{ to: '/', label: 'داشبورد' }] },
+    { labelKey: 'nav.groups.daily', items: [{ to: '/', labelKey: 'nav.dashboard' }] },
     {
-        label: 'مدیریت',
+        labelKey: 'nav.groups.manage',
         items: [
-            { to: '/users', label: 'کاربران', permission: 'users.view' },
-            { to: '/roles', label: 'نقش‌ها', permission: 'roles.view' },
+            { to: '/users', labelKey: 'nav.users', permission: 'users.view' },
+            { to: '/roles', labelKey: 'nav.roles', permission: 'roles.view' },
         ],
     },
 ];

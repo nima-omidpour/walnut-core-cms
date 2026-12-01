@@ -1,4 +1,6 @@
 // Shared Vitest setup. jsdom lacks a few browser APIs that Radix and Sonner call.
+import '../i18n';
+
 if (typeof window !== 'undefined') {
     if (typeof window.matchMedia !== 'function') {
         window.matchMedia = (query: string) =>

@@ -1,5 +1,6 @@
 import { DirectionProvider as RadixDirectionProvider } from '@radix-ui/react-direction';
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export type Direction = 'rtl' | 'ltr';
 
@@ -36,6 +37,12 @@ export function DirectionProvider({
             <RadixDirectionProvider dir={dir}>{children}</RadixDirectionProvider>
         </DirectionContext.Provider>
     );
+}
+
+/** DirectionProvider that follows the current UI language, so switching language flips the layout. */
+export function I18nDirectionProvider({ children }: { children: ReactNode }) {
+    const { i18n } = useTranslation();
+    return <DirectionProvider lang={i18n.language}>{children}</DirectionProvider>;
 }
 
 export function useDirection(): DirectionContextValue {

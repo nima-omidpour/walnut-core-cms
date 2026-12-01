@@ -1,11 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { logout } from '../../features/auth/api';
 import type { CurrentUserData } from '../../types/generated';
 import { ThemeToggle } from '../theme-toggle';
 import { Button } from '../ui/button';
 
 export function TopBar({ user }: { user: CurrentUserData }) {
+    const { t } = useTranslation();
     const queryClient = useQueryClient();
     const navigate = useNavigate();
 
@@ -20,7 +22,7 @@ export function TopBar({ user }: { user: CurrentUserData }) {
             <div className="flex items-center gap-2">
                 <ThemeToggle />
                 <Button variant="ghost" size="sm" onClick={() => void signOut()}>
-                    خروج
+                    {t('auth.logout')}
                 </Button>
             </div>
         </header>

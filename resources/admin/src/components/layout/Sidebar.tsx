@@ -1,19 +1,21 @@
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import type { CurrentUserData } from '../../types/generated';
 import { visibleNav } from './nav';
 
 export function Sidebar({ user }: { user: CurrentUserData }) {
+    const { t } = useTranslation();
     const groups = visibleNav(user);
 
     return (
         <nav
-            aria-label="منوی اصلی"
+            aria-label={t('nav.label')}
             className="w-60 shrink-0 border-e bg-card p-4 text-card-foreground"
         >
-            <p className="mb-6 text-lg font-bold">والنات</p>
+            <p className="mb-6 text-lg font-bold">{t('app.name')}</p>
             {groups.map((group) => (
-                <div key={group.label} className="mb-4">
-                    <p className="mb-1 px-2 text-xs text-muted-foreground">{group.label}</p>
+                <div key={group.labelKey} className="mb-4">
+                    <p className="mb-1 px-2 text-xs text-muted-foreground">{t(group.labelKey)}</p>
                     <ul>
                         {group.items.map((item) => (
                             <li key={item.to}>
@@ -25,7 +27,7 @@ export function Sidebar({ user }: { user: CurrentUserData }) {
                                         className: 'bg-accent font-semibold text-accent-foreground',
                                     }}
                                 >
-                                    {item.label}
+                                    {t(item.labelKey)}
                                 </Link>
                             </li>
                         ))}

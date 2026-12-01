@@ -66,6 +66,18 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Display timezone
+    |--------------------------------------------------------------------------
+    |
+    | Timestamps are stored in UTC (app.timezone stays UTC). This is the zone in
+    | which Jalali dates are shown and typed dates are read.
+    |
+    */
+
+    'display_timezone' => env('WALNUT_DISPLAY_TIMEZONE', 'Asia/Tehran'),
+
     'trusted_proxies' => array_values(array_filter(array_map(
         'trim',
         explode(',', (string) env('TRUSTED_PROXIES', '')),

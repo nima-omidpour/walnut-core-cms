@@ -2,12 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { login } from '../features/auth/api';
 import type { ApiError } from '../types/api';
 
 export default function LoginPage() {
+    const { t } = useTranslation();
     const queryClient = useQueryClient();
     const navigate = useNavigate();
     const [error, setError] = useState<string | null>(null);
@@ -29,7 +31,7 @@ export default function LoginPage() {
             const message = isAxiosError<ApiError>(caught)
                 ? caught.response?.data.message
                 : undefined;
-            setError(message ?? 'ورود انجام نشد. دوباره تلاش کنید.');
+            setError(message ?? t('auth.failed'));
         } finally {
             setPending(false);
         }
@@ -41,9 +43,9 @@ export default function LoginPage() {
                 onSubmit={(event) => void submit(event)}
                 className="w-full max-w-sm space-y-4 rounded-lg border bg-card p-6 text-card-foreground"
             >
-                <h1 className="text-xl font-bold">ورود به پنل مدیریت</h1>
+                <h1 className="text-xl font-bold">{t('auth.title')}</h1>
                 <label className="block space-y-1 text-sm">
-                    <span>ایمیل یا شماره موبایل</span>
+                    <span>{t('auth.identifier')}</span>
                     <Input
                         name="login"
                         autoComplete="username"
@@ -53,7 +55,7 @@ export default function LoginPage() {
                     />
                 </label>
                 <label className="block space-y-1 text-sm">
-                    <span>گذرواژه</span>
+                    <span>{t('auth.password')}</span>
                     <Input
                         name="password"
                         type="password"
@@ -69,7 +71,7 @@ export default function LoginPage() {
                     </p>
                 )}
                 <Button type="submit" disabled={pending} className="w-full">
-                    ورود
+                    {t('auth.submit')}
                 </Button>
             </form>
         </div>

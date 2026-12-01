@@ -1,5 +1,6 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { ComponentProps, HTMLAttributes } from 'react';
 import { cn } from '../../lib/utils';
 
@@ -10,9 +11,11 @@ export const DialogClose = DialogPrimitive.Close;
 export function DialogContent({
     className,
     children,
-    closeLabel = 'بستن',
+    closeLabel,
     ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & { closeLabel?: string }) {
+    const { t } = useTranslation();
+
     return (
         <DialogPrimitive.Portal>
             <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
@@ -26,7 +29,7 @@ export function DialogContent({
             >
                 {children}
                 <DialogPrimitive.Close
-                    aria-label={closeLabel}
+                    aria-label={closeLabel ?? t('common.close')}
                     className="absolute end-4 top-4 rounded-sm opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     <X className="size-4" aria-hidden="true" />
