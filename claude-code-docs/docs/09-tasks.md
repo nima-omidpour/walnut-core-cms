@@ -32,7 +32,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 ## Overview
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
-| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 13/17 |
+| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 14/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 20 | 2 / 9 / 9 | 0/20 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
@@ -151,7 +151,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** Unit: Jalali helpers convert known dates both ways (leap years, Nowruz boundary); stored timestamps stay UTC
   - **Frontend tests:** Vitest: Jalali format helpers; Persian digit display; inputs accept Persian and Latin digits and normalise them; JalaliDatePicker emits the right UTC date; a missing translation key falls back
 
-- [ ] **0.14 Shared DataTable and form kit** · 🔵 _Sonnet 5.5_ · Effort **H**
+- [x] **0.14 Shared DataTable and form kit** · 🔵 _Sonnet 5.5_ · Effort **H**
   - Extend the template's data table into a server-side DataTable (filter, sort, paginate, bulk actions, URL state) and FormField components wired to React Hook Form + Zod with server error mapping
   - **Backend tests:** n/a
   - **Frontend tests:** Vitest: DataTable keeps filter, sort and page in the URL and restores them; sends the right query params; row selection and bulk actions; empty, loading and error states. FormField shows Zod errors and maps server 422 errors to fields; submit is disabled while pending

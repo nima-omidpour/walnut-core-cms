@@ -13,5 +13,6 @@ describe('react/no-danger', () => {
         const ruleIds = result.messages.map((message) => message.ruleId);
         expect(ruleIds).toContain('react/no-danger');
         expect(result.errorCount).toBeGreaterThan(0);
-    });
+        // Starting ESLint is slow when many test files run in parallel; the default 5 s is too tight.
+    }, 30_000);
 });

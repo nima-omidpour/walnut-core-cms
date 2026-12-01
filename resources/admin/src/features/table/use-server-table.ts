@@ -1,0 +1,96 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { useCallback, useMemo } from 'react';
+import { http } from '../../lib/http';
+import type { ApiPage } from '../../types/api';
+import { nextSort, parseTableState, toQueryParams, toSearch, type TableState } from './table-state';
+
+export type TableActions = {
+    setPage: (page: number) => void;
+    setSize: (size: number) => void;
+    toggleSort: (key: string) => void;
+    setFilter: (key: string, value: string) => void;
+    clearFilters: () => void;
+};
+
+/** Reads and writes the table state in the URL (page, size, sort, filter.*). */
+export function useUrlTableState(filterKeys: readonly string[]): {
+    state: TableState;
+    actions: TableActions;
+} {
+    const search = useSearch({ strict: false }) as Record<string, unknown>;
+    const navigate = useNavigate();
+    const keysSignature = filterKeys.join('|');
+
+    const state = useMemo(
+        () => parseTableState(search, filterKeys),
+        // filterKeys is a constant list; its content is the real dependency.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [search, keysSignature],
+    );
+
+    const update = useCallback(
+        (next: TableState, replace = false) => {
+            void navigate({
+                search: ((previous: Record<string, unknown>) => ({
+                    ...previous,
+                    ...toSearch(next, filterKeys),
+                })) as never,
+                replace,
+            });
+        },
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [navigate, keysSignature],
+    );
+
+    const actions = useMemo<TableActions>(
+        () => ({
+            setPage: (page) => update({ ...state, page }),
+            setSize: (size) => update({ ...state, size, page: 1 }),
+            toggleSort: (key) => update({ ...state, sort: nextSort(state.sort, key), page: 1 }),
+            // Typing in a filter replaces history entries instead of filling the back button.
+            setFilter: (key, value) => {
+                const filters = { ...state.filters };
+                if (value === '') {
+                    delete filters[key];
+                } else {
+                    filters[key] = value;
+                }
+                update({ ...state, filters, page: 1 }, true);
+            },
+            clearFilters: () => update({ ...state, filters: {}, page: 1 }, true),
+        }),
+        [state, update],
+    );
+
+    return { state, actions };
+}
+
+/**
+ * A server-side table: the URL holds page, size, sort and filters; TanStack Query fetches the
+ * matching page from `endpoint` using the admin API's query format (page[number], filter[x], sort).
+ * The previous page stays visible while the next one loads.
+ */
+export function useServerTable<T>({
+    queryKey,
+    endpoint,
+    filterKeys,
+}: {
+    queryKey: string;
+    endpoint: string;
+    filterKeys: readonly string[];
+}) {
+    const { state, actions } = useUrlTableState(filterKeys);
+    const params = useMemo(() => toQueryParams(state), [state]);
+
+    const query = useQuery({
+        queryKey: [queryKey, params],
+        queryFn: async () => (await http.get<ApiPage<T>>(endpoint, { params })).data,
+        placeholderData: keepPreviousData,
+        retry: false,
+    });
+
+    return { state, actions, params, query, queryKey };
+}
+
+export type ServerTable<T> = ReturnType<typeof useServerTable<T>>;
