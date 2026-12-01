@@ -1,6 +1,7 @@
 {
     "npm": {
-        "lightningcss*": "MPL-2.0 (file-level copyleft). Required by Tailwind CSS v4 (@tailwindcss/vite), which the stack mandates. Build-time only: not shipped in the release zip or loaded at runtime, and used unmodified."
+        "lightningcss*": "MPL-2.0 (file-level copyleft). Required by Tailwind CSS v4 (@tailwindcss/vite), which the stack mandates. Build-time only: not shipped in the release zip or loaded at runtime, and used unmodified.",
+        "vazirmatn": "SIL Open Font License 1.1. The package.json says \"OFL\" instead of the SPDX id OFL-1.1, so the check cannot match it. OFL is on the allowed list in CLAUDE.md; this is the self-hosted admin font (see OFL.txt in the package)."
     },
     "composer": {}
 }

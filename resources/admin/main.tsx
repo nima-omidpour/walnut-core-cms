@@ -2,6 +2,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
+import { DirectionProvider } from './src/components/direction-provider';
+import { ThemeProvider } from './src/components/theme-provider';
+import { Toaster } from './src/components/ui/toaster';
 import { setUnauthenticatedHandler } from './src/lib/http';
 import { createAppRouter } from './src/router';
 import './src/styles.css';
@@ -26,8 +29,13 @@ if (container === null) {
 
 createRoot(container).render(
     <StrictMode>
-        <QueryClientProvider client={queryClient}>
-            <RouterProvider router={router} />
-        </QueryClientProvider>
+        <ThemeProvider>
+            <DirectionProvider lang="fa">
+                <QueryClientProvider client={queryClient}>
+                    <RouterProvider router={router} />
+                    <Toaster />
+                </QueryClientProvider>
+            </DirectionProvider>
+        </ThemeProvider>
     </StrictMode>,
 );

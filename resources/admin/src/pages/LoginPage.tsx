@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
 import { login } from '../features/auth/api';
 import type { ApiError } from '../types/api';
 
@@ -37,40 +39,38 @@ export default function LoginPage() {
         <div className="flex min-h-screen items-center justify-center p-6">
             <form
                 onSubmit={(event) => void submit(event)}
-                className="bg-surface w-full max-w-sm space-y-4 rounded border border-line p-6"
+                className="w-full max-w-sm space-y-4 rounded-lg border bg-card p-6 text-card-foreground"
             >
                 <h1 className="text-xl font-bold">ورود به پنل مدیریت</h1>
-                <label className="block text-sm">
-                    ایمیل یا شماره موبایل
-                    <input
+                <label className="block space-y-1 text-sm">
+                    <span>ایمیل یا شماره موبایل</span>
+                    <Input
                         name="login"
                         autoComplete="username"
                         required
-                        className="mt-1 block w-full rounded border border-line bg-transparent px-3 py-2"
+                        dir="ltr"
+                        className="text-start"
                     />
                 </label>
-                <label className="block text-sm">
-                    گذرواژه
-                    <input
+                <label className="block space-y-1 text-sm">
+                    <span>گذرواژه</span>
+                    <Input
                         name="password"
                         type="password"
                         autoComplete="current-password"
                         required
-                        className="mt-1 block w-full rounded border border-line bg-transparent px-3 py-2"
+                        dir="ltr"
+                        className="text-start"
                     />
                 </label>
                 {error !== null && (
-                    <p role="alert" className="text-sm text-red-600">
+                    <p role="alert" className="text-sm text-destructive">
                         {error}
                     </p>
                 )}
-                <button
-                    type="submit"
-                    disabled={pending}
-                    className="w-full rounded bg-black px-3 py-2 text-white disabled:opacity-50 dark:bg-white dark:text-black"
-                >
+                <Button type="submit" disabled={pending} className="w-full">
                     ورود
-                </button>
+                </Button>
             </form>
         </div>
     );

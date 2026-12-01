@@ -32,7 +32,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 ## Overview
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
-| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 11/17 |
+| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 12/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 20 | 2 / 9 / 9 | 0/20 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
@@ -132,7 +132,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** Feature: `/admin` and deep links such as `/admin/users` serve the Blade shell with the Vite entry
   - **Frontend tests:** Vitest: Axios client sends `X-XSRF-TOKEN`; on 419 it refreshes the CSRF cookie and retries once; on 401 it sends the user to login; auth guard redirects guests and lets signed-in users through; sidebar shows only items the user has permission for
 
-- [ ] **0.12 Design system and RTL** · 🔵 _Sonnet 5.5_ · Effort **M**
+- [x] **0.12 Design system and RTL** · 🔵 _Sonnet 5.5_ · Effort **M**
   - Adapt the template's RTL-ready shadcn/ui components to our design
   - Tailwind logical properties only
   - DirectionProvider

@@ -3,6 +3,8 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createMemoryHistory } from '@tanstack/react-router';
 import { afterEach, describe, expect, it } from 'vitest';
+import { DirectionProvider } from './components/direction-provider';
+import { ThemeProvider } from './components/theme-provider';
 import { http } from './lib/http';
 import { createAppRouter } from './router';
 import { fakeApi } from './test/fakeApi';
@@ -26,9 +28,13 @@ function renderAt(path: string) {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }));
     render(
-        <QueryClientProvider client={queryClient}>
-            <RouterProvider router={router} />
-        </QueryClientProvider>,
+        <ThemeProvider>
+            <DirectionProvider lang="fa">
+                <QueryClientProvider client={queryClient}>
+                    <RouterProvider router={router} />
+                </QueryClientProvider>
+            </DirectionProvider>
+        </ThemeProvider>,
     );
     return router;
 }
