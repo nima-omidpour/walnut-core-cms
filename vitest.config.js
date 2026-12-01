@@ -4,6 +4,6 @@ import { fileURLToPath } from 'node:url';
 export default defineConfig({
     root: fileURLToPath(new URL('.', import.meta.url)),
     test: {
-        include: ['resources/admin/**/*.test.{ts,tsx}'],
+        include: ['resources/admin/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
     },
 });

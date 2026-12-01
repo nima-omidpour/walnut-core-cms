@@ -1,0 +1,11 @@
+title = "Walnut CMS gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known test-only values that are not secrets"
+regexes = [
+  # APP_KEY used only by the test suite in phpunit.xml.
+  '''base64:\+\+JyQMDpq\+hILGABHBr100qZ0By1gl\+hr8l3SelH4b8=''',
+]

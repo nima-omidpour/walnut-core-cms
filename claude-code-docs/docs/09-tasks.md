@@ -32,7 +32,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 ## Overview
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
-| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 2/17 |
+| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 3/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 20 | 2 / 9 / 9 | 0/20 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
@@ -58,7 +58,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** One sample Pest test proves `composer test` runs; Larastan level 6 passes on the skeleton
   - **Frontend tests:** One sample Vitest test proves `npm run test` runs; an ESLint fixture using `dangerouslySetInnerHTML` fails `react/no-danger`
 
-- [ ] **0.3 CI pipeline** · 🔵 _Sonnet 5.5_ · Effort **M**
+- [x] **0.3 CI pipeline** · 🔵 _Sonnet 5.5_ · Effort **M**
   - Workflow that runs lint, static analysis, Pest with a MySQL service, Vitest, and the Vite build on every PR
   - Caches dependencies
   - Security gates (composer audit, npm audit, gitleaks, licence check, forbidden-pattern greps) from docs/07

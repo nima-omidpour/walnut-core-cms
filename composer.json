@@ -53,6 +53,9 @@
         "lint": [
             "pint"
         ],
+        "lint:check": [
+            "pint --test"
+        ],
         "analyse": [
             "phpstan analyse --memory-limit=1G"
         ],
