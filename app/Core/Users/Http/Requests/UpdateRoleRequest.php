@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core\Users\Http\Requests;
+
+use App\Core\Modules\PermissionRegistry;
+use App\Core\Users\Models\Role;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+final class UpdateRoleRequest extends FormRequest
+{
+    /**
+     * @return array<string, list<mixed>>
+     */
+    public function rules(): array
+    {
+        /** @var Role $role */
+        $role = $this->route('role');
+
+        return [
+            'name' => ['sometimes', 'string', 'max:50', Rule::unique('roles', 'name')->ignore($role->id)],
+            'level' => ['sometimes', 'integer', 'min:1', 'max:99'],
+            'permissions' => ['sometimes', 'array'],
+            'permissions.*' => ['string', 'distinct', Rule::in(app(PermissionRegistry::class)->all())],
+        ];
+    }
+
+    /**
+     * @return array{name?: string, level?: int, permissions?: list<string>}
+     */
+    public function roleData(): array
+    {
+        $data = $this->validated();
+
+        if (isset($data['permissions'])) {
+            $data['permissions'] = array_values(array_map('strval', $data['permissions']));
+        }
+
+        /** @var array{name?: string, level?: int, permissions?: list<string>} $data */
+        return $data;
+    }
+}

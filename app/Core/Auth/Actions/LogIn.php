@@ -54,7 +54,8 @@ final class LogIn
             ? $this->hasher->check($password, $user->password)
             : $this->hasher->check($password, $this->dummyHash());
 
-        if (! $valid || $user === null) {
+        // An inactive account gets the same answer as a wrong password, so this reveals nothing.
+        if (! $valid || $user === null || ! $user->is_active) {
             $this->recordFailure($request, $identifier, $user, $keys);
 
             throw ValidationException::withMessages(['login' => [__('auth.failed')]]);

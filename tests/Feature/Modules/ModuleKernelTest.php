@@ -30,7 +30,7 @@ it('registers a loaded module provider, routes, migrations and permissions', fun
     expect($kernel->isLoaded('Blog'))->toBeTrue()
         ->and(app()->bound('fixtures.blog.registered'))->toBeTrue()
         ->and(app('migrator')->paths())->toContain($blog->path.'/database/migrations')
-        ->and(app(PermissionRegistry::class)->byModule())->toBe(['Blog' => ['blog.edit', 'blog.view']])
+        ->and(app(PermissionRegistry::class)->byModule()['Blog'])->toBe(['blog.edit', 'blog.view'])
         ->and(route('fixtures.blog.index', absolute: false))->toBe('/blog-fixture');
 
     $this->get('/blog-fixture')->assertOk()->assertSeeText('blog fixture ok');

@@ -6,11 +6,11 @@ namespace App\Core\Auth\Actions;
 
 use App\Core\Auth\Notifications\PasswordChangedNotification;
 use App\Core\Auth\Support\AuthActivity;
+use App\Core\Auth\Support\UserSessions;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Passwords\PasswordBrokerManager;
 use Illuminate\Contracts\Auth\PasswordBroker;
-use Illuminate\Database\ConnectionInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -24,7 +24,7 @@ final class ResetPassword
 {
     public function __construct(
         private readonly PasswordBrokerManager $passwords,
-        private readonly ConnectionInterface $database,
+        private readonly UserSessions $sessions,
     ) {}
 
     /**
@@ -46,7 +46,7 @@ final class ResetPassword
                     'password_changed_at' => now(),
                 ])->save();
 
-                $this->endSessions($user);
+                $this->sessions->end($user);
 
                 event(new PasswordReset($user));
                 $user->notify(new PasswordChangedNotification);
@@ -59,20 +59,5 @@ final class ResetPassword
                 'token' => [__('This password reset link is invalid or has expired.')],
             ]);
         }
-    }
-
-    /**
-     * Deletes the user's stored sessions. With other session drivers the password-hash check
-     * in the auth.session middleware signs them out on their next request instead.
-     */
-    private function endSessions(User $user): void
-    {
-        if (config('session.driver') !== 'database') {
-            return;
-        }
-
-        $this->database->table((string) config('session.table', 'sessions'))
-            ->where('user_id', $user->getKey())
-            ->delete();
     }
 }

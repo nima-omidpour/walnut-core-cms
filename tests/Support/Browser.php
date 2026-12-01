@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use Illuminate\Testing\TestResponse;
+use Pest\Support\HigherOrderTapProxy;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
@@ -29,18 +30,30 @@ final class Browser
      */
     public function json(string $method, string $uri, array $data = [], array $headers = []): TestResponse
     {
+        // Every request in real life starts a fresh process. Here the application is shared, so
+        // forget the guards and restore the default guard that `auth:sanctum` switched (it also
+        // overwrites config('auth.defaults.guard'), so the name cannot be read back from there).
         app('auth')->forgetGuards();
+        app('auth')->shouldUse('web');
 
+        // The session store is a shared object too: its in-memory attributes would leak from one
+        // request (and one simulated browser) into the next. Clear them; the saved sessions stay
+        // in the handler and are loaded again by session ID.
+        app('session.store')->flush();
+
+        // Pest hands over a proxy; talk to the real test case so cookies and headers are set on it.
         /** @var TestCase $test */
-        $test = $this->test;
+        $test = $this->test instanceof HigherOrderTapProxy ? $this->test->target : $this->test;
 
+        // Always set the cookie, even to nothing: the test case remembers cookies between requests,
+        // and a second browser must not inherit the first browser's session.
         $cookie = (string) config('session.cookie');
-        if ($this->sessionId !== null) {
-            $test->withCookie($cookie, $this->sessionId);
-        }
+        $test->withCookie($cookie, $this->sessionId ?? '');
 
-        // Sanctum treats requests from the site's own host as stateful (session) requests.
+        // JSON requests only carry cookies after withCredentials(), as a browser's fetch() with
+        // credentials does. Sanctum treats requests from the site's own host as stateful.
         $response = $test
+            ->withCredentials()
             ->withHeaders(['Referer' => (string) config('app.url'), ...$headers])
             ->json($method, $uri, $data);
 

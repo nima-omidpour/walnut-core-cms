@@ -36,14 +36,19 @@ final class EnforceSessionTimeouts
 
         $session = $request->session();
 
-        if (! SessionTimeouts::isTracked($session)) {
+        // A user deactivated while signed in is signed out on their next request, whatever the
+        // session driver is.
+        $user = $guard->user();
+        $inactive = $user instanceof User && ! $user->is_active;
+
+        if (! $inactive && ! SessionTimeouts::isTracked($session)) {
             // Sessions that existed before timeouts were tracked start their clock now.
             SessionTimeouts::start($session);
 
             return $next($request);
         }
 
-        $expired = SessionTimeouts::hasExpired(
+        $expired = $inactive || SessionTimeouts::hasExpired(
             $session,
             (int) config('walnut.auth.idle_timeout', 60),
             (int) config('walnut.auth.absolute_timeout', 720),
@@ -55,9 +60,8 @@ final class EnforceSessionTimeouts
             return $next($request);
         }
 
-        $user = $guard->user();
         if ($user instanceof User) {
-            AuthActivity::log(AuthActivity::SESSION_EXPIRED, $user, $request);
+            AuthActivity::log(AuthActivity::SESSION_EXPIRED, $user, $request, $inactive ? ['reason' => 'inactive'] : []);
         }
 
         $guard->logout();

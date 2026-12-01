@@ -32,7 +32,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 ## Overview
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
-| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 7/17 |
+| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 8/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 20 | 2 / 9 / 9 | 0/20 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
@@ -97,7 +97,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** Feature: login with email and with mobile; wrong password and unknown user give the same response (no enumeration); rate limit, cooldown and recovery; session ID regenerated on login; idle and absolute timeout; logout ends the session; CSRF required; password reset flow and token expiry; password policy (11 chars, >72 bytes, common password all rejected); password-confirm middleware returns 423; logins written to the activity log
   - **Frontend tests:** n/a (login screen comes with 0.11)
 
-- [ ] **0.8 Users, roles and permissions backend** · 🔵 _Sonnet 5.5_ · Effort **H**
+- [x] **0.8 Users, roles and permissions backend** · 🔵 _Sonnet 5.5_ · Effort **H**
   - Spatie/laravel-permission
   - Module.action permission naming
   - Policies

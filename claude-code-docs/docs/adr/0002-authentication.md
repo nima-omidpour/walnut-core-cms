@@ -29,4 +29,4 @@ The admin SPA signs in with Sanctum's cookie (SPA) mode on the same domain. docs
 - Sessions created before this change start their timeout clock on their next request.
 - Security emails need a working queue worker (cron on shared hosting, task 2.3).
 - Login from a new device notifications and 2FA come later (docs/07, task 3.6).
-- Session regeneration on privilege change comes with roles (task 0.8).
+- Sessions are ended on privilege changes (roles, status, password) by task 0.8; see ADR 0003.

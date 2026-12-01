@@ -20,11 +20,14 @@ final class UserPayload
     ) {}
 
     /**
-     * @return array{id: int, name: string, email: string, mobile: string|null, locale: string, permissions: list<string>}
+     * @return array{id: int, name: string, email: string, mobile: string|null, locale: string, roles: list<string>, permissions: list<string>}
      */
     public function for(User $user): array
     {
         $gate = $this->gate->forUser($user);
+
+        /** @var list<string> $roles */
+        $roles = $user->roles()->orderByDesc('level')->pluck('name')->all();
 
         return [
             'id' => (int) $user->getKey(),
@@ -32,7 +35,8 @@ final class UserPayload
             'email' => $user->email,
             'mobile' => $user->mobile,
             'locale' => $user->locale,
-            // Every declared permission the user passes. Roles and permissions arrive in 0.8.
+            'roles' => $roles,
+            // Every declared permission the user passes (through roles or directly).
             'permissions' => array_values(array_filter(
                 $this->permissions->all(),
                 fn (string $permission): bool => $gate->allows($permission),
