@@ -1,0 +1,39 @@
+# 06 Extensibility: modules, hooks, themes, plugins
+
+Plugins extend the backend with normal Laravel code and the admin mostly through PHP-declared schemas, because a compiled React admin cannot easily load arbitrary plugin UI on shared hosting.
+
+## Plugin screens in two tiers
+1. **Schema-driven screens (v1, covers most plugins).** A plugin declares resources, fields, table columns, filters, actions and settings pages in PHP. The API exposes the schema; generic React screens render it. No JavaScript in the plugin.
+2. **Custom UI bundles (after v1).** A plugin ships a pre-built ES module that receives React and our component library from the host (import map / externals) and calls `registerAdminModule`. Version the plugin SDK carefully.
+
+## Backend extension points
+| Mechanism | Use |
+| --- | --- |
+| Module service provider + `module.json` (name, version, requires core version, dependencies) | Install, enable, disable, migrate, uninstall |
+| Laravel events | React to core actions (`EntryPublished`, `UserRegistered`) |
+| Hooks and filters registry | Change data before render or save (`filter('seo.title', fn)`), WordPress-style |
+| Content block registry | Register new editor blocks: PHP renderer + schema; optional custom React editor component in tier 2 |
+| Custom content types | Declare type, fields, taxonomies and URL pattern in code |
+| Settings registry | Typed settings groups with auto-generated settings screens |
+| Permissions registry | Plugins declare their own `module.action` permissions |
+
+## Themes
+- A theme is a folder with `theme.json` (name, version, settings schema, menu locations, supported blocks), Blade layouts and partials, block view overrides and pre-built assets.
+- Child themes override individual views. Theme settings (colours, fonts, header style) are editable in the admin without code.
+- Themes contain no business logic; logic belongs in modules.
+- View resolution order: child theme, theme, core.
+
+## Distribution (later)
+Modules and themes installable as Composer packages or zip upload (zip upload is required for cPanel users without SSH), with checksum and publisher-signature validation and safe zip extraction.
+
+Plugins and themes run with full application privileges (Blade is PHP); there is no sandbox. Installing one is equivalent to giving its author server access. Zip install therefore requires the `system.extensions` permission plus password confirmation, warns loudly for unsigned packages, and can be disabled per site (`CMS_ALLOW_EXTENSION_UPLOAD=false`). See `07-seo-performance-security.md`.
+
+## Ready for future site types (such as a store)
+v1.0 contains no commerce code, but the core guarantees a later module can turn a site into a store without changing the core:
+- Modules bring their own tables, migrations, permissions, admin screens, settings and API endpoints, and can be enabled per site.
+- Custom content types and taxonomies let a module define products and product categories that reuse slugs, SEO, media, revisions and search.
+- Users already have a mobile number column, so customer accounts and SMS login can be added later.
+- Events and hooks let a module react to core actions and add blocks, menu items and dashboard widgets.
+- Adapter interfaces (mail, SMS, storage, search) set the pattern a future module follows for its own services.
+- Themes can add new templates and blocks for module pages without forking the theme.
+- The admin API is versioned, so new modules add endpoints without breaking existing ones.

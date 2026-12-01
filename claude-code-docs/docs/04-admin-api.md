@@ -1,0 +1,37 @@
+# 04 Admin API and authentication
+
+All admin traffic goes through `/api/admin/v1`, a JSON REST API with one consistent shape, generated TypeScript types and OpenAPI docs.
+
+## Authentication (Sanctum SPA mode)
+1. React calls `GET /sanctum/csrf-cookie`, then `POST /admin/login` with email or mobile + password (+ 2FA code if enabled).
+2. The session cookie (HttpOnly, Secure on HTTPS, SameSite=Lax) authenticates later calls; Axios sends `X-XSRF-TOKEN` automatically. The session ID is regenerated on login; logout invalidates the session.
+3. Admin and API share one domain, so no CORS setup is needed in the default install. `SANCTUM_STATEFUL_DOMAINS` lists only the site's own host; never use wildcards or `supports_credentials` with a broad origin list.
+4. Rate limit login (5 per minute per IP and per account); after 10 failures in 15 minutes apply a 15-minute cooldown and email the owner (never a permanent lock). Failed and successful logins go to the activity log. Error messages never reveal whether an account exists.
+5. Sensitive actions require a recent password confirmation (see `07-seo-performance-security.md`); the API answers 423 and the admin shows a confirm-password dialog, then retries.
+6. API tokens (Sanctum personal access tokens) are only for future external clients, never for the admin. When added they must be stored hashed, scoped by ability, and have an expiry.
+
+Full security acceptance criteria (sessions, password policy, 2FA, uploads, headers): `07-seo-performance-security.md`.
+
+## Authorisation
+Every controller action calls a Policy. Permissions are named `module.action` (`content.publish`, `media.delete`, `settings.update`). `/me` returns the current user's permissions so React hides what the user cannot do; the server still enforces everything.
+
+## Conventions
+| Topic | Convention |
+| --- | --- |
+| URLs | Plural nouns: `/entries`, `/entries/{id}`, `/entries/{id}/publish`, `/media`, `/menus/{id}/items` |
+| Methods | GET read, POST create or action, PATCH partial update, DELETE (soft) delete |
+| Filtering, sorting, includes | `?filter[status]=draft&filter[type]=post&sort=-published_at&include=author,terms` |
+| Pagination | `?page[number]=2&page[size]=25`; response `meta` with total, `links` with next/prev |
+| Response body | `{ "data": ..., "meta": ... }`; resources typed by laravel-data |
+| Errors | 422 `{ message, errors: { field: [..] } }`; 401 (not logged in), 403, 404, 409, 419 (CSRF/session expired), 423 (password confirmation required), 429 (rate limited, with `Retry-After`) with `message`; machine `code` for client handling. Production errors never include stack traces, SQL or file paths |
+| Input | Validated through Form Requests / laravel-data only; unknown fields are ignored, never mass-assigned; sort, filter and include names are allow-listed per endpoint |
+| Secrets | Secret fields (SMTP password, API keys) are write-only: responses return `has_value: true`, never the value |
+| Concurrency | Client sends back `updated_at` on save; 409 if someone else saved in between |
+| Bulk actions | `POST /entries/bulk` with `{ action, ids }` |
+| Uploads | Multipart to `/media`, chunked for files over the host's upload limit |
+| Versioning | Breaking changes only in `/v2`; additive changes allowed in `v1` |
+| Docs | Scramble serves OpenAPI at `/docs/api` (admin-only in production) |
+| Types | `php artisan typescript:transform` generates `resources/admin/src/types/generated.ts` in CI; the build fails if it is out of date |
+
+## Tests required for every endpoint
+Happy path, validation errors, unauthenticated (401), permission denied (403), not found, and conflict (409) where it applies. Object-level checks get their own test (for example, an Author cannot update another author's entry). A route-walking permission-matrix test fails if any `/api/admin/v1` route has no permission-denied test.

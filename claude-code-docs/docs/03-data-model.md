@@ -1,0 +1,38 @@
+# 03 Data model
+
+One `entries` table holds pages, posts and custom types, so revisions, SEO, slugs and search work the same for every content type.
+
+| Table | Key columns | Notes |
+| --- | --- | --- |
+| `entries` | id, type (page/post/custom), title, slug, status, content (JSON blocks), excerpt, author_id, parent_id, template, published_at, locale, timestamps, soft deletes | Unique (type, locale, slug); index (type, status, published_at) |
+| `entry_fields` (or JSON `fields` column in v1) | entry_id, key, value (JSON) | Custom-type fields |
+| `revisions` | id, entry_id, user_id, snapshot (JSON), created_at | Keep last N per entry (configurable) |
+| `taxonomies` / `terms` | id, taxonomy (category/tag/custom), name, slug, parent_id, description | Nested categories via parent_id |
+| `entry_term` | entry_id, term_id | Pivot |
+| `media` | spatie/medialibrary schema + folder_id, alt, caption | Conversions: thumb, md, lg, WebP |
+| `media_folders` | id, name, parent_id | |
+| `menus` / `menu_items` | menu: id, name, location; item: id, menu_id, parent_id, label, linkable (morph) or url, order | Links to entries keep working when slugs change |
+| `seo_meta` | morph (seoable), title, description, canonical, robots, og_image_id, schema (JSON) | One row per entry or term |
+| `redirects` | id, from_path, to_path, status_code, hits, last_hit_at | Unique from_path; checked before 404 |
+| `not_found_log` | path, hits, last_seen_at | Feeds redirect suggestions |
+| `forms` / `form_submissions` | form: id, name, fields (JSON), settings; submission: form_id, data (JSON), ip, user_agent | |
+| `users` + spatie permission tables | users: name, email, mobile, password, 2FA columns, locale, password_changed_at, last_login_at, last_login_ip | Mobile for SMS login later; 2FA secret and recovery codes use the `encrypted` cast |
+| `settings` | group, key, value (JSON), is_secret | Cached; typed via settings classes; secret values use the `encrypted` cast and are never returned by the API |
+| `activity_log` | spatie/activitylog schema | |
+| `modules` | name, version, enabled, installed_at | Module registry |
+| `jobs`, `failed_jobs`, `cache`, `sessions` | Laravel defaults | Database drivers on shared hosting |
+
+## Rules
+- All timestamps stored in UTC, shown in Jalali/Tehran time in the UI.
+- Slugs are normalised: Arabic yeh/kaf to Persian yeh/kaf, Persian and Arabic digits to one form, ZWNJ handled. Unique per type and locale.
+- Every foreign key is indexed. Soft deletes on entries.
+- Enums (type, status, locale) are PHP backed enums.
+- Use `Model::preventLazyLoading()` outside production; eager load in queries.
+- Do not add money or commerce columns in v1.
+
+## Security and privacy rules
+- Every model declares `$fillable` (never `$guarded = []`); `password`, `remember_token` and 2FA columns are in `$hidden`.
+- Secrets at rest (2FA secrets, recovery codes, secret settings) use Laravel's `encrypted` cast, which depends on `APP_KEY`. Losing `APP_KEY` makes them unrecoverable, so the backup guide covers it.
+- Personal data has a retention period enforced with `Prunable` models and the scheduler: `form_submissions` (default 180 days), `not_found_log` (90 days, row cap), login entries in `activity_log` (1 year). All are configurable.
+- Original upload filenames are stored as data only; files on disk use random names.
+- `revisions` snapshots must not copy secret or hidden fields.

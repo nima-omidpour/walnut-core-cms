@@ -1,0 +1,125 @@
+# 07 SEO, performance and security (acceptance criteria for v1.0)
+
+## SEO
+- Every public URL is server-rendered with title, description, canonical, robots, Open Graph and JSON-LD from one `<x-seo>` component; editors can override all of them.
+- Changing a slug creates a 301 redirect automatically; 404s are logged and suggested as redirects.
+- Sitemap index plus chunked sitemaps (max 50,000 URLs each) rebuilt by a queued job on publish, served as static files.
+- Paginated archives use `?page=N` with self-canonicals; pages past the end return 404.
+- Breadcrumbs rendered visibly and as BreadcrumbList JSON-LD; Article schema on posts; Organization schema from settings.
+- Images always have width and height, alt-text prompts in the uploader, `srcset` + WebP, lazy loading below the fold.
+
+## Performance targets (typical Iranian shared host)
+| Metric | Target |
+| --- | --- |
+| Cached page TTFB | under 200 ms |
+| Uncached page TTFB | under 600 ms |
+| Public page JS (default theme) | under 30 KB gzipped |
+| Lighthouse mobile performance, default theme | 90 or higher |
+| Queries per public page | 15 or fewer, no N+1 |
+| Admin list API response | under 300 ms for 10,000 entries |
+
+How: guest full-page cache invalidated by events, `php artisan optimize` in deploy, OPcache, indexed queries, queued image conversions.
+
+## Security
+
+Every point below is an acceptance criterion. A task that touches one of these areas is not done until its points hold and are covered by tests.
+
+### Threat model (short)
+- **Assets:** admin accounts, site content, visitor form data (personal data), the hosting account itself.
+- **Attackers:** anonymous visitors (credential stuffing, upload-to-RCE, stored XSS through forms, cache poisoning); low-privilege users (Author, Editor) trying to escalate; malicious or compromised plugins, themes and update packages; other accounts on the same shared server.
+- **Environment:** shared hosting gives us no WAF, no control over PHP-FPM or Apache, often a wrong document root, and sometimes a domestic CDN or reverse proxy (such as ArvanCloud) in front of the site.
+- **Rule of thumb:** an XSS in the admin, a PHP file uploaded into a web path, or an unsigned update all mean a full site takeover. Treat these three paths as critical.
+
+### Authentication and sessions
+- Laravel defaults stay on: CSRF, hashed passwords, encrypted cookies. Never add `/api/admin/*` or login routes to the CSRF exception list.
+- Session ID is regenerated on login and on privilege change. Logout invalidates the session and regenerates the CSRF token.
+- **Session timeout:** idle timeout 60 minutes (`SESSION_LIFETIME`) and absolute timeout 12 hours (middleware). Both are configurable. "Remember me" is off by default for the admin.
+- **Cookies:** `HttpOnly`, `SameSite=Lax`, `Secure` whenever the site runs on HTTPS. Each install gets a unique session cookie name.
+- **Password policy:** at least 12 characters, no composition rules, checked against a bundled common-password list (a permissive-licensed list such as SecLists, MIT). Do **not** use `Password::uncompromised()`: it calls a foreign API (haveibeenpwned.com), which breaks hard rule 3 and is often unreachable from Iranian hosts.
+- **Hashing:** bcrypt (cost 12) by default, argon2id where the host supports it. bcrypt only reads the first 72 bytes and a Persian character takes 2 bytes in UTF-8, so under bcrypt reject passwords longer than 72 bytes with a clear message. Never truncate them silently.
+- **Login throttling:** 5 attempts per minute per IP and 5 per minute per account. After 10 failures on one account in 15 minutes, apply a 15-minute cooldown and email the account owner. Never lock an account permanently, because that lets anyone lock out the admin.
+- **No user enumeration:** login, password reset and "forgot password" return the same message and take similar time whether or not the account exists.
+- **Password reset:** tokens expire after 60 minutes, work once, and are throttled. A successful reset ends all other sessions and remember tokens.
+- **Security notifications:** email the user when their password, email address or 2FA settings change, and on login from a new device if that is enabled.
+- **Password confirmation** (Laravel `password.confirm`, 15-minute window, API returns 423) before these actions: changing your own email, password or 2FA; managing users and roles; editing script injection; downloading or restoring backups; installing plugins or themes; running the updater; viewing logs.
+- **2FA (TOTP):** secrets and recovery codes are encrypted at rest. A code is accepted once only (no replay within its time window) and 2FA attempts are throttled like logins. 2FA is required for the Admin role by default. Trusted-device cookies are signed, expire after 30 days and are revoked when the password changes.
+
+### Authorisation
+- Every admin route has a Policy check, including object-level checks: an Author edits only their own entries, and an Editor cannot touch users.
+- **Permission matrix test:** one test walks `Route::getRoutes()` for `/api/admin/v1/*` and fails if any route lacks an authorisation test for a user without the permission. A new route can then never ship unprotected by accident.
+- Bulk actions authorise every ID separately. IDs the user may not touch are reported back, never silently processed.
+- **No privilege escalation:** a user cannot grant a role or permission they do not hold, cannot edit or delete a user with a higher role, and the last Super Admin cannot be deleted, demoted or locked.
+- **Mass assignment:** input reaches models only through validated laravel-data objects or Form Requests. Never pass `$request->all()` or `$request->input()` straight into `create`/`update`. Enable `Model::shouldBeStrict()` outside production.
+- Drafts, scheduled and trashed entries are never reachable on the public site. Preview uses a signed URL that expires after 30 minutes and is tied to the user. Preview responses send `noindex` and are never cached.
+- Scramble docs (`/docs/api`) require the `system.api_docs` permission in production. Never install Telescope, Debugbar or Ignition-with-sharing in production builds.
+
+### Content, input and output
+- **Rich text and block HTML:** sanitised server-side with an allow-list using `symfony/html-sanitizer` (MIT), both on save and before render. Do not use HTMLPurifier: it is LGPL (copyleft).
+- **URLs** in links, buttons, CTAs, menu items, redirects and social links accept only `http`, `https`, `mailto`, `tel` and relative paths. Reject `javascript:`, `data:` and `vbscript:`, including encoded and mixed-case forms. Links with `target="_blank"` get `rel="noopener noreferrer"`.
+- **Blade:** always use `{{ }}`. `{!! !!}` is allowed only for sanitiser output, the permission-gated HTML block, and script injection. CI greps for any other `{!!` use and fails.
+- **JSON-LD** is encoded with `JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE`, so a title containing `</script>` cannot break out of the script tag.
+- **React admin:** no `dangerouslySetInnerHTML`. Rendered previews go in a sandboxed `<iframe>`. ESLint rule `react/no-danger` set to error.
+- **Raw HTML features are full site control.** The HTML block (`content.html`) and header/footer script injection (`settings.scripts`) belong to the Admin role only by default. Every change is logged with the before and after values, and script injection needs password confirmation.
+- **SQL:** use Eloquent or the query builder only, with bound parameters. Never interpolate user input into `DB::raw`, `whereRaw` or `orderByRaw`. Sorts, filters and includes are allow-listed (`allowedSorts`, `allowedFilters`). Strip MySQL boolean-mode operators from search input before building FULLTEXT queries.
+- **Video block:** stores the provider and video ID from an allow-list of providers (configurable, such as Aparat) and builds the iframe itself. It never stores raw embed code.
+- **Server-side fetching** (oEmbed, import image from URL, updater, plugin download) uses HTTPS only, blocks private, loopback and link-local addresses after DNS resolution (SSRF), and sets a 10-second timeout and a size cap.
+- **Redirects:** `to_path` must be a relative path or an `http(s)` URL. Loops and chains longer than one hop are rejected on save.
+
+### Public forms
+- A page that contains a session CSRF token must never enter the guest page cache. Choose one approach per install and test it: pages with forms bypass the cache, **or** the form endpoint is CSRF-exempt and protected by honeypot, minimum fill time and rate limiting. Never cache a shared CSRF token.
+- **Spam and abuse:** honeypot field, rate limit of 5 submissions per minute per IP, server-side validation against the stored form schema, unknown fields dropped, a size limit per field.
+- **Email notifications:** visitor input never goes into mail headers. Reply-To is set only from a validated email field.
+- **CSV export:** cells that start with `=`, `+`, `-`, `@`, tab or carriage return are prefixed with `'` (prevents CSV/formula injection).
+- Submissions store IP and user agent for spam control only, and are pruned after a configurable retention period (default 180 days) with `model:prune`.
+
+### Uploads and media
+- **Two checks must agree:** the extension is on the allow-list **and** the MIME type detected from file content (`finfo`) matches it. The client-sent MIME type is ignored.
+- **Default allow-list:** jpg, jpeg, png, gif, webp, avif, pdf, mp4, webm, mp3, plus common office documents. It is configurable.
+- **Always blocked**, whatever the settings say: `php*`, `phtml`, `phar`, `pht`, `shtml`, `cgi`, `pl`, `py`, `exe`, `sh`, `html`, `htm`, `js`, `.htaccess`, `.user.ini`, and any name containing a null byte. Every dot-separated part of the name is checked, so `shell.php.jpg` is rejected.
+- **Stored names** are random (ULID). The original name lives only in the database and is escaped on output.
+- **Images** are re-encoded through intervention/image. This strips EXIF data (including GPS location) and breaks polyglot files. Image dimensions are read from the header before decoding, and anything over 40 megapixels is rejected, because a decompression bomb would exhaust the 1 GB memory limit on a shared host.
+- **Public media folder:** the installer writes an `.htaccess` there that turns off script execution and directory listing (`Options -ExecCGI -Indexes`, `RemoveHandler`/`RemoveType` for PHP, a `<FilesMatch>` deny for script extensions) and sends `X-Content-Type-Options: nosniff`. The system health check places a harmless probe `.php` file in that folder, requests it over HTTP, and raises a red alert if it executes.
+- **SVG is blocked by default.** It can be enabled only through the `media.upload_svg` permission and only with a sanitiser that has a permissive licence. Check the licence first: the most common PHP SVG sanitiser is GPL. Enabled SVGs are served with `Content-Security-Policy: sandbox` and used only through `<img>`, never inlined.
+- **Chunked uploads:** chunks go to non-public storage, and the total size is enforced on the server (not trusted from the client). Each user has a cap on in-flight uploads, and orphan chunks are deleted by a scheduled job after 24 hours.
+- **Private files** (form attachments, exports, backups) live on a non-public disk and are downloaded through an authorised controller, never a public URL.
+
+### Guest page cache
+- Only these responses are cached: GET or HEAD, from a visitor who is not logged in, status 200, with no `Set-Cookie`. Cacheable routes do not start a session for guests.
+- **Cache key:** scheme, validated host, path, and allow-listed query parameters (such as `page`). Other parameters (`utm_*` and the like) are ignored. The host is checked by `TrustHosts` against `APP_URL`, so a forged `Host` header cannot poison the cache.
+- Logged-in users, previews and search results always bypass the cache.
+
+### HTTP headers and transport
+- **All responses:** `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+- **Admin CSP (strict):** `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`. The Vite build must not emit inline scripts or use `eval`.
+- **Public CSP:** at least `object-src 'none'; base-uri 'self'; frame-ancestors 'self'`. The default theme's own scripts carry a nonce. A full public CSP is optional, because script injection lets site owners add third-party code.
+- **HSTS** (`max-age=31536000`, no preload by default) is switched on only after the app confirms that HTTPS works. Turning it on during an HTTP-only install would lock visitors out. A "force HTTPS" setting redirects HTTP to HTTPS.
+- **Trusted proxies:** configure only known CDN or proxy IP ranges (such as ArvanCloud's), set through env or settings. Never use `*` unless the proxy strips client-supplied `X-Forwarded-*` headers. Rate limits and logs must see the real client IP, not the CDN's.
+- **Absolute URLs** (password reset links, emails, sitemaps, canonicals) are built from `APP_URL`, never from the request's `Host` header. This prevents password-reset link poisoning.
+
+### Installer, updater, plugins and themes
+- **Installer:** runs only when the install lock file is absent. It asks for a one-time setup token that it writes to `storage/app/install-token.txt`, which the owner reads in cPanel File Manager. This stops a stranger who finds a fresh upload first from claiming the site.
+- The installer generates `APP_KEY`, sets `APP_ENV=production` and `APP_DEBUG=false`, writes `.env` with mode 0640 or stricter, then locks itself. After that, installer routes return 404.
+- **Updates are signed:** each release zip carries an Ed25519 signature (libsodium is built into PHP). The public key ships inside the app, and the updater verifies the signature before extracting. A checksum downloaded from the same server is not enough on its own.
+- **Safe zip extraction** (updates, plugins, themes, backups): reject absolute paths, `..` segments and symlinks; cap the entry count and the uncompressed size (zip bomb); extract to a staging folder, then swap it in. Take a backup before every update.
+- **Plugins and themes run with full app privileges.** There is no sandbox, and Blade is PHP. Zip install therefore needs the `system.extensions` permission, password confirmation, and either a valid publisher signature or an explicit "unsigned code" warning. The `CMS_ALLOW_EXTENSION_UPLOAD=false` setting turns uploads off completely.
+
+### Secrets, backups, logs and personal data
+- **Secrets in settings** (SMTP password, SMS and storage API keys) use the `encrypted` cast. The API never returns them: these fields are write-only and come back as `"••••"` or `has_value: true`.
+- **Backups:** encrypted zips (AES-256) whose password comes from `BACKUP_ARCHIVE_PASSWORD`, which is never inside the backup. They are stored on a non-public disk. Downloads require password confirmation and are logged. Off-site copies go to domestic S3-compatible storage.
+- **`APP_KEY` must be backed up separately** (the restore guide says so). Without it, encrypted columns such as 2FA secrets and settings secrets cannot be recovered.
+- **Restore is tested:** CI restores a backup into a fresh database at least once per release.
+- **Logs:** the application log and the activity log never contain passwords, tokens, 2FA secrets or full form submissions. Use `#[\SensitiveParameter]`, model `$hidden`, and activitylog `logExcept`. The log viewer needs the `system.logs` permission.
+- **Production checks:** the health screen shows a red warning if `APP_DEBUG=true`, `APP_ENV` is not `production`, the installer is unlocked, HTTPS is missing, or the cron job is not running. Error pages never show stack traces.
+- The `not_found_log` table has a row cap, truncates long paths, and only logs a rate-limited number of new rows per IP, so bots cannot flood the database.
+
+### Shared-hosting hardening
+- **Document root must point to `public/`.** Many cPanel hosts serve `public_html` and do not let you change this. The supported layout for them puts the app above `public_html` and only the contents of `public/` inside it. A root `.htaccess` that denies everything is a fallback for wrong uploads.
+- **Installer self-test:** the installer requests `/.env`, `/storage/logs/laravel.log` and `/composer.json` over HTTP and **refuses to finish** if any of them is readable.
+- **File permissions:** 0644 for files, 0755 for folders, `.env` at 0640 or stricter. Never use 0777, even if a host's guide suggests it.
+
+### Process
+- **CI runs:** `composer audit`, `npm audit --audit-level=high`, a secret scan (gitleaks, MIT) and a licence check. Each one fails the build.
+- **CI greps (fail on match):** `{!!` outside the allow-listed views, `dangerouslySetInnerHTML`, `$request->all()` passed to `create`/`update`/`fill`, and variable interpolation inside `*Raw(` calls.
+- **`SECURITY.md`:** a private disclosure address, the list of supported versions and the response times.
+- **Patching:** a regular monthly patch release. Critical security fixes ship out of cycle within 72 hours, and the admin dashboard shows a warning when a security release is available.
+- **Before v1.0:** a full security review against this section (Opus 5.5, plus an external penetration test if the budget allows). Findings are fixed or recorded as accepted risks in an ADR.
