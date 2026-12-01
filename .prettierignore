@@ -1,0 +1,9 @@
+vendor
+node_modules
+public/build
+storage
+bootstrap/cache
+package-lock.json
+composer.lock
+# Hand-written project docs are kept as written.
+claude-code-docs

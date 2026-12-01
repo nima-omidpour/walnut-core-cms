@@ -31,13 +31,13 @@ Frontend tooling (the React admin) is added in later tasks; the steps above are 
 
 ## Folder layout
 
-| Path | Purpose |
-| --- | --- |
-| `app/Core` | Framework-level code shared by every module: kernel, hooks, settings, permissions |
-| `app/Modules` | Feature modules (content, media, menus, SEO, ...), each with its own Actions, Policies and routes |
-| `themes/` | Public site themes (`default` and any child themes) |
-| `resources/admin` | React + TypeScript admin panel source (Vite) |
-| `docs/` (in `claude-code-docs/docs`) | Product scope, architecture, data model and the task list |
+| Path                                 | Purpose                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `app/Core`                           | Framework-level code shared by every module: kernel, hooks, settings, permissions                 |
+| `app/Modules`                        | Feature modules (content, media, menus, SEO, ...), each with its own Actions, Policies and routes |
+| `themes/`                            | Public site themes (`default` and any child themes)                                               |
+| `resources/admin`                    | React + TypeScript admin panel source (Vite)                                                      |
+| `docs/` (in `claude-code-docs/docs`) | Product scope, architecture, data model and the task list                                         |
 
 Business logic lives in Actions under `app/Modules/<Module>/Actions`, never in controllers, Blade views or React components.
 

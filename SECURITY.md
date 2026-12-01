@@ -4,10 +4,10 @@
 
 Walnut CMS has not had a stable release yet. Until version 1.0 is released, only the `main` branch receives security fixes.
 
-| Version | Supported |
-| --- | --- |
-| `main` (pre-release) | Yes |
-| Earlier builds | No |
+| Version              | Supported |
+| -------------------- | --------- |
+| `main` (pre-release) | Yes       |
+| Earlier builds       | No        |
 
 ## Reporting a vulnerability
 

@@ -1,7 +1,12 @@
 <?php
 
 use Illuminate\Support\Str;
-use Pdo\Mysql;
+
+// PHP 8.4 moved the MySQL PDO constants into the Pdo\Mysql class; PHP 8.3 (our minimum) only has PDO::MYSQL_*.
+// The lookup stays inside the pdo_mysql check so it is never evaluated without the extension.
+$mysqlSslCaAttribute = static fn (): int => PHP_VERSION_ID >= 80400
+    ? constant('Pdo\\Mysql::ATTR_SSL_CA')
+    : constant('PDO::MYSQL_ATTR_SSL_CA');
 
 return [
 
@@ -60,7 +65,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                $mysqlSslCaAttribute() => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
@@ -80,7 +85,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                $mysqlSslCaAttribute() => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
