@@ -1,0 +1,11 @@
+{
+    "name": "Comments",
+    "version": "0.3.0",
+    "requires": {
+        "core": "^0.1"
+    },
+    "dependencies": {
+        "Blog": "^1.0"
+    },
+    "permissions": ["comments.moderate"]
+}

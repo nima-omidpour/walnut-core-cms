@@ -1,0 +1,9 @@
+{
+    "name": "Blog",
+    "version": "1.2.0",
+    "requires": {
+        "core": "^0.1"
+    },
+    "provider": "Tests\\Fixtures\\Modules\\Blog\\BlogServiceProvider",
+    "permissions": ["blog.view", "blog.edit"]
+}

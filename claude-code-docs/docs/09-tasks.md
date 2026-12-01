@@ -32,7 +32,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 ## Overview
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
-| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 3/17 |
+| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 4/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 20 | 2 / 9 / 9 | 0/20 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
@@ -65,7 +65,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** On a throwaway branch, confirm the pipeline fails on: a failing Pest test, a Pint/Larastan error, a vulnerable composer package, a dummy secret (gitleaks), a forbidden pattern (`{!! $request`, `$request->all()`)
   - **Frontend tests:** On the same branch, confirm it fails on: a failing Vitest test, an ESLint/typecheck error, a broken Vite build, a vulnerable npm package, a copyleft-licensed dependency
 
-- [ ] **0.4 Module kernel** · 🟣 _Opus 5.5_ · Effort **H**
+- [x] **0.4 Module kernel** · 🟣 _Opus 5.5_ · Effort **H**
   - Module loader: reads each module.json (name, version, requires, dependencies), registers its service provider, routes, migrations and permissions
   - Enable/disable
   - Modules table
