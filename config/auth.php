@@ -112,6 +112,7 @@ return [
     |
     */
 
-    'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
+    // 15 minutes (docs/07): sensitive actions need a password confirmation this recent.
+    'password_timeout' => (int) env('AUTH_PASSWORD_TIMEOUT', 900),
 
 ];

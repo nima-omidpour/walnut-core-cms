@@ -13,7 +13,12 @@ use Illuminate\Support\Str;
 class UserFactory extends Factory
 {
     /**
-     * The current password being used by the factory.
+     * The password every factory user gets unless one is given.
+     */
+    public const PASSWORD = 'correct-horse-battery-staple';
+
+    /**
+     * The current password hash being used by the factory.
      */
     protected static ?string $password;
 
@@ -27,8 +32,11 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
+            'mobile' => null,
+            'locale' => 'fa',
             'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'password' => static::$password ??= Hash::make(self::PASSWORD),
+            'password_changed_at' => now(),
             'remember_token' => Str::random(10),
         ];
     }
@@ -40,6 +48,16 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Give the user a normalised Iranian mobile number.
+     */
+    public function withMobile(string $mobile = '09121234567'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'mobile' => $mobile,
         ]);
     }
 }

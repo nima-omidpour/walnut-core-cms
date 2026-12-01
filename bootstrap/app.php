@@ -1,8 +1,12 @@
 <?php
 
+use App\Core\Auth\Http\Middleware\EnforceSessionTimeouts;
+use App\Core\Auth\Http\Middleware\RequirePasswordConfirmation;
+use App\Core\Auth\Http\Middleware\TrustConfiguredProxies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -12,10 +16,27 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Sanctum SPA cookie auth for /api routes called from the site's own host.
+        $middleware->statefulApi();
+
+        // Idle (60 min) and absolute (12 h) session timeouts.
+        $middleware->web(append: [EnforceSessionTimeouts::class]);
+        $middleware->api(append: [EnforceSessionTimeouts::class]);
+
+        // Sensitive actions need a recent password confirmation; the API answers 423.
+        $middleware->alias(['password.confirm' => RequirePasswordConfirmation::class]);
+
+        // Only proxies listed in TRUSTED_PROXIES may set X-Forwarded-* headers.
+        $middleware->replace(TrustProxies::class, TrustConfiguredProxies::class);
+
+        // Only the APP_URL host (and its subdomains) is accepted as Host header in production.
+        $middleware->trustHosts();
+
+        // The admin SPA handles the login screen.
+        $middleware->redirectGuestsTo('/admin');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => $request->is('api/*', 'admin/*') || $request->expectsJson(),
         );
     })->create();
