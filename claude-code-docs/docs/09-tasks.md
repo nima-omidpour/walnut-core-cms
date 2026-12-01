@@ -32,7 +32,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 ## Overview
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
-| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 9/17 |
+| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 10/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 20 | 2 / 9 / 9 | 0/20 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
@@ -115,7 +115,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** Feature: envelope and pagination meta shape; error format and machine codes for 401, 403, 404, 409, 419, 422, 423, 429; unknown filter/sort/include fields rejected; with APP_DEBUG=false no stack trace in any error; `/docs/api` returns 403 without permission in production
   - **Frontend tests:** n/a
 
-- [ ] **0.10 TypeScript type generation** · 🔵 _Sonnet 5.5_ · Effort **L**
+- [x] **0.10 TypeScript type generation** · 🔵 _Sonnet 5.5_ · Effort **L**
   - Laravel-data + typescript-transformer
   - Generate types/generated.ts
   - CI step that fails when generated types are out of date

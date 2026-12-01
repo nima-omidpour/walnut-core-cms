@@ -31,7 +31,7 @@ Every controller action calls a Policy. Permissions are named `module.action` (`
 | Uploads | Multipart to `/media`, chunked for files over the host's upload limit |
 | Versioning | Breaking changes only in `/v2`; additive changes allowed in `v1` |
 | Docs | Scramble serves OpenAPI at `/docs/api` (admin-only in production) |
-| Types | `php artisan typescript:transform` generates `resources/admin/src/types/generated.ts` in CI; the build fails if it is out of date |
+| Types | `php artisan typescript:transform` generates `resources/admin/src/types/generated.ts` from every `#[TypeScript]` laravel-data class and enum under `app/`; a Pest test and a CI step fail if it is out of date. Resources wrap a Data class (`UserResource` returns `UserData::fromModel()`). Envelope and error types (`ApiItem<T>`, `ApiPage<T>`, `ApiError`) are hand-written in `resources/admin/src/types/api.ts` |
 
 ## Tests required for every endpoint
 Happy path, validation errors, unauthenticated (401), permission denied (403), not found, and conflict (409) where it applies. Object-level checks get their own test (for example, an Author cannot update another author's entry). A route-walking permission-matrix test fails if any `/api/admin/v1` route has no permission-denied test.

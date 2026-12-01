@@ -7,6 +7,7 @@ use App\Core\Modules\ModuleServiceProvider;
 use App\Core\Settings\SettingsServiceProvider;
 use App\Core\Users\UsersServiceProvider;
 use App\Providers\AppServiceProvider;
+use App\Providers\TypeScriptTransformerServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -16,4 +17,5 @@ return [
     ApiServiceProvider::class,
     AuthServiceProvider::class,
     UsersServiceProvider::class,
+    TypeScriptTransformerServiceProvider::class,
 ];

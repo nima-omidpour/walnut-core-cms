@@ -5,5 +5,7 @@ storage
 bootstrap/cache
 package-lock.json
 composer.lock
+# Written by `php artisan typescript:transform`; a test compares it byte for byte.
+resources/admin/src/types/generated.ts
 # Hand-written project docs are kept as written.
 claude-code-docs

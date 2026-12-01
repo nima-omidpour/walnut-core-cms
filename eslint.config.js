@@ -15,6 +15,7 @@ export default tseslint.config(
             'storage/**',
             'bootstrap/cache/**',
             'resources/admin/lint-fixtures/**',
+            'resources/admin/src/types/generated.ts',
         ],
     },
     js.configs.recommended,

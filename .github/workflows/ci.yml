@@ -75,6 +75,12 @@ jobs:
       - name: Larastan (static analysis, level 6)
         run: composer analyse
 
+      - name: Generated TypeScript types are up to date
+        run: |
+          php artisan typescript:transform
+          git diff --exit-code -- resources/admin/src/types/generated.ts \
+            || { echo "::error::generated.ts is out of date. Run 'php artisan typescript:transform' and commit it."; exit 1; }
+
       - name: Pest (with MySQL)
         run: composer test
 
