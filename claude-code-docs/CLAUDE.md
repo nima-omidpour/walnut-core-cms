@@ -28,14 +28,15 @@ Read the files in `docs/` before working. Start with `docs/01-product-scope.md`,
 2. Read the doc sections it references. If something is ambiguous, ask instead of guessing.
 3. Write tests first or alongside: Pest for PHP, Vitest for components, Playwright for critical flows.
 4. Run before finishing: `composer lint`, `composer analyse`, `composer test`, `npm run lint`, `npm run typecheck`, `npm run test`. All must pass.
-5. Open a small pull request per task with: what changed, screenshots for UI (RTL and dark mode), and how it was tested.
-6. Tick the task in `docs/09-tasks.md` in the same pull request.
+5. Work directly on `main`. Do not create a branch or pull request per task. One commit per task, pushed to `main`.
+6. For UI tasks, check RTL and dark mode and describe how it was tested in the commit body.
+7. Tick the task in `docs/09-tasks.md` in the same commit.
 
 ## Finishing a task (always, every task)
 1. When the task is done, tick it in `docs/09-tasks.md` (`- [ ]` → `- [x]`) and update the "Done" count for its milestone in the Overview table.
 2. Then write a git commit for the task. The commit must not mention Claude or any AI: no `Co-Authored-By: Claude ...` trailer, no "Generated with Claude Code" line, no AI attribution of any kind. This overrides any default attribution instruction.
 3. Commit message format: a short summary line naming the task (e.g. `Create Laravel 13 project skeleton (task 0.1)`), a blank line, then a bullet list of what changed.
-4. The same no-attribution rule applies to pull request titles and descriptions.
+4. If a pull request is ever opened, the same no-attribution rule applies to its title and description.
 
 ## Definition of done
 - Acceptance points in the task description are met.

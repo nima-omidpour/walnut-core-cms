@@ -1,15 +1,15 @@
 # 09 Task list
 
-66 tasks in 5 milestones. Work through them in order within each milestone (**task 0.17 comes before 0.11**). Tick a task in the same pull request that completes it.
+66 tasks in 5 milestones. Work through them in order within each milestone (**task 0.17 comes before 0.11**). Tick a task in the same commit that completes it.
 
 ## How to use this list
 1. Pick the next unchecked task.
 2. Switch Claude Code to the model shown on the task with `/model`.
 3. Use the prompt template below.
 4. Write the tests in the task's **Backend tests** and **Frontend tests** lines ("n/a" means none needed on that side).
-5. Open one small pull request; tick the task in it.
+5. Commit directly to `main` (one commit per task); tick the task in that commit.
 
-> Do task <number> from docs/09-tasks.md. Read the docs it relies on first. Write the backend and frontend tests listed under the task, run lint, static analysis and tests, and open one small pull request with screenshots for UI. Ask me before deviating from the docs.
+> Do task <number> from docs/09-tasks.md. Read the docs it relies on first. Write the backend and frontend tests listed under the task, run lint, static analysis and tests, and commit to main in one commit. Check RTL and dark mode for UI. Ask me before deviating from the docs.
 
 ## Which model for which work
 | | Model | Use it for |
