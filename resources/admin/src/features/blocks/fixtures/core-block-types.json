@@ -1,0 +1,143 @@
+[
+    {
+        "name": "heading",
+        "version": 1,
+        "label": "Heading",
+        "category": "text",
+        "fields": [
+            {
+                "name": "level",
+                "type": "enum",
+                "label": "Level",
+                "required": false,
+                "default": 2,
+                "min": null,
+                "max": null,
+                "pattern": null,
+                "options": [
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                ],
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "text",
+                "type": "rich_text",
+                "label": "Text",
+                "required": false,
+                "default": [],
+                "min": null,
+                "max": 300,
+                "pattern": null,
+                "options": null,
+                "marks": [
+                    "bold",
+                    "italic",
+                    "code",
+                    "link"
+                ],
+                "fields": null
+            },
+            {
+                "name": "anchor",
+                "type": "string",
+                "label": "Anchor",
+                "required": false,
+                "default": "",
+                "min": null,
+                "max": 100,
+                "pattern": "[\\p{L}\\p{N}][\\p{L}\\p{N}_-]*",
+                "options": null,
+                "marks": null,
+                "fields": null
+            }
+        ],
+        "children": null
+    },
+    {
+        "name": "button",
+        "version": 1,
+        "label": "Button",
+        "category": "design",
+        "fields": [
+            {
+                "name": "label",
+                "type": "string",
+                "label": "Button text",
+                "required": false,
+                "default": "",
+                "min": null,
+                "max": 100,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "url",
+                "type": "url",
+                "label": "Link",
+                "required": false,
+                "default": "",
+                "min": null,
+                "max": 2048,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "style",
+                "type": "enum",
+                "label": "Style",
+                "required": false,
+                "default": "primary",
+                "min": null,
+                "max": null,
+                "pattern": null,
+                "options": [
+                    "primary",
+                    "secondary",
+                    "outline"
+                ],
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "align",
+                "type": "enum",
+                "label": "Alignment",
+                "required": false,
+                "default": "start",
+                "min": null,
+                "max": null,
+                "pattern": null,
+                "options": [
+                    "start",
+                    "center",
+                    "end"
+                ],
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "new_tab",
+                "type": "boolean",
+                "label": "Open in a new tab",
+                "required": false,
+                "default": false,
+                "min": null,
+                "max": null,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            }
+        ],
+        "children": null
+    }
+]

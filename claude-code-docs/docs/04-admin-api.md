@@ -37,14 +37,16 @@ Every controller action calls a Policy. Permissions are named `module.action` (`
 | Endpoint | Permission (EntryPolicy) | Notes |
 | --- | --- | --- |
 | `GET /entries` | `content.view` | Filters: `type`, `status`, `author`, `term`, `published_after`, `published_before`, `search` (title, slug, excerpt), `trashed` (`only`, `with`). Sorts: `title`, `published_at`, `created_at`, `updated_at` (default `-updated_at`). Rows have no content blocks |
-| `GET /entries/{id}` | `content.view` | Full entry; trashed entries too |
-| `POST /entries` | `content.create` | Always a draft by the signed-in user; `terms` is a list of term ids |
+| `GET /entries/{id}` | `content.view` | Full entry; trashed entries too; `content` blocks upgraded to their current versions |
+| `POST /entries` | `content.create` | Always a draft by the signed-in user; `terms` is a list of term ids; `content` is checked against the block types (errors keyed like `content.2.attrs.url`) |
 | `PATCH /entries/{id}` | `content.update` own, or `content.update_any` | Only the fields sent; `updated_at` for 409; type, language and status are not changed here |
 | `DELETE /entries/{id}` | `content.delete` own, or `content.delete_any` | Moves to the trash |
 | `POST /entries/{id}/restore` | as delete | |
 | `POST /entries/{id}/submit` | as update | Draft → pending (for authors who cannot publish) |
 | `POST /entries/{id}/publish`, `/schedule`, `/unpublish` | `content.publish`, on own entries or with `content.update_any` | `schedule` takes `published_at` (future, ISO 8601) |
 | `POST /entries/bulk` | `content.view`, then each entry's own permission | `{ action: publish\|unpublish\|submit\|trash\|restore, ids: [≤100] }`; answers `{ data: { succeeded: [ids], failed: [{ id, code, message }] } }` with codes `forbidden`, `not_found`, `invalid_transition` |
+
+`GET /blocks` (`content.view`) lists the registered block types (core and enabled modules) with their version, fields and allowed children, for the editor (ADR 0007).
 
 Every entry in a response has `abilities` (`update`, `publish`, `delete`) for the signed-in user, so the admin shows only actions that will work. Default roles: Editor and Admin hold every `content.*` permission; Author holds `content.view`, `content.create`, `content.update` and `content.delete` (own entries only, no publishing). State refusals answer 422 `invalid_transition` (docs/03 entry life cycle).
 

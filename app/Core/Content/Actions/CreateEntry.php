@@ -28,18 +28,20 @@ final class CreateEntry
         private readonly GenerateEntrySlug $slugs,
         private readonly EntryHierarchy $hierarchy,
         private readonly ConnectionInterface $database,
+        private readonly PrepareEntryContent $content,
     ) {}
 
     /**
      * @param  array{title: string, slug?: string|null, locale?: Locale|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>}  $data  validated input (terms: term ids)
      *
-     * @throws ValidationException when the parent is not allowed
+     * @throws ValidationException when the parent is not allowed or the blocks are not valid
      */
     public function handle(User $author, EntryType $type, array $data): Entry
     {
         $locale = $data['locale'] ?? Locale::default();
         $parentId = $data['parent_id'] ?? null;
         $this->hierarchy->assertValidParent($parentId, $type, $locale);
+        $data['content'] = $this->content->handle($data['content'] ?? []);
 
         $slugSource = isset($data['slug']) && trim($data['slug']) !== '' ? $data['slug'] : $data['title'];
 
@@ -52,7 +54,7 @@ final class CreateEntry
                     $entry->title = $data['title'];
                     $entry->slug = $this->slugs->handle($slugSource, $type, $locale);
                     $entry->status = EntryStatus::Draft;
-                    $entry->content = $data['content'] ?? [];
+                    $entry->content = $data['content'];
                     $entry->fields = $data['fields'] ?? null;
                     $entry->excerpt = $data['excerpt'] ?? null;
                     $entry->author_id = $author->id;

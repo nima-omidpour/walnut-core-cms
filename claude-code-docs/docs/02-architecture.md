@@ -29,7 +29,7 @@ React 19, TypeScript strict, Vite, started from the shadcn-admin template (https
 1. **React SPA, not Inertia.** Every admin action goes through `/api/admin/v1`, which later serves a mobile app, headless mode and new modules. Cost: we write API controllers and handle auth/CSRF explicitly.
 2. **Blade for the public site.** Server-rendered HTML, zero JS by default, runs anywhere. A Next.js front end stays possible later through the API.
 3. **Modular monolith, not microservices.** One deployable app with clear module boundaries.
-4. **Block content stored as JSON** (Tiptap document) and rendered to HTML by PHP renderers per block type. Rendered HTML is cached; JSON stays the source of truth so themes can change rendering.
+4. **Block content stored as JSON** (a list of versioned blocks; text inside them is Tiptap JSON) and rendered to HTML by a Blade view per block type, which themes override. Rendered HTML is cached; JSON stays the source of truth so themes can change rendering (ADR 0007).
 5. **Self-hosted everything:** fonts (Vazirmatn, OFL), icons (Lucide, ISC), captcha (honeypot/custom), no Google services at runtime.
 
 ## Request paths

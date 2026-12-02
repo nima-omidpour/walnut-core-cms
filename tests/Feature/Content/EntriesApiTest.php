@@ -165,12 +165,12 @@ describe('listing', function (): void {
 
 describe('show', function (): void {
     it('returns one entry with its content', function (): void {
-        $entry = Entry::factory()->create(['content' => [['type' => 'paragraph', 'data' => ['text' => 'سلام']]]]);
+        $entry = Entry::factory()->create(['content' => [blockNode('heading', ['level' => 2, 'text' => richText('سلام'), 'anchor' => ''])]]);
 
         asUser(contentEditor())->json('GET', ENTRIES."/{$entry->id}")
             ->assertOk()
             ->assertJsonPath('data.id', $entry->id)
-            ->assertJsonPath('data.content.0.data.text', 'سلام')
+            ->assertJsonPath('data.content.0.attrs.text.0.text', 'سلام')
             ->assertJsonPath('data.updated_at', $entry->updated_at?->toIso8601String());
     });
 
@@ -195,7 +195,7 @@ describe('create', function (): void {
             'type' => 'post',
             'title' => 'راهنمای انتخاب بیمه',
             'excerpt' => 'خلاصه',
-            'content' => [['type' => 'paragraph', 'data' => ['text' => 'متن']]],
+            'content' => [blockNode('heading', ['text' => richText('متن')])],
             'terms' => [$tag->id],
         ])->assertCreated();
 
@@ -234,6 +234,8 @@ describe('create', function (): void {
         'template is a path' => [['template' => '../../.env'], 'template'],
         'missing term' => [['terms' => [99999]], 'terms.0'],
         'content is not a list' => [['content' => ['a' => 1]], 'content'],
+        'an unknown block' => [['content' => [['id' => 'abcdefgh', 'type' => 'slider', 'v' => 1, 'attrs' => []]]], 'content.0.type'],
+        'an unsafe button link' => [['content' => [['id' => 'abcdefgh', 'type' => 'button', 'v' => 1, 'attrs' => ['url' => 'javascript:alert(1)']]]], 'content.0.attrs.url'],
         'parent for a post' => [['parent_id' => 1], 'parent_id'],
     ]);
 });

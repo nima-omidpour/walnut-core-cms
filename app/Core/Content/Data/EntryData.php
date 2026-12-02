@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Data;
 
+use App\Core\Content\Blocks\BlockMigrator;
 use App\Core\Content\Enums\EntryStatus;
 use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
@@ -21,7 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class EntryData extends Data
 {
     /**
-     * @param  list<array<string, mixed>>  $content  editor blocks (task 1.5)
+     * @param  list<mixed>  $content  blocks, at their current versions (ADR 0007)
      * @param  array<string, mixed>|null  $fields  custom-type fields
      * @param  list<EntryTermData>  $terms
      */
@@ -62,7 +63,8 @@ final class EntryData extends Data
             slug: $entry->slug,
             status: $entry->status,
             excerpt: $entry->excerpt,
-            content: $entry->content ?? [],
+            // Upgraded to the current block versions, so the editor only knows one format.
+            content: array_values(app(BlockMigrator::class)->upgrade($entry->content ?? [])),
             fields: $entry->fields,
             parent_id: $entry->parent_id,
             template: $entry->template,

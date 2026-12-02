@@ -106,12 +106,13 @@ describe('UpdateEntry', function (): void {
     it('changes only the given fields, keeps the slug and fires EntryUpdated with what changed', function (): void {
         $entry = Entry::factory()->create(['title' => 'قدیمی', 'slug' => 'old', 'excerpt' => 'خلاصه']);
 
-        $updated = app(UpdateEntry::class)->handle($entry, ['title' => 'جدید', 'content' => [['type' => 'paragraph']]]);
+        $heading = blockNode('heading', ['level' => 2, 'text' => richText('متن'), 'anchor' => '']);
+        $updated = app(UpdateEntry::class)->handle($entry, ['title' => 'جدید', 'content' => [$heading]]);
 
         expect($updated->title)->toBe('جدید')
             ->and($updated->slug)->toBe('old')
             ->and($updated->excerpt)->toBe('خلاصه')
-            ->and($updated->content)->toBe([['type' => 'paragraph']]);
+            ->and($updated->content)->toBe([$heading]);
         Event::assertDispatched(EntryUpdated::class, fn (EntryUpdated $e): bool => $e->changed === ['title', 'content'] && $e->previousSlug === null);
     });
 

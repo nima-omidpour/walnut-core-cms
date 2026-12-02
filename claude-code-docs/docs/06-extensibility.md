@@ -12,7 +12,7 @@ Plugins extend the backend with normal Laravel code and the admin mostly through
 | Module service provider + `module.json` (name, version, requires core version, dependencies) | Install, enable, disable, migrate, uninstall |
 | Laravel events | React to core actions (`EntryPublished`, `UserRegistered`) |
 | Hooks and filters registry | Change data before render or save (`filter('seo.title', fn)`), WordPress-style |
-| Content block registry | Register new editor blocks: PHP renderer + schema; optional custom React editor component in tier 2 |
+| Content block registry | Register new editor blocks: a `BlockType` with fields, version and migrations, and a Blade view themes can override; edited with the generic form, or a custom React editor in tier 2 (ADR 0007) |
 | Custom content types | Declare type, fields, taxonomies and URL pattern in code |
 | Settings registry | Typed settings groups with auto-generated settings screens |
 | Permissions registry | Plugins declare their own `module.action` permissions |

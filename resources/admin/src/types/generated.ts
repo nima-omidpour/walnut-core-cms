@@ -1,3 +1,29 @@
+export type BlockChildrenData = {
+allowed: string[] | null,
+max: number | null,
+};
+export type BlockFieldData = {
+name: string,
+type: BlockFieldType,
+label: string,
+required: boolean,
+default: any,
+min: number | null,
+max: number | null,
+pattern: string | null,
+options: (string| number)[] | null,
+marks: RichTextMark[] | null,
+fields: BlockFieldData[] | null,
+};
+export type BlockFieldType = 'string' | 'text' | 'rich_text' | 'integer' | 'boolean' | 'enum' | 'url' | 'list';
+export type BlockTypeData = {
+name: string,
+version: number,
+label: string,
+category: string,
+fields: BlockFieldData[],
+children: BlockChildrenData | null,
+};
 export type CurrentUserData = {
 id: number,
 name: string,
@@ -42,7 +68,7 @@ title: string,
 slug: string,
 status: EntryStatus,
 excerpt: string | null,
-content: Record<string, any>[],
+content: any[],
 fields: Record<string, any> | null,
 parent_id: number | null,
 template: string | null,
@@ -103,6 +129,7 @@ to: number | null,
 export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
 export type Locale = 'fa' | 'en';
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type RichTextMark = 'bold' | 'italic' | 'underline' | 'strike' | 'code' | 'link';
 export type RoleData = {
 id: number,
 name: string,

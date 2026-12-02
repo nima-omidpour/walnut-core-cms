@@ -43,6 +43,7 @@ final class PermissionMatrix
             'admin.api.permissions.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/permissions', 'permission' => 'roles.view', 'body' => []],
             // {entry} is an entry written by the user under test, so the "own entry"
             // permissions (content.update, content.delete) are enough on their own.
+            'admin.api.blocks.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/blocks', 'permission' => 'content.view', 'body' => []],
             'admin.api.entries.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/entries', 'permission' => 'content.view', 'body' => []],
             'admin.api.entries.store' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries', 'permission' => 'content.create', 'body' => []],
             'admin.api.entries.bulk' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/bulk', 'permission' => 'content.view', 'body' => []],

@@ -133,4 +133,40 @@ export const en = {
             'Esfand',
         ],
     },
+    blocks: {
+        unavailable: 'This block is not available',
+        unavailableHint:
+            'The module that provides this block is switched off. The block is kept unchanged and is not shown on the site.',
+        listNotEditable: 'This list cannot be edited in this form.',
+        errors: {
+            invalid: 'This value is not valid.',
+            required: 'This field is required.',
+            tooLong: 'At most {{max}} characters.',
+            tooShort: 'At least {{min}} characters.',
+            pattern: 'This value is not in the right format.',
+            unsafeUrl:
+                'This link is not allowed. Use an http(s), mailto: or tel: link, or a path on this site.',
+        },
+        heading: {
+            label: 'Heading',
+            level: 'Heading level',
+            levelOption: 'Heading {{level}}',
+            text: 'Heading text',
+            placeholder: 'Write a heading',
+            anchor: 'Anchor (an id to link to this section)',
+            anchorHint: 'Optional, for example faq',
+        },
+        button: {
+            label: 'Button',
+            text: 'Button text',
+            textPlaceholder: 'For example Contact us',
+            url: 'Link',
+            urlHint: 'For example /contact or https://example.com',
+            style: 'Style',
+            styles: { primary: 'Primary', secondary: 'Secondary', outline: 'Outline' },
+            align: 'Alignment',
+            aligns: { start: 'Start', center: 'Centre', end: 'End' },
+            newTab: 'Open in a new tab',
+        },
+    },
 };

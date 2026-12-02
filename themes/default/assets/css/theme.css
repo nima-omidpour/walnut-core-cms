@@ -129,3 +129,59 @@ a {
 .site-footer p {
     margin: 0;
 }
+
+/* Blocks (core views in resources/views/theme/blocks; ADR 0007). Logical properties only. */
+.wb-block {
+    margin-block: 0 1.25rem;
+}
+
+.wb-heading {
+    line-height: 1.4;
+    margin-block-start: 2rem;
+}
+
+.wb-buttons {
+    display: flex;
+}
+
+.wb-align-start {
+    justify-content: flex-start;
+}
+
+.wb-align-center {
+    justify-content: center;
+}
+
+.wb-align-end {
+    justify-content: flex-end;
+}
+
+.wb-button {
+    display: inline-block;
+    padding-block: 0.625rem;
+    padding-inline: 1.25rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.5rem;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.wb-button-primary {
+    background: var(--accent);
+    color: var(--bg);
+}
+
+.wb-button-secondary {
+    background: var(--line);
+    border-color: var(--line);
+    color: var(--fg);
+}
+
+.wb-button-outline {
+    color: var(--accent);
+}
+
+.wb-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}

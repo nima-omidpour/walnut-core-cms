@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Api\AdminApi;
+use App\Core\Content\Http\Controllers\BlockTypeController;
 use App\Core\Content\Http\Controllers\EntryController;
 use App\Core\Content\Models\Entry;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 AdminApi::routes(function (): void {
+    // The block types the editor can use (ADR 0007); anyone who can read entries may list them.
+    Route::get('blocks', BlockTypeController::class)
+        ->middleware('can:viewAny,'.Entry::class)->name('blocks.index');
+
     Route::get('entries', [EntryController::class, 'index'])
         ->middleware('can:viewAny,'.Entry::class)->name('entries.index');
     Route::post('entries', [EntryController::class, 'store'])

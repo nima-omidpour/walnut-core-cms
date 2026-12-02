@@ -4,7 +4,7 @@ One `entries` table holds pages, posts and custom types, so revisions, SEO, slug
 
 | Table | Key columns | Notes |
 | --- | --- | --- |
-| `entries` | id, type (page/post/custom), title, slug (190), status (draft/pending/scheduled/published), content (JSON blocks), fields (JSON), excerpt, author_id, parent_id, template, published_at, locale, timestamps, soft deletes | Unique (type, locale, slug); index (type, status, published_at); author and parent set to null when deleted. Trash is the soft delete, not a status |
+| `entries` | id, type (page/post/custom), title, slug (190), status (draft/pending/scheduled/published), content (JSON list of blocks `{ id, type, v, attrs, children? }`, ADR 0007), fields (JSON), excerpt, author_id, parent_id, template, published_at, locale, timestamps, soft deletes | Unique (type, locale, slug); index (type, status, published_at); author and parent set to null when deleted. Trash is the soft delete, not a status |
 | `entry_fields` (v1: the JSON `fields` column on entries) | entry_id, key, value (JSON) | Custom-type fields |
 | `revisions` | id, entry_id, user_id, snapshot (JSON), created_at | Keep last N per entry (configurable) |
 | `taxonomies` | id, key (category/tag/custom, unique), name, hierarchical | Built-in category and tag are seeded |

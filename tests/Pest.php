@@ -1,11 +1,15 @@
 <?php
 
+use App\Core\Content\Blocks\BlockRegistry;
 use App\Core\Themes\ThemeManager;
 use App\Core\Users\Actions\SeedDefaultRoles;
 use App\Models\User;
 use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\View\Factory;
+use Tests\Support\Blocks\CalloutBlock;
+use Tests\Support\Blocks\RowBlock;
 use Tests\Support\Browser;
 use Tests\TestCase;
 
@@ -38,6 +42,49 @@ function userWithRole(string $role, array $attributes = []): User
     $user->assignRole($role);
 
     return $user;
+}
+
+/**
+ * Adds the test block types (Tests\Support\Blocks: a callout with old versions and a row
+ * container) to the app's block registry, next to the core blocks.
+ */
+function registerTestBlocks(): BlockRegistry
+{
+    $registry = app(BlockRegistry::class);
+    foreach ([new CalloutBlock, new RowBlock] as $type) {
+        if (! $registry->has($type->name())) {
+            $registry->register($type);
+        }
+    }
+
+    return $registry;
+}
+
+/**
+ * One block as the editor sends it. The id is random unless given.
+ *
+ * @param  array<string, mixed>  $attrs
+ * @param  list<array<string, mixed>>|null  $children
+ * @return array<string, mixed>
+ */
+function blockNode(string $type, array $attrs = [], ?array $children = null, ?string $id = null, int $v = 1): array
+{
+    $block = ['id' => $id ?? 'b'.Str::random(11), 'type' => $type, 'v' => $v, 'attrs' => $attrs];
+    if ($children !== null) {
+        $block['children'] = $children;
+    }
+
+    return $block;
+}
+
+/**
+ * Rich text with one plain text node (empty text gives empty rich text).
+ *
+ * @return list<array<string, mixed>>
+ */
+function richText(string $text): array
+{
+    return $text === '' ? [] : [['type' => 'text', 'text' => $text]];
 }
 
 /**

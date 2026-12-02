@@ -135,6 +135,42 @@ export const fa = {
             'اسفند',
         ],
     },
+    blocks: {
+        unavailable: 'این بلوک در دسترس نیست',
+        unavailableHint:
+            'افزونه‌ای که این بلوک را می‌سازد فعال نیست. بلوک بدون تغییر نگه داشته می‌شود و در سایت نمایش داده نمی‌شود.',
+        listNotEditable: 'این فهرست در این فرم ویرایش نمی‌شود.',
+        errors: {
+            invalid: 'این مقدار معتبر نیست.',
+            required: 'این فیلد الزامی است.',
+            tooLong: 'حداکثر {{max}} نویسه مجاز است.',
+            tooShort: 'حداقل {{min}} نویسه لازم است.',
+            pattern: 'قالب این مقدار درست نیست.',
+            unsafeUrl:
+                'این لینک مجاز نیست. از لینک http(s)، mailto:، tel: یا مسیری در همین سایت استفاده کنید.',
+        },
+        heading: {
+            label: 'سرتیتر',
+            level: 'سطح سرتیتر',
+            levelOption: 'سرتیتر {{level}}',
+            text: 'متن سرتیتر',
+            placeholder: 'سرتیتر را بنویسید',
+            anchor: 'لنگر (شناسه برای لینک به این بخش)',
+            anchorHint: 'اختیاری؛ مثلاً سوالات-متداول',
+        },
+        button: {
+            label: 'دکمه',
+            text: 'متن دکمه',
+            textPlaceholder: 'مثلاً تماس با ما',
+            url: 'لینک',
+            urlHint: 'مثلاً ‎/contact‎ یا ‎https://example.com',
+            style: 'ظاهر',
+            styles: { primary: 'اصلی', secondary: 'فرعی', outline: 'خطی' },
+            align: 'چینش',
+            aligns: { start: 'ابتدا', center: 'وسط', end: 'انتها' },
+            newTab: 'در زبانه جدید باز شود',
+        },
+    },
 } as const;
 
 export type Translation = typeof fa;

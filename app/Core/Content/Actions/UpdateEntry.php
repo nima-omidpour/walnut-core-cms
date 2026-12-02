@@ -28,6 +28,7 @@ final class UpdateEntry
         private readonly GenerateEntrySlug $slugs,
         private readonly EntryHierarchy $hierarchy,
         private readonly EntryLock $lock,
+        private readonly PrepareEntryContent $content,
     ) {}
 
     /**
@@ -35,7 +36,7 @@ final class UpdateEntry
      *
      * @throws InvalidEntryTransition when the entry is in the trash
      * @throws EditConflict when updated_at is given and someone saved since
-     * @throws ValidationException when the parent is not allowed
+     * @throws ValidationException when the parent is not allowed or the blocks are not valid
      */
     public function handle(Entry $entry, array $data): Entry
     {
@@ -72,7 +73,8 @@ final class UpdateEntry
             }
         }
         if (array_key_exists('content', $data)) {
-            $entry->content = $data['content'] ?? [];
+            // Checked against the stored blocks, so blocks of a switched-off module are kept.
+            $entry->content = $this->content->handle($data['content'] ?? [], $entry->content ?? []);
         }
         if (array_key_exists('fields', $data)) {
             $entry->fields = $data['fields'];

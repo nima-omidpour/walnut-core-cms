@@ -33,7 +33,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
 | [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 17/17 |
-| [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 4/21 |
+| [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 5/21 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
 | [M4 Platform](#m4-platform-months-6-12-after-v10) | months 6-12, after v1.0 | 5 | 1 / 1 / 3 | 0/5 |
@@ -205,7 +205,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** Feature per endpoint: happy path, 422, 401, 403, 404, and 409 when the entry changed since it was loaded; an Author cannot edit another author's entry; each filter, search and sort; bulk actions with mixed permissions
   - **Frontend tests:** n/a
 
-- [ ] **1.5 Block editor architecture** · 🟠 _Fable 5.2_ · Effort **H**
+- [x] **1.5 Block editor architecture** · 🟠 _Fable 5.2_ · Effort **H**
   - Design the block JSON schema, versioning and migration of old block formats, the PHP + React block registry contract, and how themes override block views
   - Write it as an ADR and a reference implementation of 2 blocks
   - **Backend tests:** Unit: block schema validation; migration of an old block format to the current one; PHP registry rejects unknown and duplicate blocks; theme override of the two reference blocks' views
