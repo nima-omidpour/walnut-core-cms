@@ -1,0 +1,65 @@
+import { useTranslation } from 'react-i18next';
+import { displayDigits } from '../../lib/digits';
+import { setLanguage, type Language } from '../../i18n';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '../../components/ui/select';
+import { useCurrentUser } from '../auth/current-user';
+
+export default function ProfilePage() {
+    const { t, i18n } = useTranslation();
+    const user = useCurrentUser();
+
+    if (user === undefined) {
+        return null;
+    }
+
+    const language = i18n.language === 'en' ? 'en' : 'fa';
+
+    return (
+        <div className="max-w-xl space-y-6">
+            <h1 className="text-xl font-bold">{t('profile.title')}</h1>
+
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
+                <dt className="text-muted-foreground">{t('users.name')}</dt>
+                <dd>{user.name}</dd>
+
+                <dt className="text-muted-foreground">{t('users.email')}</dt>
+                <dd dir="ltr" className="text-start">
+                    {user.email}
+                </dd>
+
+                <dt className="text-muted-foreground">{t('users.mobile')}</dt>
+                <dd dir="ltr" className="text-start">
+                    {user.mobile ? displayDigits(user.mobile, i18n.language) : '—'}
+                </dd>
+
+                <dt className="text-muted-foreground">{t('users.roles')}</dt>
+                <dd>{user.roles.length > 0 ? user.roles.join('، ') : '—'}</dd>
+            </dl>
+
+            <section className="space-y-2">
+                <h2 className="text-sm font-medium">{t('profile.language')}</h2>
+                <div className="w-48">
+                    <Select
+                        value={language}
+                        onValueChange={(value) => void setLanguage(value as Language)}
+                    >
+                        <SelectTrigger aria-label={t('profile.language')}>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="fa">{t('language.fa')}</SelectItem>
+                            <SelectItem value="en">{t('language.en')}</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <p className="text-xs text-muted-foreground">{t('profile.languageNote')}</p>
+            </section>
+        </div>
+    );
+}

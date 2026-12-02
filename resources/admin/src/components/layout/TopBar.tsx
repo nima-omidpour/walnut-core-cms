@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { logout } from '../../features/auth/api';
 import type { CurrentUserData } from '../../types/generated';
@@ -18,7 +18,9 @@ export function TopBar({ user }: { user: CurrentUserData }) {
 
     return (
         <header className="flex items-center justify-between border-b bg-card px-6 py-3 text-card-foreground">
-            <span className="text-sm text-muted-foreground">{user.name}</span>
+            <Link to="/profile" className="text-sm text-muted-foreground hover:text-foreground">
+                {user.name}
+            </Link>
             <div className="flex items-center gap-2">
                 <ThemeToggle />
                 <Button variant="ghost" size="sm" onClick={() => void signOut()}>

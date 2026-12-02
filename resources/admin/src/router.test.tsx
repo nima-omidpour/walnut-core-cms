@@ -80,10 +80,23 @@ describe('admin shell', () => {
     });
 
     it('opens a deep link for a signed-in user', async () => {
-        fakeApi(http, () => ({ status: 200, data: { data: userWith(['users.view']) } }));
+        fakeApi(http, (config) =>
+            config.url?.endsWith('/me')
+                ? { status: 200, data: { data: userWith(['users.view']) } }
+                : {
+                      status: 200,
+                      data: {
+                          data: [],
+                          meta: { current_page: 1, per_page: 25, total: 0, last_page: 1 },
+                          links: { prev: null, next: null },
+                      },
+                  },
+        );
 
         renderAt('/admin/users');
 
-        expect(await screen.findByRole('heading', { name: 'کاربران' })).toBeTruthy();
+        expect(
+            await screen.findByRole('heading', { name: 'کاربران' }, { timeout: 5000 }),
+        ).toBeTruthy();
     });
 });

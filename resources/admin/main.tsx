@@ -5,6 +5,7 @@ import { RouterProvider } from '@tanstack/react-router';
 import './src/i18n';
 import { I18nDirectionProvider } from './src/components/direction-provider';
 import { ThemeProvider } from './src/components/theme-provider';
+import { PasswordConfirmationProvider } from './src/features/auth/password-confirmation';
 import { Toaster } from './src/components/ui/toaster';
 import { setUnauthenticatedHandler } from './src/lib/http';
 import { createAppRouter } from './src/router';
@@ -32,10 +33,12 @@ createRoot(container).render(
     <StrictMode>
         <ThemeProvider>
             <I18nDirectionProvider>
-                <QueryClientProvider client={queryClient}>
-                    <RouterProvider router={router} />
-                    <Toaster />
-                </QueryClientProvider>
+                <PasswordConfirmationProvider>
+                    <QueryClientProvider client={queryClient}>
+                        <RouterProvider router={router} />
+                        <Toaster />
+                    </QueryClientProvider>
+                </PasswordConfirmationProvider>
             </I18nDirectionProvider>
         </ThemeProvider>
     </StrictMode>,

@@ -1,6 +1,5 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { z } from 'zod';
 import { en } from './locales/en';
 import { fa } from './locales/fa';
 
@@ -39,13 +38,6 @@ export async function setLanguage(locale: string): Promise<void> {
     }
     await i18n.changeLanguage(language);
 }
-
-/** Zod's built-in messages follow the UI language (schemas can still give their own). */
-function applyZodLocale(language: string): void {
-    z.config(language === 'fa' ? z.locales.fa() : z.locales.en());
-}
-
-i18n.on('languageChanged', applyZodLocale);
 
 void i18n.use(initReactI18next).init({
     resources: { fa: { translation: fa }, en: { translation: en } },

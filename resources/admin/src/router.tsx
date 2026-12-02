@@ -38,6 +38,7 @@ const authedRoute = createRoute({
 const LazyDashboard = lazy(() => import('./pages/DashboardPage'));
 const LazyUsers = lazy(() => import('./pages/UsersPage'));
 const LazyRoles = lazy(() => import('./pages/RolesPage'));
+const LazyProfile = lazy(() => import('./pages/ProfilePage'));
 
 const dashboardRoute = createRoute({
     getParentRoute: () => authedRoute,
@@ -55,9 +56,15 @@ const rolesRoute = createRoute({
     component: LazyRoles,
 });
 
+const profileRoute = createRoute({
+    getParentRoute: () => authedRoute,
+    path: '/profile',
+    component: LazyProfile,
+});
+
 export const routeTree = rootRoute.addChildren([
     loginRoute,
-    authedRoute.addChildren([dashboardRoute, usersRoute, rolesRoute]),
+    authedRoute.addChildren([dashboardRoute, usersRoute, rolesRoute, profileRoute]),
 ]);
 
 export function createAppRouter(

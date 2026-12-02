@@ -75,10 +75,13 @@ export function useServerTable<T>({
     queryKey,
     endpoint,
     filterKeys,
+    enabled = true,
 }: {
     queryKey: string;
     endpoint: string;
     filterKeys: readonly string[];
+    /** False when the person may not see this list: nothing is requested then. */
+    enabled?: boolean;
 }) {
     const { state, actions } = useUrlTableState(filterKeys);
     const params = useMemo(() => toQueryParams(state), [state]);
@@ -88,6 +91,7 @@ export function useServerTable<T>({
         queryFn: async () => (await http.get<ApiPage<T>>(endpoint, { params })).data,
         placeholderData: keepPreviousData,
         retry: false,
+        enabled,
     });
 
     return { state, actions, params, query, queryKey };
