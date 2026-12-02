@@ -4,11 +4,12 @@ One `entries` table holds pages, posts and custom types, so revisions, SEO, slug
 
 | Table | Key columns | Notes |
 | --- | --- | --- |
-| `entries` | id, type (page/post/custom), title, slug, status, content (JSON blocks), excerpt, author_id, parent_id, template, published_at, locale, timestamps, soft deletes | Unique (type, locale, slug); index (type, status, published_at) |
-| `entry_fields` (or JSON `fields` column in v1) | entry_id, key, value (JSON) | Custom-type fields |
+| `entries` | id, type (page/post/custom), title, slug (190), status (draft/pending/scheduled/published), content (JSON blocks), fields (JSON), excerpt, author_id, parent_id, template, published_at, locale, timestamps, soft deletes | Unique (type, locale, slug); index (type, status, published_at); author and parent set to null when deleted. Trash is the soft delete, not a status |
+| `entry_fields` (v1: the JSON `fields` column on entries) | entry_id, key, value (JSON) | Custom-type fields |
 | `revisions` | id, entry_id, user_id, snapshot (JSON), created_at | Keep last N per entry (configurable) |
-| `taxonomies` / `terms` | id, taxonomy (category/tag/custom), name, slug, parent_id, description | Nested categories via parent_id |
-| `entry_term` | entry_id, term_id | Pivot |
+| `taxonomies` | id, key (category/tag/custom, unique), name, hierarchical | Built-in category and tag are seeded |
+| `terms` | id, taxonomy_id, parent_id, name, slug, description | Unique (taxonomy_id, slug); nested categories via parent_id; deleted with their taxonomy |
+| `entry_term` | entry_id, term_id | Pivot; primary key (entry_id, term_id), index term_id; rows go with either side |
 | `media` | spatie/medialibrary schema + folder_id, alt, caption | Conversions: thumb, md, lg, WebP |
 | `media_folders` | id, name, parent_id | |
 | `menus` / `menu_items` | menu: id, name, location; item: id, menu_id, parent_id, label, linkable (morph) or url, order | Links to entries keep working when slugs change |

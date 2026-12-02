@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core\Content\Models;
+
+use App\Core\Content\Enums\EntryStatus;
+use App\Core\Content\Enums\EntryType;
+use App\Core\I18n\Locale;
+use App\Models\User;
+use Database\Factories\EntryFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+
+/**
+ * A page, post or custom-type item (docs/03). Trashing is a soft delete.
+ *
+ * @property int $id
+ * @property EntryType $type
+ * @property Locale $locale
+ * @property string $title
+ * @property string $slug normalised, unique per type and locale (task 1.2)
+ * @property EntryStatus $status
+ * @property list<array<string, mixed>>|null $content editor blocks (task 1.5)
+ * @property array<string, mixed>|null $fields custom-type fields
+ * @property string|null $excerpt
+ * @property int|null $author_id
+ * @property int|null $parent_id
+ * @property string|null $template theme view used to render it, when not the default
+ * @property Carbon|null $published_at UTC
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ */
+#[Fillable([
+    'type', 'locale', 'title', 'slug', 'status', 'content', 'fields', 'excerpt',
+    'author_id', 'parent_id', 'template', 'published_at',
+])]
+#[UseFactory(EntryFactory::class)]
+final class Entry extends Model
+{
+    /** @use HasFactory<EntryFactory> */
+    use HasFactory, SoftDeletes;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'locale' => 'fa',
+        'status' => 'draft',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'type' => EntryType::class,
+            'locale' => Locale::class,
+            'status' => EntryStatus::class,
+            'content' => 'array',
+            'fields' => 'array',
+            'published_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'author_id');
+    }
+
+    /**
+     * @return BelongsTo<Entry, $this>
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /**
+     * @return HasMany<Entry, $this>
+     */
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /**
+     * @return BelongsToMany<Term, $this>
+     */
+    public function terms(): BelongsToMany
+    {
+        return $this->belongsToMany(Term::class, 'entry_term');
+    }
+
+    /**
+     * @param  Builder<Entry>  $query
+     */
+    public function scopeOfType(Builder $query, EntryType $type): void
+    {
+        $query->where('type', $type->value);
+    }
+
+    /**
+     * Visible on the public site: published, with a publish time that has passed.
+     *
+     * @param  Builder<Entry>  $query
+     */
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('status', EntryStatus::Published->value)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === EntryStatus::Published
+            && $this->published_at !== null
+            && $this->published_at->lessThanOrEqualTo(now());
+    }
+}

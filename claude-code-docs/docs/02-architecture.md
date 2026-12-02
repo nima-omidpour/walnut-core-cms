@@ -49,12 +49,13 @@ React 19, TypeScript strict, Vite, started from the shadcn-admin template (https
 ## Repository layout
 ```
 app/
-  Core/                 # kernel: module loader, hooks, settings, support
-  Modules/
-    Content/            # pages, posts, blocks, types, revisions
-      Domain/  Actions/  Data/  Http/Admin/  Http/Web/  Policies/  database/  tests/
-    Media/  Navigation/  Forms/  Users/  Seo/  Settings/  Appearance/
-    System/             # installer, backups, updater, health, activity
+  Core/                 # the kernel and every built-in feature; always on
+    Modules/ Hooks/ Settings/ Api/ Auth/ Users/ Themes/ I18n/
+    Content/            # pages, posts, taxonomies, blocks, revisions
+      Enums/  Models/  Actions/  Data/  Http/  Policies/
+    Media/  Navigation/  Forms/  Seo/  System/   # as their tasks arrive
+  Modules/              # optional modules only (a store, plugins); enabled per site
+database/migrations/    # core migrations; an optional module keeps its own in Modules/<Name>/database
 themes/
   default/              # Blade views, assets, theme.json
 resources/admin/        # React + TS source (Vite)
@@ -62,4 +63,4 @@ resources/admin/        # React + TS source (Vite)
 public/build/           # compiled admin + theme assets (included in release zip)
 docs/adr/               # one short decision record per major decision
 ```
-Each backend module mirrors a folder in `resources/admin/src/modules`.
+Built-in features live in `app/Core/<Feature>` because every site needs them: they cannot be disabled, and their tables must exist from the first install (modules only load once enabled in the `modules` table). `app/Modules` is for optional modules, such as a future store, that a site switches on (ADR 0001, ADR 0006). Each feature or module mirrors a folder in the admin's `resources/admin/src`.
