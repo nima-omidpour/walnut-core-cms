@@ -41,6 +41,19 @@ final class PermissionMatrix
             'admin.api.roles.update' => ['method' => 'PATCH', 'uri' => '/api/admin/v1/roles/{role}', 'permission' => 'roles.update', 'body' => []],
             'admin.api.roles.destroy' => ['method' => 'DELETE', 'uri' => '/api/admin/v1/roles/{role}', 'permission' => 'roles.delete', 'body' => []],
             'admin.api.permissions.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/permissions', 'permission' => 'roles.view', 'body' => []],
+            // {entry} is an entry written by the user under test, so the "own entry"
+            // permissions (content.update, content.delete) are enough on their own.
+            'admin.api.entries.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/entries', 'permission' => 'content.view', 'body' => []],
+            'admin.api.entries.store' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries', 'permission' => 'content.create', 'body' => []],
+            'admin.api.entries.bulk' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/bulk', 'permission' => 'content.view', 'body' => []],
+            'admin.api.entries.show' => ['method' => 'GET', 'uri' => '/api/admin/v1/entries/{entry}', 'permission' => 'content.view', 'body' => []],
+            'admin.api.entries.update' => ['method' => 'PATCH', 'uri' => '/api/admin/v1/entries/{entry}', 'permission' => 'content.update', 'body' => []],
+            'admin.api.entries.destroy' => ['method' => 'DELETE', 'uri' => '/api/admin/v1/entries/{entry}', 'permission' => 'content.delete', 'body' => []],
+            'admin.api.entries.restore' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/restore', 'permission' => 'content.delete', 'body' => []],
+            'admin.api.entries.submit' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/submit', 'permission' => 'content.update', 'body' => []],
+            'admin.api.entries.publish' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/publish', 'permission' => 'content.publish', 'body' => []],
+            'admin.api.entries.schedule' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/schedule', 'permission' => 'content.publish', 'body' => []],
+            'admin.api.entries.unpublish' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/unpublish', 'permission' => 'content.publish', 'body' => []],
         ];
     }
 }

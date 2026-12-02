@@ -2,6 +2,7 @@
 
 use App\Core\Api\ApiServiceProvider;
 use App\Core\Auth\AuthServiceProvider;
+use App\Core\Content\ContentServiceProvider;
 use App\Core\Hooks\HookServiceProvider;
 use App\Core\Modules\ModuleServiceProvider;
 use App\Core\Settings\SettingsServiceProvider;
@@ -18,6 +19,7 @@ return [
     ApiServiceProvider::class,
     AuthServiceProvider::class,
     UsersServiceProvider::class,
+    ContentServiceProvider::class,
     ThemeServiceProvider::class,
     TypeScriptTransformerServiceProvider::class,
 ];

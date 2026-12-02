@@ -33,5 +33,20 @@ Every controller action calls a Policy. Permissions are named `module.action` (`
 | Docs | Scramble serves OpenAPI at `/docs/api` (admin-only in production) |
 | Types | `php artisan typescript:transform` generates `resources/admin/src/types/generated.ts` from every `#[TypeScript]` laravel-data class and enum under `app/`; a Pest test and a CI step fail if it is out of date. Resources wrap a Data class (`UserResource` returns `UserData::fromModel()`). Envelope and error types (`ApiItem<T>`, `ApiPage<T>`, `ApiError`) are hand-written in `resources/admin/src/types/api.ts` |
 
+## Entries
+| Endpoint | Permission (EntryPolicy) | Notes |
+| --- | --- | --- |
+| `GET /entries` | `content.view` | Filters: `type`, `status`, `author`, `term`, `published_after`, `published_before`, `search` (title, slug, excerpt), `trashed` (`only`, `with`). Sorts: `title`, `published_at`, `created_at`, `updated_at` (default `-updated_at`). Rows have no content blocks |
+| `GET /entries/{id}` | `content.view` | Full entry; trashed entries too |
+| `POST /entries` | `content.create` | Always a draft by the signed-in user; `terms` is a list of term ids |
+| `PATCH /entries/{id}` | `content.update` own, or `content.update_any` | Only the fields sent; `updated_at` for 409; type, language and status are not changed here |
+| `DELETE /entries/{id}` | `content.delete` own, or `content.delete_any` | Moves to the trash |
+| `POST /entries/{id}/restore` | as delete | |
+| `POST /entries/{id}/submit` | as update | Draft → pending (for authors who cannot publish) |
+| `POST /entries/{id}/publish`, `/schedule`, `/unpublish` | `content.publish`, on own entries or with `content.update_any` | `schedule` takes `published_at` (future, ISO 8601) |
+| `POST /entries/bulk` | `content.view`, then each entry's own permission | `{ action: publish\|unpublish\|submit\|trash\|restore, ids: [≤100] }`; answers `{ data: { succeeded: [ids], failed: [{ id, code, message }] } }` with codes `forbidden`, `not_found`, `invalid_transition` |
+
+Every entry in a response has `abilities` (`update`, `publish`, `delete`) for the signed-in user, so the admin shows only actions that will work. Default roles: Editor and Admin hold every `content.*` permission; Author holds `content.view`, `content.create`, `content.update` and `content.delete` (own entries only, no publishing). State refusals answer 422 `invalid_transition` (docs/03 entry life cycle).
+
 ## Tests required for every endpoint
 Happy path, validation errors, unauthenticated (401), permission denied (403), not found, and conflict (409) where it applies. Object-level checks get their own test (for example, an Author cannot update another author's entry). A route-walking permission-matrix test fails if any `/api/admin/v1` route has no permission-denied test.

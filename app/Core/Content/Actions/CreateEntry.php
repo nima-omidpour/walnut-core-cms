@@ -31,7 +31,7 @@ final class CreateEntry
     ) {}
 
     /**
-     * @param  array{title: string, slug?: string|null, locale?: Locale|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null}  $data  validated input
+     * @param  array{title: string, slug?: string|null, locale?: Locale|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>}  $data  validated input (terms: term ids)
      *
      * @throws ValidationException when the parent is not allowed
      */
@@ -59,6 +59,10 @@ final class CreateEntry
                     $entry->parent_id = $parentId;
                     $entry->template = $data['template'] ?? null;
                     $entry->save();
+
+                    if (($data['terms'] ?? []) !== []) {
+                        $entry->terms()->sync($data['terms']);
+                    }
 
                     EntryCreated::dispatch($entry);
 

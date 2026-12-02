@@ -23,6 +23,11 @@ final class InvalidEntryTransition extends RuntimeException
         return new self(__('This entry is not in the trash.'));
     }
 
+    public static function notDraft(): self
+    {
+        return new self(__('Only a draft can be submitted for review.'));
+    }
+
     public static function alreadyPublished(): self
     {
         return new self(__('This entry is already published.'));
@@ -30,7 +35,7 @@ final class InvalidEntryTransition extends RuntimeException
 
     public static function notPublished(): self
     {
-        return new self(__('This entry is not published or scheduled.'));
+        return new self(__('This entry is not published, scheduled or waiting for review.'));
     }
 
     public static function publishedCannotBeScheduled(): self

@@ -31,7 +31,7 @@ final class UpdateEntry
     ) {}
 
     /**
-     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, updated_at?: string|null}  $data  validated input
+     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, updated_at?: string|null}  $data  validated input (terms: term ids, replacing the current ones)
      *
      * @throws InvalidEntryTransition when the entry is in the trash
      * @throws EditConflict when updated_at is given and someone saved since
@@ -51,7 +51,7 @@ final class UpdateEntry
     }
 
     /**
-     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, updated_at?: string|null}  $data
+     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, updated_at?: string|null}  $data
      */
     private function apply(Entry $entry, array $data): Entry
     {
@@ -89,13 +89,23 @@ final class UpdateEntry
             );
         }
 
-        if (! $entry->isDirty()) {
+        $termsChanged = false;
+        if (array_key_exists('terms', $data)) {
+            $result = $entry->terms()->sync($data['terms'] ?? []);
+            $termsChanged = $result['attached'] !== [] || $result['detached'] !== [];
+        }
+
+        if (! $entry->isDirty() && ! $termsChanged) {
             return $entry;
         }
 
-        $entry->save();
+        // Saving also moves updated_at when only the terms changed, so a 409 check sees it.
+        $entry->touch();
 
         $changed = array_values(array_diff(array_keys($entry->getChanges()), ['updated_at']));
+        if ($termsChanged) {
+            $changed[] = 'terms';
+        }
         EntryUpdated::dispatch($entry, $changed, $entry->wasChanged('slug') ? $previousSlug : null);
 
         return $entry;

@@ -55,7 +55,8 @@ export function PermissionMatrix({
             {groups.map((group) => {
                 const count = group.permissions.filter((name) => selected.has(name)).length;
                 const all = count === group.permissions.length;
-                const moduleLabel = t(`permissions.modules.${group.module}`, {
+                // The API names groups "Users", "Content"...; translation keys are lower-case.
+                const moduleLabel = t(`permissions.modules.${group.module.toLowerCase()}`, {
                     defaultValue: group.module,
                 });
 

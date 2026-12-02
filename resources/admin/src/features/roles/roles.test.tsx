@@ -13,8 +13,9 @@ import RolesPage from './RolesPage';
 afterEach(cleanup);
 
 const groups: PermissionGroup[] = [
-    { module: 'users', permissions: ['users.create', 'users.update', 'users.view'] },
-    { module: 'roles', permissions: ['roles.create', 'roles.view'] },
+    // The real API's casing (PermissionRegistry group names).
+    { module: 'Users', permissions: ['users.create', 'users.update', 'users.view'] },
+    { module: 'Roles', permissions: ['roles.create', 'roles.view'] },
 ];
 
 const editor: RoleData = {

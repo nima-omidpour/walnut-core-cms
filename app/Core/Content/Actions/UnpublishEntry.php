@@ -28,7 +28,8 @@ final class UnpublishEntry
             if ($locked->trashed()) {
                 throw InvalidEntryTransition::trashed();
             }
-            if (! in_array($locked->status, [EntryStatus::Published, EntryStatus::Scheduled], true)) {
+            // Pending too: an editor can send a submitted entry back to its author as a draft.
+            if (! in_array($locked->status, [EntryStatus::Published, EntryStatus::Scheduled, EntryStatus::Pending], true)) {
                 throw InvalidEntryTransition::notPublished();
             }
 

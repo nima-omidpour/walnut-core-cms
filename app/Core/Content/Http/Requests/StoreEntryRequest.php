@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core\Content\Http\Requests;
+
+use App\Core\Content\Enums\EntryType;
+use App\Core\I18n\Locale;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * POST /entries. A new entry is always a draft; status changes have their own endpoints.
+ * Fields not listed here are ignored, never mass-assigned.
+ */
+final class StoreEntryRequest extends FormRequest
+{
+    /**
+     * @return array<string, list<mixed>>
+     */
+    public function rules(): array
+    {
+        return [
+            'type' => ['required', Rule::enum(EntryType::class)],
+            'locale' => ['sometimes', Rule::enum(Locale::class)],
+            'title' => ['required', 'string', 'max:255'],
+            ...array_map(fn (array $rules): array => ['sometimes', ...$rules], EntryRules::fields()),
+        ];
+    }
+
+    public function type(): EntryType
+    {
+        return EntryType::from($this->string('type')->toString());
+    }
+
+    /**
+     * @return array{title: string, slug?: string|null, locale?: Locale|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>}
+     */
+    public function entryData(): array
+    {
+        /** @var array<string, mixed> $data */
+        $data = $this->safe()->except('type');
+
+        if (isset($data['locale'])) {
+            $data['locale'] = Locale::from((string) $data['locale']);
+        }
+        if (isset($data['parent_id'])) {
+            $data['parent_id'] = (int) $data['parent_id'];
+        }
+        if (isset($data['terms']) && is_array($data['terms'])) {
+            $data['terms'] = array_values(array_map('intval', $data['terms']));
+        } else {
+            unset($data['terms']);
+        }
+
+        /** @var array{title: string, slug?: string|null, locale?: Locale|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>} $data */
+        return $data;
+    }
+}

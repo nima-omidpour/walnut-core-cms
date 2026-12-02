@@ -39,8 +39,9 @@ Status changes only through the actions in `app/Core/Content/Actions`; each runs
 | CreateEntry | (new) | draft | Slug from the typed slug or the title; retried if a concurrent save took it |
 | UpdateEntry | any but trashed | same | Only given fields; type, language and status never change here; a new title keeps the slug; 409 on a stale `updated_at` |
 | PublishEntry | draft, pending, scheduled | published | `published_at` becomes now, unless it already holds a past date (republishing keeps the original date) |
+| SubmitEntryForReview | draft | pending | An author who may not publish hands the entry to the editors (`EntrySubmittedForReview`) |
 | ScheduleEntry | draft, pending, scheduled | scheduled | Time must be in the future; a published entry must be unpublished first |
-| UnpublishEntry | published, scheduled | draft | A published entry keeps its date; a cancelled schedule forgets it |
+| UnpublishEntry | published, scheduled, pending | draft | A published entry keeps its date; a cancelled schedule forgets it; a pending entry goes back to its author |
 | TrashEntry | any but trashed | (trashed) | Soft delete; keeps status, slug and terms |
 | RestoreEntry | trashed | previous status | A scheduled entry whose time passed in the trash comes back as a draft |
 

@@ -34,13 +34,19 @@ it('gives Admin user and role management, and Editor and Author none of it', fun
 
     $permissionsOf = fn (string $name): array => Role::query()->where('name', $name)->sole()
         ->permissions->pluck('name')->sort()->values()->all();
+    $allContent = [
+        'content.create', 'content.delete', 'content.delete_any', 'content.publish',
+        'content.update', 'content.update_any', 'content.view',
+    ];
 
     expect($permissionsOf('Admin'))->toBe([
+        ...$allContent,
         'roles.create', 'roles.delete', 'roles.update', 'roles.view',
         'users.create', 'users.delete', 'users.update', 'users.view',
     ])
-        ->and($permissionsOf('Editor'))->toBe([])
-        ->and($permissionsOf('Author'))->toBe([]);
+        ->and($permissionsOf('Editor'))->toBe($allContent)
+        // Authors manage their own entries and cannot publish.
+        ->and($permissionsOf('Author'))->toBe(['content.create', 'content.delete', 'content.update', 'content.view']);
 });
 
 it('can be run again without duplicating or removing changes', function () {

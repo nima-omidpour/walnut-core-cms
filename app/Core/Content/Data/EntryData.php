@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core\Content\Data;
+
+use App\Core\Content\Enums\EntryStatus;
+use App\Core\Content\Enums\EntryType;
+use App\Core\Content\Models\Entry;
+use App\Core\Content\Models\Term;
+use App\Core\I18n\Locale;
+use App\Models\User;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One entry for the editor: the list fields plus content blocks, custom fields and template.
+ * Send `updated_at` back with an update to get a 409 instead of overwriting a newer save.
+ */
+#[TypeScript]
+final class EntryData extends Data
+{
+    /**
+     * @param  list<array<string, mixed>>  $content  editor blocks (task 1.5)
+     * @param  array<string, mixed>|null  $fields  custom-type fields
+     * @param  list<EntryTermData>  $terms
+     */
+    public function __construct(
+        public int $id,
+        public EntryType $type,
+        public Locale $locale,
+        public string $title,
+        public string $slug,
+        public EntryStatus $status,
+        public ?string $excerpt,
+        public array $content,
+        public ?array $fields,
+        public ?int $parent_id,
+        public ?string $template,
+        public ?EntryAuthorData $author,
+        public array $terms,
+        public ?string $published_at,
+        public ?string $created_at,
+        public ?string $updated_at,
+        public ?string $deleted_at,
+        public EntryAbilitiesData $abilities,
+    ) {}
+
+    /**
+     * Loads what it needs (author, terms with their taxonomy) when it is missing.
+     */
+    public static function fromModel(Entry $entry, ?User $viewer): self
+    {
+        $entry->loadMissing(['author', 'terms.taxonomy']);
+        $author = $entry->author;
+
+        return new self(
+            id: (int) $entry->id,
+            type: $entry->type,
+            locale: $entry->locale,
+            title: $entry->title,
+            slug: $entry->slug,
+            status: $entry->status,
+            excerpt: $entry->excerpt,
+            content: $entry->content ?? [],
+            fields: $entry->fields,
+            parent_id: $entry->parent_id,
+            template: $entry->template,
+            author: $author === null ? null : EntryAuthorData::fromModel($author),
+            terms: array_values($entry->terms->map(fn (Term $term): EntryTermData => EntryTermData::fromModel($term))->all()),
+            published_at: $entry->published_at?->toIso8601String(),
+            created_at: $entry->created_at?->toIso8601String(),
+            updated_at: $entry->updated_at?->toIso8601String(),
+            deleted_at: $entry->deleted_at?->toIso8601String(),
+            abilities: EntryAbilitiesData::for($entry, $viewer),
+        );
+    }
+}

@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Content\Models\Entry;
 use App\Core\Users\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -76,9 +77,13 @@ it('requires authentication on every route', function () {
 /**
  * @param  array{uri: string}  $entry
  */
-function matrixUri(array $entry, User $subject, Role $role): string
+function matrixUri(array $entry, User $subject, Role $role, Entry $content): string
 {
-    return str_replace(['{user}', '{role}'], [(string) $subject->id, (string) $role->id], $entry['uri']);
+    return str_replace(
+        ['{user}', '{role}', '{entry}'],
+        [(string) $subject->id, (string) $role->id, (string) $content->id],
+        $entry['uri'],
+    );
 }
 
 describe('each route', function () {
@@ -86,16 +91,19 @@ describe('each route', function () {
         it("$name: 401 for guests", function () use ($entry) {
             $subject = userWithRole('Author');
             $role = Role::query()->where('name', 'Author')->sole();
+            $content = Entry::factory()->for($subject, 'author')->create();
 
-            browser()->json($entry['method'], matrixUri($entry, $subject, $role), $entry['body'])->assertUnauthorized();
+            browser()->json($entry['method'], matrixUri($entry, $subject, $role, $content), $entry['body'])->assertUnauthorized();
         });
 
         it("$name: 403 for a signed-in user without {$entry['permission']}", function () use ($entry) {
             $subject = userWithRole('Author');
             $role = Role::query()->where('name', 'Author')->sole();
             $actor = User::factory()->create();   // no roles, no permissions
+            // Their own entry, so only the missing permission can be the reason for the 403.
+            $content = Entry::factory()->for($actor, 'author')->create();
 
-            signedIn($actor)->json($entry['method'], matrixUri($entry, $subject, $role), $entry['body'])->assertForbidden();
+            signedIn($actor)->json($entry['method'], matrixUri($entry, $subject, $role, $content), $entry['body'])->assertForbidden();
         });
 
         it("$name: allowed with only {$entry['permission']}", function () use ($entry) {
@@ -106,8 +114,9 @@ describe('each route', function () {
             $actor->givePermissionTo(Permission::findByName($entry['permission'], 'web'));
             // A rank above the target, but with no permission besides the one under test.
             $actor->assignRole(Role::query()->create(['name' => 'Matrix', 'guard_name' => 'web', 'level' => 90, 'is_system' => false]));
+            $content = Entry::factory()->for($actor, 'author')->create();
 
-            $status = signedIn($actor)->json($entry['method'], matrixUri($entry, $subject, $role), $entry['body'])->status();
+            $status = signedIn($actor)->json($entry['method'], matrixUri($entry, $subject, $role, $content), $entry['body'])->status();
 
             // Past authentication, the permission check and password confirmation. It may still
             // fail validation (422) for the empty body, which is fine here.

@@ -25,7 +25,59 @@ prev_page_url: string | null,
 },
 };
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
+export type EntryAbilitiesData = {
+update: boolean,
+publish: boolean,
+delete: boolean,
+};
+export type EntryAuthorData = {
+id: number,
+name: string,
+};
+export type EntryData = {
+id: number,
+type: EntryType,
+locale: Locale,
+title: string,
+slug: string,
+status: EntryStatus,
+excerpt: string | null,
+content: Record<string, any>[],
+fields: Record<string, any> | null,
+parent_id: number | null,
+template: string | null,
+author: EntryAuthorData | null,
+terms: EntryTermData[],
+published_at: string | null,
+created_at: string | null,
+updated_at: string | null,
+deleted_at: string | null,
+abilities: EntryAbilitiesData,
+};
 export type EntryStatus = 'draft' | 'pending' | 'scheduled' | 'published';
+export type EntrySummaryData = {
+id: number,
+type: EntryType,
+locale: Locale,
+title: string,
+slug: string,
+status: EntryStatus,
+excerpt: string | null,
+parent_id: number | null,
+author: EntryAuthorData | null,
+terms: EntryTermData[],
+published_at: string | null,
+created_at: string | null,
+updated_at: string | null,
+deleted_at: string | null,
+abilities: EntryAbilitiesData,
+};
+export type EntryTermData = {
+id: number,
+name: string,
+slug: string,
+taxonomy: string,
+};
 export type EntryType = 'page' | 'post';
 export type LengthAwarePaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],
