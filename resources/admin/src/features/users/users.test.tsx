@@ -120,6 +120,37 @@ describe('users list', () => {
         expect(listRequests.at(-1)).toMatchObject({ 'filter[role]': '2' });
     });
 
+    it('filters by status with the tabs above the table', async () => {
+        const { listRequests } = api();
+        const { router } = renderPage(UsersPage, { user: adminUser(ALL_USER_PERMISSIONS) });
+        await screen.findByText('علی');
+        const tabs = within(screen.getByRole('tablist', { name: 'وضعیت' }));
+        expect(tabs.getByRole('tab', { name: 'همه' }).getAttribute('aria-selected')).toBe('true');
+
+        await userEvent.click(tabs.getByRole('tab', { name: 'غیرفعال' }));
+
+        await waitFor(() =>
+            expect(listRequests.at(-1)).toMatchObject({ 'filter[is_active]': 'false' }),
+        );
+        expect(router.state.location.search).toMatchObject({ 'filter.is_active': 'false' });
+        expect(tabs.getByRole('tab', { name: 'غیرفعال' }).getAttribute('aria-selected')).toBe(
+            'true',
+        );
+
+        await userEvent.click(tabs.getByRole('tab', { name: 'همه' }));
+
+        await waitFor(() => expect(listRequests.at(-1)).not.toHaveProperty('filter[is_active]'));
+    });
+
+    it('puts the page title, description and primary action in the page header', async () => {
+        api();
+        renderPage(UsersPage, { user: adminUser(ALL_USER_PERMISSIONS) });
+
+        expect(await screen.findByRole('heading', { level: 1, name: 'کاربران' })).toBeTruthy();
+        expect(screen.getByText('کسانی که به پنل مدیریت دسترسی دارند')).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'کاربر جدید' })).toBeTruthy();
+    });
+
     it('shows the create button and the edit link only with the permissions', async () => {
         api();
         renderPage(UsersPage, { user: adminUser(['users.view']) });

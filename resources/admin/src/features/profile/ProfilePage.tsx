@@ -8,6 +8,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '../../components/ui/select';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { useCurrentUser } from '../auth/current-user';
 
 export default function ProfilePage() {
@@ -22,9 +23,9 @@ export default function ProfilePage() {
 
     return (
         <div className="max-w-xl space-y-6">
-            <h1 className="text-xl font-bold">{t('profile.title')}</h1>
+            <PageHeader title={t('profile.title')} />
 
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 rounded-xl border bg-card p-6 text-sm">
                 <dt className="text-muted-foreground">{t('users.name')}</dt>
                 <dd>{user.name}</dd>
 

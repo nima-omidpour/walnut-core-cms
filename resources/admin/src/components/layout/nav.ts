@@ -1,9 +1,13 @@
+import { LayoutDashboard, Shield, Users, type LucideIcon } from 'lucide-react';
 import type { CurrentUserData } from '../../types/generated';
 
+export type NavTarget = '/' | '/users' | '/roles' | '/profile';
+
 export type NavItem = {
-    to: '/' | '/users' | '/roles';
+    to: NavTarget;
     /** Translation key of the label. */
     labelKey: string;
+    icon: LucideIcon;
     /** Permission the user needs to see this item; undefined means everyone signed in. */
     permission?: string;
 };
@@ -13,14 +17,18 @@ export type NavGroup = {
     items: NavItem[];
 };
 
-// Grouped by job (docs/01 UX direction). Later milestones add Content, Media and Settings.
+// Grouped by job (docs/05): daily work, site appearance, management. Posts, pages, media,
+// menus, theme and settings join their groups when their screens exist (M1 and later).
 export const navGroups: NavGroup[] = [
-    { labelKey: 'nav.groups.daily', items: [{ to: '/', labelKey: 'nav.dashboard' }] },
+    {
+        labelKey: 'nav.groups.daily',
+        items: [{ to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard }],
+    },
     {
         labelKey: 'nav.groups.manage',
         items: [
-            { to: '/users', labelKey: 'nav.users', permission: 'users.view' },
-            { to: '/roles', labelKey: 'nav.roles', permission: 'roles.view' },
+            { to: '/users', labelKey: 'nav.users', icon: Users, permission: 'users.view' },
+            { to: '/roles', labelKey: 'nav.roles', icon: Shield, permission: 'roles.view' },
         ],
     },
 ];

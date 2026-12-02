@@ -51,6 +51,17 @@ export type FilterConfig =
     | { key: string; label: string; type: 'text' }
     | { key: string; label: string; type: 'select'; options: { value: string; label: string }[] };
 
+/**
+ * Status tabs above a list (docs/05): "All" plus one tab per value of one filter, such as
+ * published / draft or active / inactive. The filter key must be in the table's filter keys.
+ */
+export type StatusTabs = {
+    filterKey: string;
+    /** Accessible name of the tab row, e.g. "User status". */
+    label: string;
+    options: { value: string; label: string }[];
+};
+
 export type BulkAction = {
     label: string;
     /** Receives the selected row ids. The selection is cleared when it resolves. */
@@ -69,8 +80,9 @@ export type DataTableProps<T extends RowData> = {
     /** The table's accessible name, e.g. "Users". */
     caption: string;
     filters?: FilterConfig[];
+    tabs?: StatusTabs;
     bulkActions?: BulkAction[];
-    /** Shown above the table next to the filters, e.g. a "New user" button. */
+    /** Shown above the table next to the filters. The page's primary action goes in PageHeader. */
     toolbar?: ReactNode;
     emptyMessage?: string;
 };
@@ -81,6 +93,7 @@ export function DataTable<T extends RowData>({
     getRowId,
     caption,
     filters = [],
+    tabs,
     bulkActions = [],
     toolbar,
     emptyMessage,
@@ -151,6 +164,35 @@ export function DataTable<T extends RowData>({
 
     return (
         <div className="space-y-4">
+            {tabs !== undefined && (
+                <div
+                    role="tablist"
+                    aria-label={tabs.label}
+                    className="flex flex-wrap gap-1 border-b"
+                >
+                    {[{ value: '', label: t('table.filterAll') }, ...tabs.options].map((tab) => {
+                        const active = (state.filters[tabs.filterKey] ?? '') === tab.value;
+                        return (
+                            <button
+                                key={tab.value}
+                                type="button"
+                                role="tab"
+                                aria-selected={active}
+                                onClick={() => actions.setFilter(tabs.filterKey, tab.value)}
+                                className={cn(
+                                    '-mb-px min-h-11 border-b-2 px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                    active
+                                        ? 'border-primary font-semibold text-foreground'
+                                        : 'border-transparent text-secondary-foreground hover:text-foreground',
+                                )}
+                            >
+                                {tab.label}
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+
             {(filters.length > 0 || toolbar !== undefined) && (
                 <div className="flex flex-wrap items-end gap-3">
                     {filters.map((filter) => (
@@ -174,9 +216,9 @@ export function DataTable<T extends RowData>({
                 <div
                     role="toolbar"
                     aria-label={t('table.selected', { count: selected.size })}
-                    className="flex flex-wrap items-center gap-2 rounded-md border bg-muted px-3 py-2"
+                    className="flex flex-wrap items-center gap-2 rounded-xl border bg-highlight px-3 py-2"
                 >
-                    <span className="text-sm">
+                    <span className="me-2 text-sm font-semibold text-highlight-foreground">
                         {t('table.selected', {
                             count: displayDigits(selected.size, i18n.language),
                         })}

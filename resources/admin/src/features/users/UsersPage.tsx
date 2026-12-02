@@ -1,12 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { Button } from '../../components/ui/button';
 import { displayDigits } from '../../lib/digits';
 import { API_BASE } from '../../lib/http';
 import { formatDate } from '../../lib/jalali';
 import { cn } from '../../lib/utils';
-import { DataTable, dataColumnHelper, type FilterConfig } from '../table/DataTable';
+import {
+    DataTable,
+    dataColumnHelper,
+    type FilterConfig,
+    type StatusTabs,
+} from '../table/DataTable';
 import { useServerTable } from '../table/use-server-table';
 import type { UserData } from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
@@ -44,17 +51,20 @@ export default function UsersPage() {
                 type: 'select',
                 options: roleOptions.map((role) => ({ value: String(role.id), label: role.name })),
             },
-            {
-                key: 'is_active',
-                label: t('users.status'),
-                type: 'select',
-                options: [
-                    { value: 'true', label: t('users.active') },
-                    { value: 'false', label: t('users.inactive') },
-                ],
-            },
         ],
         [t, roleOptions],
+    );
+
+    const tabs = useMemo<StatusTabs>(
+        () => ({
+            filterKey: 'is_active',
+            label: t('users.status'),
+            options: [
+                { value: 'true', label: t('users.active') },
+                { value: 'false', label: t('users.inactive') },
+            ],
+        }),
+        [t],
     );
 
     const columns = useMemo(
@@ -135,19 +145,26 @@ export default function UsersPage() {
 
     return (
         <>
-            <h1 className="mb-4 text-xl font-bold">{t('users.title')}</h1>
+            <PageHeader
+                title={t('users.title')}
+                description={t('users.description')}
+                actions={
+                    canCreate ? (
+                        <Button onClick={() => setEditing('new')}>
+                            <Plus className="size-[18px]" aria-hidden="true" />
+                            {t('users.create')}
+                        </Button>
+                    ) : undefined
+                }
+            />
             <DataTable
                 table={table}
                 columns={columns}
                 getRowId={(row) => String(row.id)}
                 caption={t('users.title')}
+                tabs={tabs}
                 filters={filters}
                 emptyMessage={t('users.empty')}
-                toolbar={
-                    canCreate ? (
-                        <Button onClick={() => setEditing('new')}>{t('users.create')}</Button>
-                    ) : undefined
-                }
             />
             <UserFormDialog
                 open={editing !== null}

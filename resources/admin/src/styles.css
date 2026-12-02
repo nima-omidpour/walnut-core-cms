@@ -13,51 +13,56 @@
 /* `dark` on <html> switches the theme (ThemeProvider). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens. Light values here, dark values in .dark. Components use the Tailwind names
-   (bg-background, text-muted-foreground, ...) and never raw colours. */
+/* Design tokens from the approved designs (docs/05, task 0.17): zinc neutrals and one teal
+   accent. Light values here, dark values in .dark. Components use the Tailwind names
+   (bg-card, text-muted-foreground, bg-highlight, ...) and never raw colours. */
 :root {
-    --background: #ffffff;
+    --background: #f7f7f8;
     --foreground: #18181b;
     --card: #ffffff;
     --card-foreground: #18181b;
     --popover: #ffffff;
     --popover-foreground: #18181b;
-    --primary: #18181b;
-    --primary-foreground: #fafafa;
-    --secondary: #f4f4f5;
-    --secondary-foreground: #18181b;
-    --muted: #f4f4f5;
-    --muted-foreground: #71717a;
-    --accent: #f4f4f5;
+    --primary: #0f766e;
+    --primary-foreground: #ffffff;
+    --secondary: #f1f1f3;
+    --secondary-foreground: #3f3f46;
+    --muted: #f1f1f3;
+    --muted-foreground: #62626b;
+    --accent: #f1f1f3;
     --accent-foreground: #18181b;
-    --destructive: #dc2626;
-    --destructive-foreground: #fafafa;
+    --highlight: #e3f5f2;
+    --highlight-foreground: #115e59;
+    --destructive: #b91c1c;
+    --destructive-foreground: #ffffff;
     --border: #e4e4e7;
     --input: #e4e4e7;
-    --ring: #a1a1aa;
-    --radius: 0.5rem;
+    --ring: #0f766e;
+    --radius: 0.625rem;
 }
 
 .dark {
-    --background: #09090b;
+    --background: #0c0c0e;
     --foreground: #fafafa;
-    --card: #18181b;
+    --card: #161618;
     --card-foreground: #fafafa;
-    --popover: #18181b;
+    --popover: #161618;
     --popover-foreground: #fafafa;
-    --primary: #fafafa;
-    --primary-foreground: #18181b;
-    --secondary: #27272a;
-    --secondary-foreground: #fafafa;
-    --muted: #27272a;
+    --primary: #2dd4bf;
+    --primary-foreground: #042f2e;
+    --secondary: #1e1e22;
+    --secondary-foreground: #d4d4d8;
+    --muted: #1e1e22;
     --muted-foreground: #a1a1aa;
-    --accent: #27272a;
+    --accent: #1e1e22;
     --accent-foreground: #fafafa;
-    --destructive: #ef4444;
-    --destructive-foreground: #fafafa;
-    --border: #3f3f46;
-    --input: #3f3f46;
-    --ring: #71717a;
+    --highlight: #12302c;
+    --highlight-foreground: #5eead4;
+    --destructive: #f87171;
+    --destructive-foreground: #0c0c0e;
+    --border: #2c2c31;
+    --input: #2c2c31;
+    --ring: #2dd4bf;
 }
 
 @theme inline {
@@ -76,6 +81,8 @@
     --color-muted-foreground: var(--muted-foreground);
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
+    --color-highlight: var(--highlight);
+    --color-highlight-foreground: var(--highlight-foreground);
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
     --color-border: var(--border);
@@ -83,6 +90,7 @@
     --color-ring: var(--ring);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
+    --radius-xl: 0.875rem;
 }
 
 @layer base {
@@ -95,5 +103,6 @@
         background: var(--background);
         color: var(--foreground);
         font-family: var(--font-sans);
+        line-height: 1.7;
     }
 }

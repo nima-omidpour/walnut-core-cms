@@ -6,6 +6,24 @@ export const en = {
         forbidden: 'You do not have access to this page.',
     },
     language: { fa: 'فارسی', en: 'English' },
+    shell: {
+        viewSite: 'View site',
+        search: 'Search or jump to…',
+    },
+    palette: {
+        title: 'Quick search',
+        placeholder: 'Search screens and actions…',
+        empty: 'No results.',
+        goTo: 'Go to',
+        actions: 'Actions',
+        hintMove: '↑ ↓ to move',
+        hintOpen: 'Enter to open',
+        hintClose: 'Esc to close',
+    },
+    dashboard: {
+        greeting: 'Hello, {{name}}',
+        empty: 'Things that need you will show up here.',
+    },
     nav: {
         label: 'Main menu',
         groups: { daily: 'Daily work', manage: 'Manage' },
@@ -23,6 +41,7 @@ export const en = {
     },
     users: {
         title: 'Users',
+        description: 'People who can sign in to the admin',
         create: 'New user',
         edit: 'Edit user',
         formDescription: 'Enter the name, email and roles of the user.',
@@ -45,6 +64,7 @@ export const en = {
     },
     roles: {
         title: 'Roles',
+        description: 'Each role is a set of permissions given to users',
         create: 'New role',
         edit: 'Edit role',
         formDescription: 'Set the role name, its level and its permissions.',

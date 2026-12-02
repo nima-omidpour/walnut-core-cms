@@ -8,6 +8,24 @@ export const fa = {
         forbidden: 'شما اجازه دیدن این صفحه را ندارید.',
     },
     language: { fa: 'فارسی', en: 'English' },
+    shell: {
+        viewSite: 'مشاهده سایت',
+        search: 'جستجو یا رفتن به…',
+    },
+    palette: {
+        title: 'جستجوی سریع',
+        placeholder: 'جستجو در صفحه‌ها و کارها…',
+        empty: 'نتیجه‌ای پیدا نشد.',
+        goTo: 'رفتن به',
+        actions: 'کارها',
+        hintMove: '↑ ↓ برای جابه‌جایی',
+        hintOpen: 'Enter برای باز کردن',
+        hintClose: 'Esc برای بستن',
+    },
+    dashboard: {
+        greeting: 'سلام، {{name}}',
+        empty: 'کارهایی که به شما نیاز دارند اینجا نمایش داده می‌شوند.',
+    },
     nav: {
         label: 'منوی اصلی',
         groups: { daily: 'کار روزانه', manage: 'مدیریت' },
@@ -25,6 +43,7 @@ export const fa = {
     },
     users: {
         title: 'کاربران',
+        description: 'کسانی که به پنل مدیریت دسترسی دارند',
         create: 'کاربر جدید',
         edit: 'ویرایش کاربر',
         formDescription: 'نام، ایمیل و نقش‌های کاربر را وارد کنید.',
@@ -47,6 +66,7 @@ export const fa = {
     },
     roles: {
         title: 'نقش‌ها',
+        description: 'هر نقش مجموعه‌ای از دسترسی‌هاست که به کاربران داده می‌شود',
         create: 'نقش جدید',
         edit: 'ویرایش نقش',
         formDescription: 'نام نقش، سطح و دسترسی‌های آن را تعیین کنید.',

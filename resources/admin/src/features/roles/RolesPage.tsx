@@ -1,5 +1,7 @@
+import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { Button } from '../../components/ui/button';
 import { displayDigits } from '../../lib/digits';
 import { API_BASE } from '../../lib/http';
@@ -82,7 +84,18 @@ export default function RolesPage() {
 
     return (
         <>
-            <h1 className="mb-4 text-xl font-bold">{t('roles.title')}</h1>
+            <PageHeader
+                title={t('roles.title')}
+                description={t('roles.description')}
+                actions={
+                    canCreate ? (
+                        <Button onClick={() => setEditing('new')}>
+                            <Plus className="size-[18px]" aria-hidden="true" />
+                            {t('roles.create')}
+                        </Button>
+                    ) : undefined
+                }
+            />
             <DataTable
                 table={table}
                 columns={columns}
@@ -90,11 +103,6 @@ export default function RolesPage() {
                 caption={t('roles.title')}
                 filters={filters}
                 emptyMessage={t('roles.empty')}
-                toolbar={
-                    canCreate ? (
-                        <Button onClick={() => setEditing('new')}>{t('roles.create')}</Button>
-                    ) : undefined
-                }
             />
             <RoleFormDialog
                 open={editing !== null}
