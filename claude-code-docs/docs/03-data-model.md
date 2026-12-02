@@ -31,6 +31,21 @@ One `entries` table holds pages, posts and custom types, so revisions, SEO, slug
 - Use `Model::preventLazyLoading()` outside production; eager load in queries.
 - Do not add money or commerce columns in v1.
 
+## Entry life cycle
+Status changes only through the actions in `app/Core/Content/Actions`; each runs in a transaction on a row-locked copy and fires its event after the commit (`EntryCreated`, `EntryUpdated` with the changed attribute names and the old slug, `EntryPublished`, `EntryScheduled`, `EntryUnpublished`, `EntryTrashed`, `EntryRestored`). Slow listeners (cache, sitemaps, search) are queued.
+
+| Action | From | To | Notes |
+| --- | --- | --- | --- |
+| CreateEntry | (new) | draft | Slug from the typed slug or the title; retried if a concurrent save took it |
+| UpdateEntry | any but trashed | same | Only given fields; type, language and status never change here; a new title keeps the slug; 409 on a stale `updated_at` |
+| PublishEntry | draft, pending, scheduled | published | `published_at` becomes now, unless it already holds a past date (republishing keeps the original date) |
+| ScheduleEntry | draft, pending, scheduled | scheduled | Time must be in the future; a published entry must be unpublished first |
+| UnpublishEntry | published, scheduled | draft | A published entry keeps its date; a cancelled schedule forgets it |
+| TrashEntry | any but trashed | (trashed) | Soft delete; keeps status, slug and terms |
+| RestoreEntry | trashed | previous status | A scheduled entry whose time passed in the trash comes back as a draft |
+
+Anything else is refused with 422 `invalid_transition`; an invalid parent is a 422 on `parent_id`. `PublishScheduledEntries` runs every minute from the scheduler (`schedule:run` cron) without the queue, and publishes scheduled entries whose time has come (re-checked under a row lock, so running twice is safe; trashed entries are skipped).
+
 ## Security and privacy rules
 - Every model declares `$fillable` (never `$guarded = []`); `password`, `remember_token` and 2FA columns are in `$hidden`.
 - Secrets at rest (2FA secrets, recovery codes, secret settings) use Laravel's `encrypted` cast, which depends on `APP_KEY`. Losing `APP_KEY` makes them unrecoverable, so the backup guide covers it.

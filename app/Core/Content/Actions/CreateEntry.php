@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core\Content\Actions;
+
+use App\Core\Content\Enums\EntryStatus;
+use App\Core\Content\Enums\EntryType;
+use App\Core\Content\Events\EntryCreated;
+use App\Core\Content\Models\Entry;
+use App\Core\Content\Support\EntryHierarchy;
+use App\Core\I18n\Locale;
+use App\Models\User;
+use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Creates an entry, always as a draft. The slug is made from the given slug, or from the title,
+ * and is unique for the type and language. Publishing and scheduling are separate actions.
+ */
+final class CreateEntry
+{
+    /** Two people saving the same title at once can both pick a free slug; the loser retries. */
+    private const SLUG_ATTEMPTS = 3;
+
+    public function __construct(
+        private readonly GenerateEntrySlug $slugs,
+        private readonly EntryHierarchy $hierarchy,
+        private readonly ConnectionInterface $database,
+    ) {}
+
+    /**
+     * @param  array{title: string, slug?: string|null, locale?: Locale|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null}  $data  validated input
+     *
+     * @throws ValidationException when the parent is not allowed
+     */
+    public function handle(User $author, EntryType $type, array $data): Entry
+    {
+        $locale = $data['locale'] ?? Locale::default();
+        $parentId = $data['parent_id'] ?? null;
+        $this->hierarchy->assertValidParent($parentId, $type, $locale);
+
+        $slugSource = isset($data['slug']) && trim($data['slug']) !== '' ? $data['slug'] : $data['title'];
+
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                return $this->database->transaction(function () use ($author, $type, $locale, $parentId, $slugSource, $data): Entry {
+                    $entry = new Entry;
+                    $entry->type = $type;
+                    $entry->locale = $locale;
+                    $entry->title = $data['title'];
+                    $entry->slug = $this->slugs->handle($slugSource, $type, $locale);
+                    $entry->status = EntryStatus::Draft;
+                    $entry->content = $data['content'] ?? [];
+                    $entry->fields = $data['fields'] ?? null;
+                    $entry->excerpt = $data['excerpt'] ?? null;
+                    $entry->author_id = $author->id;
+                    $entry->parent_id = $parentId;
+                    $entry->template = $data['template'] ?? null;
+                    $entry->save();
+
+                    EntryCreated::dispatch($entry);
+
+                    return $entry;
+                });
+            } catch (UniqueConstraintViolationException $e) {
+                if ($attempt >= self::SLUG_ATTEMPTS) {
+                    throw $e;
+                }
+            }
+        }
+    }
+}

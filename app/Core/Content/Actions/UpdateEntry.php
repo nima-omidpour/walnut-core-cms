@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core\Content\Actions;
+
+use App\Core\Api\Exceptions\EditConflict;
+use App\Core\Api\Support\OptimisticLock;
+use App\Core\Content\Events\EntryUpdated;
+use App\Core\Content\Exceptions\InvalidEntryTransition;
+use App\Core\Content\Models\Entry;
+use App\Core\Content\Support\EntryHierarchy;
+use App\Core\Content\Support\EntryLock;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Changes an entry's content and settings. Only the given fields change; type, language and
+ * status cannot be changed here (status has its own actions). A new title does not change the
+ * slug, so a published URL never moves by accident; send `slug` to change it (an empty slug
+ * makes a new one from the title).
+ */
+final class UpdateEntry
+{
+    private const SLUG_ATTEMPTS = 3;
+
+    public function __construct(
+        private readonly GenerateEntrySlug $slugs,
+        private readonly EntryHierarchy $hierarchy,
+        private readonly EntryLock $lock,
+    ) {}
+
+    /**
+     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, updated_at?: string|null}  $data  validated input
+     *
+     * @throws InvalidEntryTransition when the entry is in the trash
+     * @throws EditConflict when updated_at is given and someone saved since
+     * @throws ValidationException when the parent is not allowed
+     */
+    public function handle(Entry $entry, array $data): Entry
+    {
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                return $this->lock->change($entry, fn (Entry $locked): Entry => $this->apply($locked, $data));
+            } catch (UniqueConstraintViolationException $e) {
+                if ($attempt >= self::SLUG_ATTEMPTS) {
+                    throw $e;
+                }
+            }
+        }
+    }
+
+    /**
+     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, updated_at?: string|null}  $data
+     */
+    private function apply(Entry $entry, array $data): Entry
+    {
+        if ($entry->trashed()) {
+            throw InvalidEntryTransition::trashed();
+        }
+
+        OptimisticLock::check($entry, $data['updated_at'] ?? null);
+
+        if (array_key_exists('parent_id', $data)) {
+            $this->hierarchy->assertValidParent($data['parent_id'], $entry->type, $entry->locale, $entry);
+            $entry->parent_id = $data['parent_id'];
+        }
+
+        foreach (['title', 'excerpt', 'template'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $entry->{$field} = $data[$field];
+            }
+        }
+        if (array_key_exists('content', $data)) {
+            $entry->content = $data['content'] ?? [];
+        }
+        if (array_key_exists('fields', $data)) {
+            $entry->fields = $data['fields'];
+        }
+
+        $previousSlug = $entry->slug;
+        if (array_key_exists('slug', $data)) {
+            $wanted = trim((string) $data['slug']);
+            $entry->slug = $this->slugs->handle(
+                $wanted !== '' ? $wanted : $entry->title,
+                $entry->type,
+                $entry->locale,
+                $entry->id,
+            );
+        }
+
+        if (! $entry->isDirty()) {
+            return $entry;
+        }
+
+        $entry->save();
+
+        $changed = array_values(array_diff(array_keys($entry->getChanges()), ['updated_at']));
+        EntryUpdated::dispatch($entry, $changed, $entry->wasChanged('slug') ? $previousSlug : null);
+
+        return $entry;
+    }
+}

@@ -2,5 +2,15 @@
     "Skip to content": "پرش به محتوا",
     "Main menu": "منوی اصلی",
     "Footer menu": "منوی پایین صفحه",
-    "Your site is ready. Content you publish will appear here.": "سایت شما آماده است. محتوایی که منتشر می‌کنید اینجا نمایش داده می‌شود."
+    "Your site is ready. Content you publish will appear here.": "سایت شما آماده است. محتوایی که منتشر می‌کنید اینجا نمایش داده می‌شود.",
+    "This entry is in the trash. Restore it first.": "این مورد در زباله‌دان است. اول آن را بازگردانید.",
+    "This entry is not in the trash.": "این مورد در زباله‌دان نیست.",
+    "This entry is already published.": "این مورد قبلاً منتشر شده است.",
+    "This entry is not published or scheduled.": "این مورد منتشرشده یا زمان‌بندی‌شده نیست.",
+    "This entry is already published. Unpublish it before scheduling it.": "این مورد منتشر شده است. پیش از زمان‌بندی، انتشار آن را لغو کنید.",
+    "Choose a publish time in the future.": "زمانی در آینده برای انتشار انتخاب کنید.",
+    "Only pages can be placed under another page.": "فقط برگه‌ها می‌توانند زیرمجموعه برگه دیگری باشند.",
+    "A page cannot be placed under itself.": "یک برگه نمی‌تواند زیرمجموعه خودش باشد.",
+    "Choose an existing page in the same language as the parent.": "برگه‌ای موجود و هم‌زبان را به‌عنوان برگه مادر انتخاب کنید.",
+    "A page cannot be placed under one of its own sub-pages.": "یک برگه نمی‌تواند زیرمجموعه یکی از زیربرگه‌های خودش باشد."
 }
