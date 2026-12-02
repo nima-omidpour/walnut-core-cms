@@ -76,8 +76,15 @@ it('registers the core blocks when the app starts', function (): void {
 
     expect($registry->get('heading'))->toBeInstanceOf(HeadingBlock::class)
         ->and($registry->get('button'))->toBeInstanceOf(ButtonBlock::class)
-        ->and(array_map(fn (BlockType $type) => $type->name(), $registry->all()))->toBe(['heading', 'button']);
+        ->and(array_map(fn (BlockType $type) => $type->name(), $registry->all()))->toBe([
+            'paragraph', 'heading', 'image', 'gallery', 'video', 'button', 'columns', 'column',
+            'quote', 'html', 'faq', 'cta', 'divider',
+        ]);
 });
+
+it('rejects parent and excluded names that are not block names', function (): void {
+    (new BlockRegistry)->register(makeBlockType('grid', children: new ChildBlocks(except: ['Bad Name'])));
+})->throws(InvalidBlockType::class, '"Bad Name" is not a block name');
 
 it('finds registered block types and keeps their order', function (): void {
     $registry = new BlockRegistry;

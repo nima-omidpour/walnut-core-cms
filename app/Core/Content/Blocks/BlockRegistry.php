@@ -100,9 +100,11 @@ final class BlockRegistry
             throw InvalidBlockType::because($name, $e->getMessage());
         }
 
-        foreach ($type->children()->allowed ?? [] as $child) {
-            if (preg_match(self::NAME_PATTERN, $child) !== 1) {
-                throw InvalidBlockType::because($name, sprintf('"%s" is not a block name', $child));
+        $children = $type->children();
+        $names = [...($children->allowed ?? []), ...($children->except ?? []), ...($type->parents() ?? [])];
+        foreach ($names as $other) {
+            if (preg_match(self::NAME_PATTERN, $other) !== 1) {
+                throw InvalidBlockType::because($name, sprintf('"%s" is not a block name', $other));
             }
         }
     }

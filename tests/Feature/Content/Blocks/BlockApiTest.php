@@ -21,15 +21,26 @@ const CORE_BLOCKS_FIXTURE = 'resources/admin/src/features/blocks/fixtures/core-b
 it('lists the registered block types with their version and fields', function (): void {
     $response = signedIn(userWithRole('Author'), confirmed: false)->json('GET', '/api/admin/v1/blocks')->assertOk();
 
-    expect(array_column($response->json('data'), 'name'))->toBe(['heading', 'button'])
-        ->and($response->json('data.0'))->toMatchArray(['name' => 'heading', 'version' => 1, 'label' => 'Heading', 'category' => 'text', 'children' => null])
-        ->and($response->json('data.0.fields.0'))->toMatchArray([
+    /** @var list<array<string, mixed>> $data */
+    $data = $response->json('data');
+    $types = collect($data)->keyBy('name');
+
+    expect($types->keys()->all())->toBe([
+        'paragraph', 'heading', 'image', 'gallery', 'video', 'button', 'columns', 'column',
+        'quote', 'html', 'faq', 'cta', 'divider',
+    ])
+        ->and($types['heading'])->toMatchArray(['name' => 'heading', 'version' => 1, 'label' => 'Heading', 'category' => 'text', 'children' => null, 'parents' => null])
+        ->and($types['heading']['fields'][0])->toMatchArray([
             'name' => 'level', 'type' => 'enum', 'required' => false, 'default' => 2, 'options' => [2, 3, 4, 5, 6],
         ])
-        ->and($response->json('data.0.fields.1'))->toMatchArray([
+        ->and($types['heading']['fields'][1])->toMatchArray([
             'name' => 'text', 'type' => 'rich_text', 'max' => 300, 'marks' => ['bold', 'italic', 'code', 'link'],
         ])
-        ->and($response->json('data.1.fields.1'))->toMatchArray(['name' => 'url', 'type' => 'url', 'default' => '']);
+        ->and($types['button']['fields'][1])->toMatchArray(['name' => 'url', 'type' => 'url', 'default' => ''])
+        ->and($types['columns']['children'])->toBe(['allowed' => ['column'], 'except' => [], 'max' => 4])
+        ->and($types['column']['parents'])->toBe(['columns'])
+        ->and($types['column']['children'])->toBe(['allowed' => null, 'except' => ['columns', 'column'], 'max' => 50])
+        ->and($types['faq']['fields'][0]['fields'][1])->toMatchArray(['name' => 'answer', 'type' => 'rich_text']);
 });
 
 it('includes block types that modules register', function (): void {
@@ -37,8 +48,11 @@ it('includes block types that modules register', function (): void {
 
     $response = signedIn(userWithRole('Author'), confirmed: false)->json('GET', '/api/admin/v1/blocks')->assertOk();
 
-    expect(array_column($response->json('data'), 'name'))->toBe(['heading', 'button', 'test/callout', 'test/row'])
-        ->and($response->json('data.3.children'))->toBe(['allowed' => ['heading', 'button', 'test/callout', 'test/row'], 'max' => 3]);
+    $names = array_column($response->json('data'), 'name');
+
+    expect(array_slice($names, -2))->toBe(['test/callout', 'test/row'])
+        ->and($response->json('data.'.(count($names) - 1).'.children'))
+        ->toBe(['allowed' => ['heading', 'button', 'test/callout', 'test/row'], 'except' => [], 'max' => 3]);
 });
 
 it('keeps the admin test fixture in step with the core block types', function (): void {

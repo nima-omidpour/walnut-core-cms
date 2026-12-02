@@ -11,7 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A registered block type, as the editor needs it (GET /blocks): the current format version,
- * the fields with their limits, and which blocks it may contain (null: none). The editor
+ * the fields with their limits, which blocks it may contain (null: none) and which containers
+ * it may be placed in (`parents`, null: anywhere). The editor
  * creates blocks at this version and checks them with these fields before saving; the server
  * checks them again.
  */
@@ -20,6 +21,7 @@ final class BlockTypeData extends Data
 {
     /**
      * @param  list<BlockFieldData>  $fields
+     * @param  list<string>|null  $parents
      */
     public function __construct(
         public string $name,
@@ -28,6 +30,7 @@ final class BlockTypeData extends Data
         public string $category,
         public array $fields,
         public ?BlockChildrenData $children,
+        public ?array $parents,
     ) {}
 
     public static function fromType(BlockType $type): self
@@ -41,6 +44,7 @@ final class BlockTypeData extends Data
             category: $type->category(),
             fields: array_map(fn (Field $field): BlockFieldData => BlockFieldData::fromField($field), $type->fields()),
             children: $children === null ? null : BlockChildrenData::fromRule($children),
+            parents: $type->parents(),
         );
     }
 }

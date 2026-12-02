@@ -12,14 +12,17 @@ final readonly class ChildBlocks
     /**
      * @param  list<string>|null  $allowed  block names; null allows every registered block
      * @param  int|null  $max  the most children; null for no limit beyond the document's
+     * @param  list<string>  $except  block names never allowed, even when $allowed is null
      */
     public function __construct(
         public ?array $allowed = null,
         public ?int $max = null,
+        public array $except = [],
     ) {}
 
     public function allows(string $type): bool
     {
-        return $this->allowed === null || in_array($type, $this->allowed, true);
+        return ! in_array($type, $this->except, true)
+            && ($this->allowed === null || in_array($type, $this->allowed, true));
     }
 }

@@ -99,6 +99,23 @@ return [
         'public_path' => public_path('themes'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Video providers
+    |--------------------------------------------------------------------------
+    |
+    | The providers the video block may embed (docs/07): the block stores the
+    | provider and the video id, never embed code. Known providers: aparat,
+    | youtube, vimeo. Only Aparat by default, since foreign services may be
+    | unreachable for visitors in Iran. Comma-separated in the env variable.
+    |
+    */
+
+    'video_providers' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('WALNUT_VIDEO_PROVIDERS', 'aparat')),
+    ))),
+
     'trusted_proxies' => array_values(array_filter(array_map(
         'trim',
         explode(',', (string) env('TRUSTED_PROXIES', '')),

@@ -1,5 +1,35 @@
 [
     {
+        "name": "paragraph",
+        "version": 1,
+        "label": "Paragraph",
+        "category": "text",
+        "fields": [
+            {
+                "name": "text",
+                "type": "rich_text",
+                "label": "Text",
+                "required": false,
+                "default": [],
+                "min": null,
+                "max": 10000,
+                "pattern": null,
+                "options": null,
+                "marks": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "strike",
+                    "code",
+                    "link"
+                ],
+                "fields": null
+            }
+        ],
+        "children": null,
+        "parents": null
+    },
+    {
         "name": "heading",
         "version": 1,
         "label": "Heading",
@@ -56,7 +86,236 @@
                 "fields": null
             }
         ],
-        "children": null
+        "children": null,
+        "parents": null
+    },
+    {
+        "name": "image",
+        "version": 1,
+        "label": "Image",
+        "category": "media",
+        "fields": [
+            {
+                "name": "media_id",
+                "type": "integer",
+                "label": "Image",
+                "required": false,
+                "default": null,
+                "min": 1,
+                "max": null,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "alt",
+                "type": "string",
+                "label": "Alternative text",
+                "required": false,
+                "default": "",
+                "min": null,
+                "max": 250,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "caption",
+                "type": "rich_text",
+                "label": "Caption",
+                "required": false,
+                "default": [],
+                "min": null,
+                "max": 500,
+                "pattern": null,
+                "options": null,
+                "marks": [
+                    "bold",
+                    "italic",
+                    "link"
+                ],
+                "fields": null
+            },
+            {
+                "name": "link",
+                "type": "url",
+                "label": "Link",
+                "required": false,
+                "default": "",
+                "min": null,
+                "max": 2048,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "size",
+                "type": "enum",
+                "label": "Size",
+                "required": false,
+                "default": "content",
+                "min": null,
+                "max": null,
+                "pattern": null,
+                "options": [
+                    "content",
+                    "wide",
+                    "full"
+                ],
+                "marks": null,
+                "fields": null
+            }
+        ],
+        "children": null,
+        "parents": null
+    },
+    {
+        "name": "gallery",
+        "version": 1,
+        "label": "Gallery",
+        "category": "media",
+        "fields": [
+            {
+                "name": "images",
+                "type": "list",
+                "label": "Images",
+                "required": false,
+                "default": [],
+                "min": null,
+                "max": 60,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": [
+                    {
+                        "name": "media_id",
+                        "type": "integer",
+                        "label": "Image",
+                        "required": true,
+                        "default": null,
+                        "min": 1,
+                        "max": null,
+                        "pattern": null,
+                        "options": null,
+                        "marks": null,
+                        "fields": null
+                    },
+                    {
+                        "name": "alt",
+                        "type": "string",
+                        "label": "Alternative text",
+                        "required": false,
+                        "default": "",
+                        "min": null,
+                        "max": 250,
+                        "pattern": null,
+                        "options": null,
+                        "marks": null,
+                        "fields": null
+                    },
+                    {
+                        "name": "caption",
+                        "type": "string",
+                        "label": "Caption",
+                        "required": false,
+                        "default": "",
+                        "min": null,
+                        "max": 300,
+                        "pattern": null,
+                        "options": null,
+                        "marks": null,
+                        "fields": null
+                    }
+                ]
+            },
+            {
+                "name": "columns",
+                "type": "enum",
+                "label": "Columns",
+                "required": false,
+                "default": 3,
+                "min": null,
+                "max": null,
+                "pattern": null,
+                "options": [
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "marks": null,
+                "fields": null
+            }
+        ],
+        "children": null,
+        "parents": null
+    },
+    {
+        "name": "video",
+        "version": 1,
+        "label": "Video",
+        "category": "media",
+        "fields": [
+            {
+                "name": "provider",
+                "type": "enum",
+                "label": "Provider",
+                "required": false,
+                "default": "aparat",
+                "min": null,
+                "max": null,
+                "pattern": null,
+                "options": [
+                    "aparat"
+                ],
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "video_id",
+                "type": "string",
+                "label": "Video",
+                "required": false,
+                "default": "",
+                "min": null,
+                "max": 64,
+                "pattern": "[A-Za-z0-9_-]+",
+                "options": null,
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "title",
+                "type": "string",
+                "label": "Title",
+                "required": false,
+                "default": "",
+                "min": null,
+                "max": 200,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "caption",
+                "type": "string",
+                "label": "Caption",
+                "required": false,
+                "default": "",
+                "min": null,
+                "max": 300,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            }
+        ],
+        "children": null,
+        "parents": null
     },
     {
         "name": "button",
@@ -138,6 +397,330 @@
                 "fields": null
             }
         ],
-        "children": null
+        "children": null,
+        "parents": null
+    },
+    {
+        "name": "columns",
+        "version": 1,
+        "label": "Columns",
+        "category": "layout",
+        "fields": [
+            {
+                "name": "layout",
+                "type": "enum",
+                "label": "Layout",
+                "required": false,
+                "default": "50-50",
+                "min": null,
+                "max": null,
+                "pattern": null,
+                "options": [
+                    "50-50",
+                    "33-67",
+                    "67-33",
+                    "33-33-33",
+                    "25-25-25-25"
+                ],
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "gap",
+                "type": "enum",
+                "label": "Gap",
+                "required": false,
+                "default": "medium",
+                "min": null,
+                "max": null,
+                "pattern": null,
+                "options": [
+                    "medium",
+                    "small",
+                    "large"
+                ],
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "stack_on_mobile",
+                "type": "boolean",
+                "label": "Stack on small screens",
+                "required": false,
+                "default": true,
+                "min": null,
+                "max": null,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            }
+        ],
+        "children": {
+            "allowed": [
+                "column"
+            ],
+            "except": [],
+            "max": 4
+        },
+        "parents": null
+    },
+    {
+        "name": "column",
+        "version": 1,
+        "label": "Column",
+        "category": "layout",
+        "fields": [],
+        "children": {
+            "allowed": null,
+            "except": [
+                "columns",
+                "column"
+            ],
+            "max": 50
+        },
+        "parents": [
+            "columns"
+        ]
+    },
+    {
+        "name": "quote",
+        "version": 1,
+        "label": "Quote",
+        "category": "text",
+        "fields": [
+            {
+                "name": "text",
+                "type": "rich_text",
+                "label": "Quote",
+                "required": false,
+                "default": [],
+                "min": null,
+                "max": 2000,
+                "pattern": null,
+                "options": null,
+                "marks": [
+                    "bold",
+                    "italic",
+                    "link"
+                ],
+                "fields": null
+            },
+            {
+                "name": "citation",
+                "type": "string",
+                "label": "Source",
+                "required": false,
+                "default": "",
+                "min": null,
+                "max": 200,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            }
+        ],
+        "children": null,
+        "parents": null
+    },
+    {
+        "name": "html",
+        "version": 1,
+        "label": "HTML",
+        "category": "widgets",
+        "fields": [
+            {
+                "name": "html",
+                "type": "text",
+                "label": "HTML code",
+                "required": false,
+                "default": "",
+                "min": null,
+                "max": 50000,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            }
+        ],
+        "children": null,
+        "parents": null
+    },
+    {
+        "name": "faq",
+        "version": 1,
+        "label": "Questions and answers",
+        "category": "widgets",
+        "fields": [
+            {
+                "name": "items",
+                "type": "list",
+                "label": "Questions",
+                "required": false,
+                "default": [],
+                "min": null,
+                "max": 50,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": [
+                    {
+                        "name": "question",
+                        "type": "string",
+                        "label": "Question",
+                        "required": true,
+                        "default": "",
+                        "min": null,
+                        "max": 300,
+                        "pattern": null,
+                        "options": null,
+                        "marks": null,
+                        "fields": null
+                    },
+                    {
+                        "name": "answer",
+                        "type": "rich_text",
+                        "label": "Answer",
+                        "required": false,
+                        "default": [],
+                        "min": null,
+                        "max": 5000,
+                        "pattern": null,
+                        "options": null,
+                        "marks": [
+                            "bold",
+                            "italic",
+                            "link"
+                        ],
+                        "fields": null
+                    }
+                ]
+            }
+        ],
+        "children": null,
+        "parents": null
+    },
+    {
+        "name": "cta",
+        "version": 1,
+        "label": "Call to action",
+        "category": "design",
+        "fields": [
+            {
+                "name": "title",
+                "type": "string",
+                "label": "Title",
+                "required": false,
+                "default": "",
+                "min": null,
+                "max": 150,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "text",
+                "type": "rich_text",
+                "label": "Text",
+                "required": false,
+                "default": [],
+                "min": null,
+                "max": 1000,
+                "pattern": null,
+                "options": null,
+                "marks": [
+                    "bold",
+                    "italic",
+                    "link"
+                ],
+                "fields": null
+            },
+            {
+                "name": "button_label",
+                "type": "string",
+                "label": "Button text",
+                "required": false,
+                "default": "",
+                "min": null,
+                "max": 100,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "button_url",
+                "type": "url",
+                "label": "Button link",
+                "required": false,
+                "default": "",
+                "min": null,
+                "max": 2048,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "new_tab",
+                "type": "boolean",
+                "label": "Open in a new tab",
+                "required": false,
+                "default": false,
+                "min": null,
+                "max": null,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            },
+            {
+                "name": "tone",
+                "type": "enum",
+                "label": "Style",
+                "required": false,
+                "default": "accent",
+                "min": null,
+                "max": null,
+                "pattern": null,
+                "options": [
+                    "accent",
+                    "subtle"
+                ],
+                "marks": null,
+                "fields": null
+            }
+        ],
+        "children": null,
+        "parents": null
+    },
+    {
+        "name": "divider",
+        "version": 1,
+        "label": "Divider",
+        "category": "design",
+        "fields": [
+            {
+                "name": "style",
+                "type": "enum",
+                "label": "Style",
+                "required": false,
+                "default": "line",
+                "min": null,
+                "max": null,
+                "pattern": null,
+                "options": [
+                    "line",
+                    "short",
+                    "dots",
+                    "space"
+                ],
+                "marks": null,
+                "fields": null
+            }
+        ],
+        "children": null,
+        "parents": null
     }
 ]

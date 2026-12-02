@@ -5,7 +5,7 @@ import { LogOut, Moon, Search, Sun, UserRound, type LucideIcon } from 'lucide-re
 import { useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logout } from '../../features/auth/api';
-import { toLatinDigits } from '../../lib/digits';
+import { normalizeSearch } from '../../lib/search';
 import { cn } from '../../lib/utils';
 import type { CurrentUserData } from '../../types/generated';
 import { useTheme } from '../theme-provider';
@@ -19,17 +19,7 @@ type Command = {
     run: () => void | Promise<void>;
 };
 
-/**
- * Matching that ignores case, digit sets, the zero-width non-joiner and Arabic letter forms,
- * so "کاربر", "كاربر" and "کار بر" all find "کاربران".
- */
-export function normalizeSearch(text: string): string {
-    return toLatinDigits(text)
-        .toLowerCase()
-        .replace(/[‌\s]+/g, '')
-        .replaceAll('ي', 'ی')
-        .replaceAll('ك', 'ک');
-}
+export { normalizeSearch };
 
 /**
  * Ctrl+K command search (docs/05): jump to any screen the user may open, or run an action.

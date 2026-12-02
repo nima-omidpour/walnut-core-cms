@@ -46,7 +46,7 @@ Every controller action calls a Policy. Permissions are named `module.action` (`
 | `POST /entries/{id}/publish`, `/schedule`, `/unpublish` | `content.publish`, on own entries or with `content.update_any` | `schedule` takes `published_at` (future, ISO 8601) |
 | `POST /entries/bulk` | `content.view`, then each entry's own permission | `{ action: publish\|unpublish\|submit\|trash\|restore, ids: [≤100] }`; answers `{ data: { succeeded: [ids], failed: [{ id, code, message }] } }` with codes `forbidden`, `not_found`, `invalid_transition` |
 
-`GET /blocks` (`content.view`) lists the registered block types (core and enabled modules) with their version, fields and allowed children, for the editor (ADR 0007).
+`GET /blocks` (`content.view`) lists the registered block types (core and enabled modules) with their version, fields, allowed children (`allowed`, `except`, `max`) and allowed containers (`parents`), for the editor (ADR 0007).
 
 Every entry in a response has `abilities` (`update`, `publish`, `delete`) for the signed-in user, so the admin shows only actions that will work. Default roles: Editor and Admin hold every `content.*` permission; Author holds `content.view`, `content.create`, `content.update` and `content.delete` (own entries only, no publishing). State refusals answer 422 `invalid_transition` (docs/03 entry life cycle).
 

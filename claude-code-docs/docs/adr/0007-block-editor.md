@@ -21,7 +21,9 @@ Pages and posts are built from blocks (docs/01). `entries.content` holds them as
 - **`supports.blocks`** in theme.json (ADR 0005) lists the blocks a theme styles or overrides. It is information for the admin (later: warn when a page uses a block the theme does not style); it does not limit rendering.
 
 ## Consequences
-- Task 1.6 adds the other editors to the React registry and the block list UI (dnd-kit, nesting, reordering); task 1.7 adds the PHP blocks, their views, the HTML sanitiser for the HTML block and the render cache. The cache must key on the block type versions and the active theme.
+- Task 1.6 adds the PHP definitions (fields) of all MVP blocks, because the editor builds on them, plus their React editors and the block list UI (dnd-kit, nesting, reordering). Task 1.7 adds their views, the HTML sanitiser for the HTML block and the render cache. Until then those blocks are skipped (and logged) when a page is rendered. The cache must key on the block type versions and the active theme.
+- Added in task 1.6: `BlockType::parents()` (a column exists only inside columns), `ChildBlocks::$except` (no columns inside a column), and `BlockType::validate()` for checks across fields or children (columns must match their layout; a video id must fit its provider). `GET /blocks` returns `parents` and `children.except`.
+- The video block's providers are `walnut.video_providers` (`WALNUT_VIDEO_PROVIDERS`, default `aparat`; known: aparat, youtube, vimeo). The admin turns a pasted address into the provider and id and never loads the provider's player.
 - Changing a block's stored format means raising its version and adding a migration, with a test that upgrades a block saved in the old format.
 - The React editor never needs migrations, because the API upgrades content before sending it.
 - Module blocks without a React editor are limited to what the generic form can edit (no nested lists of rich text yet); a custom editor needs the tier 2 plugin bundles (after v1).

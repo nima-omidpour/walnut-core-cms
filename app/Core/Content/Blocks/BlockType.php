@@ -66,6 +66,27 @@ abstract class BlockType
     }
 
     /**
+     * The container types it may be placed in, or null for anywhere (including the top level).
+     * A column, for example, only exists inside columns.
+     *
+     * @return list<string>|null
+     */
+    public function parents(): ?array
+    {
+        return null;
+    }
+
+    /**
+     * Checks that involve several fields or the children (the field checks have passed or
+     * reported already). Add problems to $errors under $path (`$path.attrs.<field>` or
+     * `$path.children`).
+     *
+     * @param  array<string, mixed>  $attrs  checked attributes, defaults filled in
+     * @param  list<array<string, mixed>>  $children  checked children
+     */
+    public function validate(array $attrs, array $children, string $path, BlockErrors $errors): void {}
+
+    /**
      * The default view. Themes override it with `views/blocks/<name>.blade.php` (a slash in the
      * name becomes a folder), whatever this returns.
      */

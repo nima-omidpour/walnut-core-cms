@@ -10,7 +10,8 @@ namespace App\Core\Content\Blocks;
  *
  * A block is `{ id, type, v, attrs, children? }`:
  * - `id`: 8 to 64 letters, digits, `-` or `_`, unique in the document;
- * - `type`: a registered block type, allowed where it is placed;
+ * - `type`: a registered block type, allowed where it is placed (the container's children rule
+ *   and the type's own `parents()`);
  * - `v`: the type's current version (older versions are upgraded first);
  * - `attrs`: exactly the type's fields (missing ones get their defaults);
  * - `children`: only on container types, at most {@see MAX_DEPTH} levels deep.
@@ -78,14 +79,27 @@ final class BlockValidator
     }
 
     /**
+     * Whether a block of this type may be placed in the given container (null: the top level).
+     */
+    public static function fits(BlockType $type, ?BlockType $parent): bool
+    {
+        $parents = $type->parents();
+        if ($parents !== null && ($parent === null || ! in_array($parent->name(), $parents, true))) {
+            return false;
+        }
+
+        return $parent === null || ($parent->children()?->allows($type->name()) ?? false);
+    }
+
+    /**
      * @param  list<mixed>  $blocks
      * @return list<array<string, mixed>>
      */
-    private function list(array $blocks, string $path, int $depth, ?ChildBlocks $rule, BlockErrors $errors): array
+    private function list(array $blocks, string $path, int $depth, ?BlockType $parent, BlockErrors $errors): array
     {
         $result = [];
         foreach ($blocks as $index => $block) {
-            $checked = $this->block($block, $path.'.'.$index, $depth, $rule, $errors);
+            $checked = $this->block($block, $path.'.'.$index, $depth, $parent, $errors);
             if ($checked !== null) {
                 $result[] = $checked;
             }
@@ -97,7 +111,7 @@ final class BlockValidator
     /**
      * @return array<string, mixed>|null
      */
-    private function block(mixed $block, string $path, int $depth, ?ChildBlocks $rule, BlockErrors $errors): ?array
+    private function block(mixed $block, string $path, int $depth, ?BlockType $parent, BlockErrors $errors): ?array
     {
         $this->count++;
 
@@ -129,7 +143,7 @@ final class BlockValidator
             }
         }
 
-        if ($rule !== null && ! $rule->allows($type->name())) {
+        if (! self::fits($type, $parent)) {
             $errors->add($path.'.type', __('This block cannot be placed here.'));
         }
 
@@ -153,6 +167,7 @@ final class BlockValidator
             if ($children !== null && $children !== []) {
                 $errors->add($path.'.children', __('This block cannot contain other blocks.'));
             }
+            $type->validate($result['attrs'], [], $path, $errors);
 
             return $result;
         }
@@ -168,7 +183,8 @@ final class BlockValidator
             $errors->add($path.'.children', __('This block may not hold more than :max blocks.', ['max' => $childRule->max]));
         }
 
-        $result['children'] = $this->list($children, $path.'.children', $depth + 1, $childRule, $errors);
+        $result['children'] = $this->list($children, $path.'.children', $depth + 1, $type, $errors);
+        $type->validate($result['attrs'], $result['children'], $path, $errors);
 
         return $result;
     }

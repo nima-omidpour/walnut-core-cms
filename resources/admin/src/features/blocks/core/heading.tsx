@@ -23,7 +23,13 @@ const SIZES: Record<number, string> = {
     6: 'text-sm',
 };
 
-function HeadingEdit({ block, definition, onChange, errors }: BlockEditProps<HeadingAttrs>) {
+function HeadingEdit({
+    block,
+    definition,
+    onChange,
+    errors,
+    onEnter,
+}: BlockEditProps<HeadingAttrs>) {
     const { t, i18n } = useTranslation();
     const id = useId();
     const levels = (definition.fields.find((field) => field.name === 'level')?.options ??
@@ -51,6 +57,7 @@ function HeadingEdit({ block, definition, onChange, errors }: BlockEditProps<Hea
                 className={`font-bold ${SIZES[level] ?? SIZES[2]}`}
                 invalid={errors.text !== undefined}
                 describedBy={errors.text === undefined ? undefined : `${id}-text`}
+                onEnter={onEnter}
             />
             <FieldMessage id={`${id}-text`} error={errors.text} />
             <div className="space-y-1">

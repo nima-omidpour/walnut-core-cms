@@ -17,8 +17,14 @@ export type BlockEditProps<A extends BlockAttrs = BlockAttrs> = {
     definition: BlockTypeData;
     /** Merges the changed fields into the block's attributes. */
     onChange: (patch: Partial<A>) => void;
+    /** Changes the block's inner blocks (container blocks such as columns). */
+    onChildrenChange: (update: (children: BlockNode[]) => BlockNode[]) => void;
     /** The first problem with each field, by field name. */
     errors: Partial<Record<keyof A & string, FieldError>>;
+    /** Writing flow, set when the block is in a list: Enter in its main text adds a paragraph after it. */
+    onEnter?: () => void;
+    /** Writing flow: Backspace in its empty main text removes it. */
+    onDeleteEmpty?: () => void;
 };
 
 export type BlockEditor<A extends BlockAttrs = BlockAttrs> = {
@@ -28,6 +34,13 @@ export type BlockEditor<A extends BlockAttrs = BlockAttrs> = {
     labelKey?: string;
     icon?: LucideIcon;
     Edit: ComponentType<BlockEditProps<A>>;
+    /**
+     * Makes a new block when the defaults are not enough (columns start with their columns).
+     * Receives the block with default attributes and every block type.
+     */
+    create?: (block: BlockNode<A>, definitions: ReadonlyMap<string, BlockTypeData>) => BlockNode<A>;
+    /** Hidden from the block picker (blocks that only exist inside another, such as a column). */
+    hidden?: boolean;
 };
 
 /** Same rule as the server's BlockRegistry::NAME_PATTERN. */

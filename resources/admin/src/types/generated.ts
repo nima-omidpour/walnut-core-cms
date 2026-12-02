@@ -1,5 +1,6 @@
 export type BlockChildrenData = {
 allowed: string[] | null,
+except: string[],
 max: number | null,
 };
 export type BlockFieldData = {
@@ -23,6 +24,7 @@ label: string,
 category: string,
 fields: BlockFieldData[],
 children: BlockChildrenData | null,
+parents: string[] | null,
 };
 export type CurrentUserData = {
 id: number,

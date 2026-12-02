@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { isSafeUrl } from '../../lib/safe-url';
 import type { BlockFieldData, BlockTypeData } from '../../types/generated';
+import type { BlockRegistry } from './registry';
 import type { BlockAttrs, BlockNode, FieldError, RichText } from './types';
 
 /**
@@ -225,8 +226,7 @@ export function validateDocument(
             if (definition === undefined) {
                 return;
             }
-            const allowed = parent?.children?.allowed;
-            if (allowed != null && !allowed.includes(block.type)) {
+            if (!fits(definition, parent)) {
                 errors[`${at}.type`] = { code: 'invalid' };
             }
             if (block.v !== definition.version) {
@@ -255,6 +255,29 @@ export function validateDocument(
     return errors;
 }
 
+/**
+ * Whether a block of this type may be placed in the container (null: the top level): the
+ * type's `parents` and the container's children rule, as the server's BlockValidator::fits.
+ */
+export function fits(definition: BlockTypeData, parent: BlockTypeData | null): boolean {
+    if (
+        definition.parents !== null &&
+        (parent === null || !definition.parents.includes(parent.name))
+    ) {
+        return false;
+    }
+    if (parent === null) {
+        return true;
+    }
+    const rule = parent.children;
+
+    return (
+        rule !== null &&
+        !rule.except.includes(definition.name) &&
+        (rule.allowed === null || rule.allowed.includes(definition.name))
+    );
+}
+
 /** Every field at its default, as a new block of this type starts. */
 export function defaultAttrs(definition: BlockTypeData): BlockAttrs {
     return Object.fromEntries(
@@ -279,6 +302,22 @@ export function createBlock(definition: BlockTypeData): BlockNode {
         attrs: defaultAttrs(definition),
         ...(definition.children === null ? {} : { children: [] }),
     };
+}
+
+/** A new block of this type, as its editor wants it to start (columns with their columns). */
+export function createBlockWith(
+    name: string,
+    definitions: ReadonlyMap<string, BlockTypeData>,
+    registry: BlockRegistry,
+): BlockNode | null {
+    const definition = definitions.get(name);
+    if (definition === undefined) {
+        return null;
+    }
+    const block = createBlock(definition);
+    const create = registry.get(name)?.create;
+
+    return create === undefined ? block : create(block, definitions);
 }
 
 /**

@@ -35,7 +35,21 @@ describe('block registry', () => {
     );
 
     it('has the core block editors', () => {
-        expect(blockRegistry.names()).toEqual(['heading', 'button']);
+        expect(blockRegistry.names()).toEqual([
+            'paragraph',
+            'heading',
+            'image',
+            'gallery',
+            'video',
+            'button',
+            'columns',
+            'column',
+            'quote',
+            'html',
+            'faq',
+            'cta',
+            'divider',
+        ]);
         expect(() => registerCoreBlockEditors(blockRegistry)).toThrow(DuplicateBlockEditorError);
     });
 });

@@ -8,6 +8,7 @@ import i18n from '../../i18n';
 import type { BlockTypeData } from '../../types/generated';
 import { definitionsByName } from './api';
 import { BlockEdit } from './BlockEdit';
+import { blockRegistry } from './default-registry';
 import coreBlockTypes from './fixtures/core-block-types.json';
 import { loadBlocks, validateDocument } from './schema';
 import type { BlockNode } from './types';
@@ -37,6 +38,7 @@ function Harness({
                 <BlockEdit
                     key={block.id}
                     block={block}
+                    registry={blockRegistry}
                     definitions={types}
                     onChange={(update) =>
                         setBlocks((all) => all.map((b) => (b.id === block.id ? update(b) : b)))
@@ -208,6 +210,7 @@ describe('blocks without an editor here', () => {
             label: 'Callout',
             category: 'text',
             children: null,
+            parents: null,
             fields: [
                 {
                     name: 'tone',

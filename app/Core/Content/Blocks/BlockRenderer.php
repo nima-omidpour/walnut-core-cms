@@ -42,24 +42,24 @@ final class BlockRenderer
     /**
      * @param  array<mixed>  $blocks
      */
-    private function renderList(array $blocks, int $depth, ?ChildBlocks $rule): string
+    private function renderList(array $blocks, int $depth, ?BlockType $parent): string
     {
         $html = '';
         foreach ($blocks as $block) {
-            $html .= $this->renderBlock($block, $depth, $rule);
+            $html .= $this->renderBlock($block, $depth, $parent);
         }
 
         return $html;
     }
 
-    private function renderBlock(mixed $block, int $depth, ?ChildBlocks $rule): string
+    private function renderBlock(mixed $block, int $depth, ?BlockType $parent): string
     {
         if (! is_array($block) || ! is_string($block['type'] ?? null)) {
             return '';
         }
 
         $type = $this->registry->find($block['type']);
-        if ($type === null || ($rule !== null && ! $rule->allows($type->name())) || ($block['v'] ?? null) !== $type->version()) {
+        if ($type === null || ! BlockValidator::fits($type, $parent) || ($block['v'] ?? null) !== $type->version()) {
             // An unavailable module's block, or one newer than this site: nothing to show.
             return '';
         }
@@ -79,7 +79,7 @@ final class BlockRenderer
         $children = '';
         $childRule = $type->children();
         if ($childRule !== null && $depth < BlockValidator::MAX_DEPTH && is_array($block['children'] ?? null)) {
-            $children = $this->renderList($block['children'], $depth + 1, $childRule);
+            $children = $this->renderList($block['children'], $depth + 1, $type);
         }
 
         $view = new BlockView(
