@@ -1,0 +1,131 @@
+/*
+ * Walnut default theme. Plain CSS, no build step and no JavaScript.
+ * Logical properties only (margin-inline, padding-block, inset-inline-start...), so the same
+ * rules work right-to-left and left-to-right. Vazirmatn is used when the visitor has it;
+ * self-hosting it for the public site comes with the theme settings (task 3.8).
+ */
+
+:root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #18181b;
+    --muted: #71717a;
+    --line: #e4e4e7;
+    --accent: #0f766e;
+    --max: 70rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #09090b;
+        --fg: #fafafa;
+        --muted: #a1a1aa;
+        --line: #27272a;
+        --accent: #2dd4bf;
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family:
+        'Vazirmatn',
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        Tahoma,
+        sans-serif;
+    line-height: 1.8;
+}
+
+a {
+    color: var(--accent);
+}
+
+.container {
+    max-inline-size: var(--max);
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+.skip-link {
+    position: absolute;
+    inset-inline-start: 1rem;
+    inset-block-start: -3rem;
+    padding: 0.5rem 1rem;
+    background: var(--fg);
+    color: var(--bg);
+}
+
+.skip-link:focus {
+    inset-block-start: 1rem;
+}
+
+.site-header {
+    border-block-end: 1px solid var(--line);
+}
+
+.site-header__inner,
+.site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1rem;
+}
+
+.site-title {
+    color: var(--fg);
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.site-tagline {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.site-nav ul,
+.site-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-main {
+    min-block-size: 60vh;
+    padding-block: 2rem;
+}
+
+.hero h1 {
+    margin-block: 0 0.5rem;
+    font-size: 2rem;
+}
+
+.hero__lead {
+    color: var(--muted);
+    font-size: 1.125rem;
+}
+
+.site-footer {
+    border-block-start: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.site-footer p {
+    margin: 0;
+}

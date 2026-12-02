@@ -78,6 +78,27 @@ return [
 
     'display_timezone' => env('WALNUT_DISPLAY_TIMEZONE', 'Asia/Tehran'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Themes
+    |--------------------------------------------------------------------------
+    |
+    | The public site renders with the active theme (a folder in `path`). If it
+    | is missing or broken, `fallback` is used, then the core views alone.
+    | Views resolve child theme, theme, core (ADR 0005). Assets are copied to
+    | `public_path` by `php artisan theme:publish`. Choosing the theme in the
+    | admin comes with the Appearance module (task 3.8).
+    |
+    */
+
+    'themes' => [
+        'path' => env('WALNUT_THEMES_PATH', base_path('themes')),
+        'active' => env('WALNUT_THEME', 'default'),
+        'fallback' => 'default',
+        'core_views' => resource_path('views/theme'),
+        'public_path' => public_path('themes'),
+    ],
+
     'trusted_proxies' => array_values(array_filter(array_map(
         'trim',
         explode(',', (string) env('TRUSTED_PROXIES', '')),

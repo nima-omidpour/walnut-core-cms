@@ -39,3 +39,4 @@ The core fires these hooks through the constants in `App\Core\Hooks\CoreHooks`. 
 | `module.enabled` | action | `ModuleManifest $module` | A module was enabled (`EnableModule`, `module:enable`) |
 | `module.disabled` | action | `string $name` | A module was disabled (`DisableModule`, `module:disable`) |
 | `settings.updated` | action | `string $group`, `list<string> $changedKeys` | Settings in a group changed. Only key names are passed, never values, because values can be secrets |
+| `theme.menu_items` | filter | `list<array{label: string, url: string}> $items`, `string $location` | A theme renders a menu location (`primary`, `footer`, ...). Return the links to show; the core drops links without text or with unsafe URL schemes (only `http(s)://`, `/`, `#`, `mailto:` and `tel:` are kept). Only fired for locations the active theme declares |

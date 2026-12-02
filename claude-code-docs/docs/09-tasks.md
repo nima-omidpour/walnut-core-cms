@@ -32,7 +32,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 ## Overview
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
-| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 15/17 |
+| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 16/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 20 | 2 / 9 / 9 | 0/20 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
@@ -164,7 +164,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** n/a (API covered in 0.8)
   - **Frontend tests:** Vitest: users list; create/edit form validation and server errors; role editor matrix toggles produce the right save payload; profile page; actions hidden without permission
 
-- [ ] **0.16 Default theme skeleton** · 🔵 _Sonnet 5.5_ · Effort **M**
+- [x] **0.16 Default theme skeleton** · 🔵 _Sonnet 5.5_ · Effort **M**
   - Themes/default with theme.json, base layout, header, footer, menu locations
   - Theme loader and view resolution order (child theme, theme, core)
   - **Backend tests:** Feature: theme.json parsing and validation; view resolution order (child theme, theme, core); menu locations registered; a broken theme falls back safely

@@ -2,9 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// The public home page, rendered by the active theme (content arrives with the Content module).
+Route::view('/', 'theme::home')->name('home');
 
 // The React admin is a single-page app: /admin and every deep link under it (/admin/users, ...)
 // get the same Blade shell, and the client router takes over. Only GET: the POST routes under
