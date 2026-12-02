@@ -1,6 +1,6 @@
 # 09 Task list
 
-66 tasks in 5 milestones. Work through them in order within each milestone (**task 0.17 comes before 0.11**). Tick a task in the same commit that completes it.
+67 tasks in 5 milestones. Work through them in order within each milestone (**task 0.17 comes before 0.11**). Tick a task in the same commit that completes it.
 
 ## How to use this list
 1. Pick the next unchecked task.
@@ -32,8 +32,8 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 ## Overview
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
-| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 16/17 |
-| [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 20 | 2 / 9 / 9 | 0/20 |
+| [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 17/17 |
+| [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 0/21 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
 | [M4 Platform](#m4-platform-months-6-12-after-v10) | months 6-12, after v1.0 | 5 | 1 / 1 / 3 | 0/5 |
@@ -170,7 +170,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** Feature: theme.json parsing and validation; view resolution order (child theme, theme, core); menu locations registered; a broken theme falls back safely
   - **Frontend tests:** n/a (Blade only)
 
-- [ ] **0.17 Design key admin screens** · 👤 _Human designer (Opus 5.5 can draft mockups)_ · Effort **M**
+- [x] **0.17 Design key admin screens** · 👤 _Human designer (Opus 5.5 can draft mockups)_ · Effort **M**
   - Do this before 0.11
   - Mock up 5 screens on top of the shadcn-admin template (dashboard, list, editor, media library, settings) in RTL and dark mode, following the UX direction: calm and content-first, sidebar grouped by job, Ctrl+K search, the same list layout everywhere, distraction-free editor, action-focused dashboard
 
@@ -318,6 +318,14 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 - [ ] **1.20 Alpha: build our company site** · 👤 _Human (Sonnet 5.5 for fixes)_ · Effort **H**
   - Build and run our own website on the CMS
   - Log every bug and missing feature as tasks
+
+- [ ] **1.21 Action-focused dashboard** · 🔵 _Sonnet 5.5_ · Effort **M**
+  - Do this before 1.20
+  - Dashboard as designed in 0.17 (`Design-png/`, docs/05): greeting with the Jalali date, quick actions, continue-writing drafts, items that need the user, scheduled posts, site health, quick draft
+  - Dashboard widget registry so modules add cards; each card checks its own permission
+  - Add content search (entries, pages, media) to the Ctrl+K command palette
+  - **Backend tests:** Feature: dashboard endpoint returns only what the user may see; quick draft creates a draft with 401/403/422 cases; no N+1 queries
+  - **Frontend tests:** Vitest: cards render from the registry and hide without permission; empty states; quick draft validation and save; palette shows matching entries and opens them
 
 ---
 

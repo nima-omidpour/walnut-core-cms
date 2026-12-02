@@ -1,6 +1,6 @@
 # 05 React admin panel
 
-The admin is a TypeScript React SPA, right-to-left by default, organised by feature module, with server data managed only through TanStack Query. Start from the shadcn-admin template (https://github.com/satnaing/shadcn-admin, MIT). Demo: https://shadcn-admin.netlify.app/
+The admin is a TypeScript React SPA, right-to-left by default, organised by feature module, with server data managed only through TanStack Query. Its components follow the shadcn/ui style (Radix + Tailwind). The shadcn-admin template (https://github.com/satnaing/shadcn-admin, MIT) was the starting idea; the shell and components were written for this project instead (tasks 0.11 and 0.12), and the approved designs below are the visual reference.
 
 ## Frontend structure
 ```
@@ -19,11 +19,51 @@ resources/admin/src/
 
 ## UX direction
 1. **Calm and content-first:** neutral palette, one accent colour, Vazirmatn font, plenty of white space. Editors spend hours here.
-2. **Collapsible sidebar** grouped by job (Content, Media, Appearance, Users, Settings), plus a Ctrl+K command search to jump anywhere.
+2. **Collapsible sidebar** grouped by job (Daily work: dashboard, posts, pages, media; Site appearance: menus, theme; Management: users, roles, settings), plus a Ctrl+K command search to jump anywhere.
 3. **The same layout on every list screen:** filters on top, table, bulk actions, status tabs (Published, Draft, Scheduled).
 4. **Distraction-free editor:** content in the centre; status, publish date, slug, terms, featured image and SEO in a side panel; autosave every 30 seconds with a clear "Saved" indicator.
 5. **Action-focused dashboard:** recent drafts, scheduled posts, 404s to fix, site health warnings. No vanity charts.
 6. **RTL and Jalali dates everywhere**, dark mode, full keyboard use.
+
+## Approved designs (task 0.17)
+The five key screens are in `claude-code-docs/Design-png/` (dashboard, posts list, editor, media library, settings; light and dark). Build every screen to match them, and these rules:
+
+**Colour.** Zinc neutrals with one teal accent; everything else is neutral or a status colour.
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| Page background | `#f7f7f8` | `#0c0c0e` |
+| Surface (cards, sidebar, top bar) | `#ffffff` | `#161618` |
+| Sunken (inputs, chips, search box) | `#f1f1f3` | `#1e1e22` |
+| Border | `#e4e4e7` | `#2c2c31` |
+| Text / secondary / muted | `#18181b` / `#3f3f46` / `#62626b` | `#fafafa` / `#d4d4d8` / `#a1a1aa` |
+| Accent (primary button, focus ring) | `#0f766e`, text `#ffffff` | `#2dd4bf`, text `#042f2e` |
+| Accent text (links, active item) | `#115e59` | `#5eead4` |
+| Active item and selection background | `#e3f5f2` | `#12302c` |
+| Danger | `#b91c1c` | `#f87171` |
+
+Status badges: published teal, draft neutral, waiting for review amber, scheduled blue. Colours that must be told apart also differ in lightness. All text meets WCAG AA in both themes.
+
+**Type and spacing.** Vazirmatn; body 14 px with line height 1.7; page title 24 px bold; card title 16 px semibold; small labels 12–13 px muted. Page padding 28 px, content max width 1180 px, cards 14 px radius with a 1 px border, controls 10 px radius. Every button, link row and input is at least 44 px tall; focus ring 2 px accent.
+
+**Shell.**
+- Sidebar (232–264 px, on the start side): brand mark, site name and "view site" link; the three groups with small muted group labels and a line icon per item; the active item in accent text on the active background; the signed-in user card (name, role, link to the profile) at the bottom. On narrow screens it stacks above the content.
+- Top bar: a search button showing `Ctrl K` that opens the command palette, then (end side) the light/dark toggle and "view site".
+- Command palette (Ctrl+K or the search button): one input, results grouped as Actions, Go to and recent or matching content; arrows and Enter to choose, Esc to close; it only offers destinations the user has permission for.
+
+**Page header.** Title, one-line description under it, and the primary action (accent button) on the end side. Secondary actions are outline buttons next to it.
+
+**List screens (one layout for all).** Page header; status tabs with counts; a filter row (search plus selects); a bulk-action bar that appears only while rows are selected (count, actions, "clear selection"); the table (checkbox, title linking to the editor with the slug under it, status badge, sortable columns with an arrow, a "more" button per row); under it the total, rows per page and pagination.
+
+**Editor.** No admin sidebar. Top bar: back to the list, status chip and "Saved hh:mm", theme toggle, preview, a button that shows or hides the side panel, and "Publish…". Writing column centred at 720 px with 18 px body text; a `+` button and the hint "type / for blocks" add blocks; word count and reading time under the content. Side panel (300–340 px, end side): publish (status, visibility, Jalali date and time in Tehran), URL slug with the full address, categories and tags, featured image, search result preview, and "move to trash" at the bottom.
+
+**Media library.** Page header with the file count and storage used; a drop zone that is always visible and states allowed types and the size limit; search, type and month filters; grid or list toggle. A file being uploaded shows its progress, then "creating sizes…" while the queued conversion runs. The details panel (end side) shows the preview, metadata, where the file is used, alt text first with a hint, the file URL with a copy button, save, and "delete permanently".
+
+**Settings.** A section menu (General, Reading, Writing, URLs, Media, Email and SMS, Security, Backups) beside the form. Each section is a card with a title and a one-line explanation. Calendar and digit choices show a live example. A save bar ("unsaved changes", discard, save) appears only when something changed.
+
+**Dashboard.** Greeting with today's Jalali date and how many things are waiting; quick actions (new post, new page, upload media); cards for continuing drafts, items that need the user, scheduled posts, site health, and a quick draft. No traffic charts. Modules add cards through the dashboard widget registry (task 1.21).
+
+The mockups load Vazirmatn from Google Fonts only to render; the admin itself self-hosts it.
 
 ## Standards
 - One pattern per screen type. List screens use the shared `DataTable` (server-side filter, sort, paginate, bulk actions, filters in the URL). Edit screens use React Hook Form + Zod with server errors mapped back to fields.
