@@ -26,7 +26,7 @@ resources/admin/src/
 6. **RTL and Jalali dates everywhere**, dark mode, full keyboard use.
 
 ## Approved designs (task 0.17)
-The five key screens are in `claude-code-docs/Design-png/` (dashboard, posts list, editor, media library, settings; light and dark). Build every screen to match them, and these rules:
+The five key screens (dashboard, posts list, editor, media library, settings; light and dark) were approved as clickable mockups: https://claude.ai/artifact/RXpC65qg3e6xTbNjCry3CD (private to the owner). Screenshots are kept locally in `claude-code-docs/Design-png/`, which is git-ignored. The rules below are the source of truth; build every screen to match them:
 
 **Colour.** Zinc neutrals with one teal accent; everything else is neutral or a status colour.
 

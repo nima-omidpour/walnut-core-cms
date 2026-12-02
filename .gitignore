@@ -19,6 +19,7 @@
 /public/hot
 /public/storage
 /public/themes
+/claude-code-docs/Design-png/
 /storage/*.key
 /storage/pail
 /vendor

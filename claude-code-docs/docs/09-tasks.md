@@ -321,7 +321,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 
 - [ ] **1.21 Action-focused dashboard** · 🔵 _Sonnet 5.5_ · Effort **M**
   - Do this before 1.20
-  - Dashboard as designed in 0.17 (`Design-png/`, docs/05): greeting with the Jalali date, quick actions, continue-writing drafts, items that need the user, scheduled posts, site health, quick draft
+  - Dashboard as designed in 0.17 (docs/05, Approved designs): greeting with the Jalali date, quick actions, continue-writing drafts, items that need the user, scheduled posts, site health, quick draft
   - Dashboard widget registry so modules add cards; each card checks its own permission
   - Add content search (entries, pages, media) to the Ctrl+K command palette
   - **Backend tests:** Feature: dashboard endpoint returns only what the user may see; quick draft creates a draft with 401/403/422 cases; no N+1 queries
