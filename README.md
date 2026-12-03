@@ -49,6 +49,14 @@ Then open:
 - Admin panel: http://127.0.0.1:8000/admin
 - API reference: http://127.0.0.1:8000/docs/api
 
+**Local admin login** (the Super Admin of the local development database only):
+
+| Email               | Password              |
+| ------------------- | --------------------- |
+| `admin@walnut.test` | `Walnut-394d458ec7f0` |
+
+This account exists only in a local database where it was created by hand. Never use these credentials on a live site: create the first admin there with its own strong password (see Setup).
+
 Scheduled posts are published by the scheduler. Locally, keep `php artisan schedule:work` running in another terminal; on a server, add the cron entry `* * * * * php artisan schedule:run`.
 
 ## Stopping it and freeing the ports
