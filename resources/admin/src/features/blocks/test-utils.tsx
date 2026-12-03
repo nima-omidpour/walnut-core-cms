@@ -24,7 +24,15 @@ export const t = (key: string, options: Record<string, unknown> = {}): string =>
  */
 export function renderEditor(
     initial: unknown[],
-    { media = null, lang = 'fa' }: { media?: MediaSource | null; lang?: 'fa' | 'en' } = {},
+    {
+        media = null,
+        lang = 'fa',
+        permissions = null,
+    }: {
+        media?: MediaSource | null;
+        lang?: 'fa' | 'en';
+        permissions?: ReadonlySet<string> | null;
+    } = {},
 ) {
     function Harness() {
         const [blocks, setBlocks] = useState<BlockNode[]>(() => loadBlocks(initial));
@@ -36,6 +44,7 @@ export function renderEditor(
                     onChange={setBlocks}
                     definitions={definitions}
                     media={media}
+                    permissions={permissions}
                 />
                 <output data-testid="json">{JSON.stringify(blocks)}</output>
                 <Toaster />

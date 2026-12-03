@@ -15,6 +15,8 @@ use App\Models\User;
  * - content.update: edit and submit one's own entries; content.update_any: anyone's.
  * - content.publish: publish, schedule and unpublish the entries one may edit.
  * - content.delete: trash and restore one's own entries; content.delete_any: anyone's.
+ * - content.html: add or change raw HTML blocks (full site control, docs/07; checked by
+ *   PrepareEntryContent for each block, not by this policy).
  *
  * Every check also runs for each entry in a bulk action.
  */
@@ -28,6 +30,7 @@ final class EntryPolicy
         'content.publish',
         'content.delete',
         'content.delete_any',
+        'content.html',
     ];
 
     public function viewAny(User $actor): bool

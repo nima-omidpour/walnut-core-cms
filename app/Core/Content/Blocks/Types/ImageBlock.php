@@ -7,6 +7,7 @@ namespace App\Core\Content\Blocks\Types;
 use App\Core\Content\Blocks\BlockType;
 use App\Core\Content\Blocks\BlockView;
 use App\Core\Content\Blocks\Field;
+use App\Core\Content\Blocks\Media\MediaResolver;
 use App\Core\Content\Blocks\RichTextMark;
 
 /**
@@ -51,5 +52,17 @@ final class ImageBlock extends BlockType
     public function isEmpty(BlockView $block): bool
     {
         return $block->attr('media_id') === null;
+    }
+
+    /** The image from the media library (null when it no longer exists: nothing is shown). */
+    public function viewData(BlockView $block): array
+    {
+        $id = $block->integer('media_id');
+        $image = app(MediaResolver::class)->images([$id])[$id] ?? null;
+
+        return [
+            'image' => $image,
+            'alt' => $block->string('alt') !== '' ? $block->string('alt') : ($image->alt ?? ''),
+        ];
     }
 }

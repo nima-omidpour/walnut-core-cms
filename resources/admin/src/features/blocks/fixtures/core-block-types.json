@@ -27,7 +27,8 @@
             }
         ],
         "children": null,
-        "parents": null
+        "parents": null,
+        "permission": null
     },
     {
         "name": "heading",
@@ -87,7 +88,8 @@
             }
         ],
         "children": null,
-        "parents": null
+        "parents": null,
+        "permission": null
     },
     {
         "name": "image",
@@ -170,7 +172,8 @@
             }
         ],
         "children": null,
-        "parents": null
+        "parents": null,
+        "permission": null
     },
     {
         "name": "gallery",
@@ -251,7 +254,8 @@
             }
         ],
         "children": null,
-        "parents": null
+        "parents": null,
+        "permission": null
     },
     {
         "name": "video",
@@ -315,7 +319,8 @@
             }
         ],
         "children": null,
-        "parents": null
+        "parents": null,
+        "permission": null
     },
     {
         "name": "button",
@@ -398,7 +403,8 @@
             }
         ],
         "children": null,
-        "parents": null
+        "parents": null,
+        "permission": null
     },
     {
         "name": "columns",
@@ -463,7 +469,8 @@
             "except": [],
             "max": 4
         },
-        "parents": null
+        "parents": null,
+        "permission": null
     },
     {
         "name": "column",
@@ -481,7 +488,8 @@
         },
         "parents": [
             "columns"
-        ]
+        ],
+        "permission": null
     },
     {
         "name": "quote",
@@ -521,7 +529,8 @@
             }
         ],
         "children": null,
-        "parents": null
+        "parents": null,
+        "permission": null
     },
     {
         "name": "html",
@@ -544,7 +553,8 @@
             }
         ],
         "children": null,
-        "parents": null
+        "parents": null,
+        "permission": "content.html"
     },
     {
         "name": "faq",
@@ -598,7 +608,8 @@
             }
         ],
         "children": null,
-        "parents": null
+        "parents": null,
+        "permission": null
     },
     {
         "name": "cta",
@@ -693,7 +704,8 @@
             }
         ],
         "children": null,
-        "parents": null
+        "parents": null,
+        "permission": null
     },
     {
         "name": "divider",
@@ -721,6 +733,7 @@
             }
         ],
         "children": null,
-        "parents": null
+        "parents": null,
+        "permission": null
     }
 ]

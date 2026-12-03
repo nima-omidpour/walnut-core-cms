@@ -38,6 +38,8 @@ final class DefaultRoles
                 'users.view', 'users.create', 'users.update', 'users.delete',
                 'roles.view', 'roles.create', 'roles.update', 'roles.delete',
                 ...self::EDITOR_CONTENT,
+                // Raw HTML is full site control: Admin only by default (docs/07).
+                'content.html',
             ]],
             self::EDITOR => ['level' => 50, 'permissions' => self::EDITOR_CONTENT],
             // Authors write and manage their own entries and submit them for review.

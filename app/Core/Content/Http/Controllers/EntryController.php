@@ -95,7 +95,7 @@ final class EntryController
 
     public function update(UpdateEntryRequest $request, Entry $entry, UpdateEntry $updateEntry): EntryResource
     {
-        return new EntryResource($updateEntry->handle($entry, $request->entryData()));
+        return new EntryResource($updateEntry->handle($entry, $request->entryData(), $this->actor($request)));
     }
 
     public function destroy(Entry $entry, TrashEntry $trashEntry): EntryResource

@@ -1,0 +1,6 @@
+<figure class="wb-block wb-video">
+    <div class="wb-video-frame">
+        <iframe src="https://www.aparat.com/video/video/embed/videohash/abC12/vt/frame" title="معرفی" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"></iframe>
+    </div>
+        <figcaption>ویدیو</figcaption>
+    </figure>

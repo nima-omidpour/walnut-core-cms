@@ -116,6 +116,19 @@ return [
         explode(',', (string) env('WALNUT_VIDEO_PROVIDERS', 'aparat')),
     ))),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Rendered content cache
+    |--------------------------------------------------------------------------
+    |
+    | Seconds an entry's rendered block HTML is kept. Saving the entry clears
+    | it at once; this only bounds how long a change elsewhere (such as media)
+    | can take to show.
+    |
+    */
+
+    'render_cache_ttl' => (int) env('WALNUT_RENDER_CACHE_TTL', 86400),
+
     'trusted_proxies' => array_values(array_filter(array_map(
         'trim',
         explode(',', (string) env('TRUSTED_PROXIES', '')),

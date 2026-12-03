@@ -160,6 +160,9 @@ final class BlockValidator
             'v' => $type->version(),
             'attrs' => $this->attributes($type, $block['attrs'] ?? [], $path.'.attrs', $errors),
         ];
+        if (! $errors->has($path.'.attrs') && ! $this->hasFieldErrors($errors, $path.'.attrs.')) {
+            $result['attrs'] = $type->prepare($result['attrs']);
+        }
 
         $children = $block['children'] ?? null;
         $childRule = $type->children();
@@ -187,6 +190,17 @@ final class BlockValidator
         $type->validate($result['attrs'], $result['children'], $path, $errors);
 
         return $result;
+    }
+
+    private function hasFieldErrors(BlockErrors $errors, string $prefix): bool
+    {
+        foreach (array_keys($errors->all()) as $key) {
+            if (str_starts_with($key, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

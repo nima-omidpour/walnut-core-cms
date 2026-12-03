@@ -211,6 +211,7 @@ describe('blocks without an editor here', () => {
             category: 'text',
             children: null,
             parents: null,
+            permission: null,
             fields: [
                 {
                     name: 'tone',

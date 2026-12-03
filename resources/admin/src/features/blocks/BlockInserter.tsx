@@ -56,7 +56,7 @@ function InserterList({
 }) {
     const { t } = useTranslation();
     const id = useId();
-    const { definitions, registry } = useBlockEditor();
+    const { definitions, registry, permissions } = useBlockEditor();
     const labelOf = useBlockLabel();
     const [query, setQuery] = useState('');
 
@@ -65,7 +65,12 @@ function InserterList({
             [...definitions.values()]
                 .filter(
                     (definition) =>
-                        fits(definition, parent) && registry.get(definition.name)?.hidden !== true,
+                        fits(definition, parent) &&
+                        registry.get(definition.name)?.hidden !== true &&
+                        // Blocks that need a permission the user lacks (raw HTML) are not offered.
+                        (definition.permission === null ||
+                            permissions === null ||
+                            permissions.has(definition.permission)),
                 )
                 .map((definition) => {
                     const editor = registry.get(definition.name);
@@ -75,7 +80,7 @@ function InserterList({
                         Icon: editor?.icon ?? Box,
                     };
                 }),
-        [definitions, parent, registry, labelOf],
+        [definitions, parent, registry, labelOf, permissions],
     );
 
     const needle = normalizeSearch(query);

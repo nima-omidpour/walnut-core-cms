@@ -100,7 +100,10 @@ final class BlockRenderer
             return '';
         }
 
-        return $this->views->file($path, ['block' => $view, ...$type->viewData($view)])->render();
+        // A view may decide there is nothing to show (an image no longer in the library).
+        $html = trim($this->views->file($path, ['block' => $view, ...$type->viewData($view)])->render());
+
+        return $html === '' ? '' : $html."\n";
     }
 
     /** The view file: a theme's override first, then the block type's own view. */

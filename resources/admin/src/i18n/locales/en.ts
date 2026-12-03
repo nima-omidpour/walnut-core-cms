@@ -233,7 +233,9 @@ export const en = {
         html: {
             label: 'HTML',
             code: 'HTML code',
-            hint: 'Only add code you trust.',
+            hint: 'Only add code you trust. Scripts, event handlers and unsafe links are removed when it is saved.',
+            readOnly:
+                'Only users allowed to edit HTML can change this block. It stays on the page as it is.',
         },
         cta: {
             label: 'Call to action',

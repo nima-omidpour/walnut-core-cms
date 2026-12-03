@@ -40,7 +40,8 @@ it('gives Admin user and role management, and Editor and Author none of it', fun
     ];
 
     expect($permissionsOf('Admin'))->toBe([
-        ...$allContent,
+        // Raw HTML blocks (content.html) are Admin-only by default.
+        ...array_slice($allContent, 0, 3), 'content.html', ...array_slice($allContent, 3),
         'roles.create', 'roles.delete', 'roles.update', 'roles.view',
         'users.create', 'users.delete', 'users.update', 'users.view',
     ])

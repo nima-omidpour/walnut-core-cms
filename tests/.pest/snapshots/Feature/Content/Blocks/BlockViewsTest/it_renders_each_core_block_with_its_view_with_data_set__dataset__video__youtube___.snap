@@ -1,0 +1,5 @@
+<figure class="wb-block wb-video">
+    <div class="wb-video-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" title="ویدیو" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"></iframe>
+    </div>
+    </figure>

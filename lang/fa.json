@@ -84,5 +84,6 @@
     "Button link": "لینک دکمه",
     "Divider": "جداکننده",
     "This is not a valid video for the chosen provider.": "این ویدیو برای سرویس انتخاب‌شده معتبر نیست.",
-    "This layout needs :count columns.": "این چیدمان به :count ستون نیاز دارد."
+    "This layout needs :count columns.": "این چیدمان به :count ستون نیاز دارد.",
+    "You may not add or change this kind of block.": "اجازه افزودن یا تغییر این نوع بلوک را ندارید."
 }

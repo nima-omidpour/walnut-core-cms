@@ -55,6 +55,26 @@ final class VideoBlock extends BlockType
 
     public function isEmpty(BlockView $block): bool
     {
-        return $block->string('video_id') === '';
+        return $this->embedUrl($block) === null;
+    }
+
+    public function viewData(BlockView $block): array
+    {
+        return [
+            'embedUrl' => $this->embedUrl($block),
+            // An iframe needs a name for screen readers.
+            'title' => $block->string('title') !== '' ? $block->string('title') : __('Video'),
+        ];
+    }
+
+    /** Null when the video id is not valid or its provider is no longer allowed on this site. */
+    private function embedUrl(BlockView $block): ?string
+    {
+        $provider = $block->string('provider');
+        if (! in_array($provider, VideoProviders::enabled(), true)) {
+            return null;
+        }
+
+        return VideoProviders::embedUrl($provider, $block->string('video_id'));
     }
 }

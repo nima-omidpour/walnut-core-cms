@@ -1,0 +1,11 @@
+<section class="wb-block wb-faq">
+        <details class="wb-faq-item">
+        <summary>ساعت کاری؟</summary>
+        <div class="wb-faq-answer">۹ تا ۱۷</div>
+    </details>
+        <details class="wb-faq-item">
+        <summary>نشانی؟</summary>
+        <div class="wb-faq-answer"><strong>تهران</strong></div>
+    </details>
+        <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"ساعت کاری؟","acceptedAnswer":{"@type":"Answer","text":"۹ تا ۱۷"}},{"@type":"Question","name":"نشانی؟","acceptedAnswer":{"@type":"Answer","text":"تهران"}}]}</script>
+</section>

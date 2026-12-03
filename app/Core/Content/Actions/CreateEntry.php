@@ -7,7 +7,9 @@ namespace App\Core\Content\Actions;
 use App\Core\Content\Enums\EntryStatus;
 use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Events\EntryCreated;
+use App\Core\Content\Exceptions\RestrictedBlocksDenied;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Support\ContentActivity;
 use App\Core\Content\Support\EntryHierarchy;
 use App\Core\I18n\Locale;
 use App\Models\User;
@@ -41,20 +43,27 @@ final class CreateEntry
         $locale = $data['locale'] ?? Locale::default();
         $parentId = $data['parent_id'] ?? null;
         $this->hierarchy->assertValidParent($parentId, $type, $locale);
-        $data['content'] = $this->content->handle($data['content'] ?? []);
+
+        try {
+            $content = $this->content->handle($data['content'] ?? [], [], $author);
+        } catch (RestrictedBlocksDenied $e) {
+            ContentActivity::restrictedDenied(null, $author, $e->blocks);
+
+            throw $e;
+        }
 
         $slugSource = isset($data['slug']) && trim($data['slug']) !== '' ? $data['slug'] : $data['title'];
 
         for ($attempt = 1; ; $attempt++) {
             try {
-                return $this->database->transaction(function () use ($author, $type, $locale, $parentId, $slugSource, $data): Entry {
+                return $this->database->transaction(function () use ($author, $type, $locale, $parentId, $slugSource, $data, $content): Entry {
                     $entry = new Entry;
                     $entry->type = $type;
                     $entry->locale = $locale;
                     $entry->title = $data['title'];
                     $entry->slug = $this->slugs->handle($slugSource, $type, $locale);
                     $entry->status = EntryStatus::Draft;
-                    $entry->content = $data['content'];
+                    $entry->content = $content->blocks;
                     $entry->fields = $data['fields'] ?? null;
                     $entry->excerpt = $data['excerpt'] ?? null;
                     $entry->author_id = $author->id;
@@ -66,6 +75,7 @@ final class CreateEntry
                         $entry->terms()->sync($data['terms']);
                     }
 
+                    ContentActivity::restrictedChanges($entry, $author, $content->restrictedChanges);
                     EntryCreated::dispatch($entry);
 
                     return $entry;

@@ -17,12 +17,15 @@ export function BlockDocumentEditor({
     definitions,
     registry,
     media = null,
+    permissions = null,
 }: {
     value: BlockNode[];
     onChange: (update: (blocks: BlockNode[]) => BlockNode[]) => void;
     definitions: ReadonlyMap<string, BlockTypeData>;
     registry?: BlockRegistry;
     media?: MediaSource | null;
+    /** The signed-in user's permissions: blocks needing others are not offered or editable. */
+    permissions?: ReadonlySet<string> | null;
 }) {
     const { t } = useTranslation();
 
@@ -31,6 +34,7 @@ export function BlockDocumentEditor({
             definitions={definitions}
             registry={registry ?? blockRegistry}
             media={media}
+            permissions={permissions}
         >
             <BlockList
                 blocks={value}

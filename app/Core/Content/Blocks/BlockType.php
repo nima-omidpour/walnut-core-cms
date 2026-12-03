@@ -87,6 +87,28 @@ abstract class BlockType
     public function validate(array $attrs, array $children, string $path, BlockErrors $errors): void {}
 
     /**
+     * Changes checked attributes before they are stored (the HTML block sanitises its HTML).
+     * Must give the same result when run again on its own output.
+     *
+     * @param  array<string, mixed>  $attrs
+     * @return array<string, mixed>
+     */
+    public function prepare(array $attrs): array
+    {
+        return $attrs;
+    }
+
+    /**
+     * The permission needed to add a block of this type or change one (null: none beyond
+     * editing the entry). A block that is saved back unchanged, moved or removed needs none, so
+     * an editor without it can still work on the rest of the page. Changes are logged.
+     */
+    public function permission(): ?string
+    {
+        return null;
+    }
+
+    /**
      * The default view. Themes override it with `views/blocks/<name>.blade.php` (a slash in the
      * name becomes a folder), whatever this returns.
      */

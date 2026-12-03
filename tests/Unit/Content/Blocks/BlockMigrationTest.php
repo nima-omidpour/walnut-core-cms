@@ -107,14 +107,14 @@ it('stops on a migration that does not return a block', function (): void {
 it('stores old blocks in the current format when content is saved', function (): void {
     $content = app(PrepareEntryContent::class)->handle([calloutV1(), ['type' => 'heading', 'v' => 1, 'attrs' => ['text' => richText('بدون شناسه')]]]);
 
-    expect($content[0])->toBe([
+    expect($content->blocks[0])->toBe([
         'id' => 'callout-0001',
         'type' => 'test/callout',
         'v' => 3,
         'attrs' => ['tone' => 'warning', 'title' => '', 'text' => [['type' => 'text', 'text' => 'مراقب باشید']]],
     ])
         // A block without an id gets one.
-        ->and($content[1]['id'])->toMatch('/^[A-Za-z0-9]{12}$/');
+        ->and($content->blocks[1]['id'])->toMatch('/^[A-Za-z0-9]{12}$/');
 });
 
 it('reports every problem at once, after upgrading', function (): void {

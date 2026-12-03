@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Core\Content;
 
+use App\Core\Content\Actions\RenderEntryContent;
 use App\Core\Content\Blocks\BlockRegistry;
+use App\Core\Content\Blocks\Media\MediaResolver;
+use App\Core\Content\Blocks\Media\NullMediaResolver;
 use App\Core\Content\Blocks\Types\ButtonBlock;
 use App\Core\Content\Blocks\Types\ColumnBlock;
 use App\Core\Content\Blocks\Types\ColumnsBlock;
@@ -18,9 +21,15 @@ use App\Core\Content\Blocks\Types\ImageBlock;
 use App\Core\Content\Blocks\Types\ParagraphBlock;
 use App\Core\Content\Blocks\Types\QuoteBlock;
 use App\Core\Content\Blocks\Types\VideoBlock;
+use App\Core\Content\Events\EntryEvent;
+use App\Core\Content\Events\EntryRestored;
+use App\Core\Content\Events\EntryTrashed;
+use App\Core\Content\Events\EntryUpdated;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Policies\EntryPolicy;
+use App\Core\Content\Support\ContentHtmlSanitizer;
 use App\Core\Modules\PermissionRegistry;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -52,11 +61,15 @@ final class ContentServiceProvider extends ServiceProvider
         $this->app->singleton(BlockRegistry::class, function (): BlockRegistry {
             $registry = new BlockRegistry;
             foreach (self::CORE_BLOCKS as $block) {
-                $registry->register(new $block);
+                $registry->register($this->app->make($block));
             }
 
             return $registry;
         });
+
+        // Images are found through the media library once it exists (task 1.11 binds its own).
+        $this->app->bindIf(MediaResolver::class, NullMediaResolver::class);
+        $this->app->singleton(ContentHtmlSanitizer::class);
     }
 
     public function boot(): void
@@ -64,6 +77,12 @@ final class ContentServiceProvider extends ServiceProvider
         $this->app->make(PermissionRegistry::class)->register('Content', EntryPolicy::PERMISSIONS);
 
         Gate::policy(Entry::class, EntryPolicy::class);
+
+        // A save, trash or restore clears the entry's rendered HTML (RenderEntryContent).
+        Event::listen(
+            [EntryUpdated::class, EntryTrashed::class, EntryRestored::class],
+            fn (EntryEvent $event) => $this->app->make(RenderEntryContent::class)->forget((int) $event->entry->id),
+        );
 
         if (! $this->app->routesAreCached()) {
             $this->loadRoutesFrom(__DIR__.'/routes.php');

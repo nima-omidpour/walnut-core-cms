@@ -34,6 +34,24 @@ final class VideoProviders
         return $enabled === [] ? ['aparat'] : array_values(array_unique($enabled));
     }
 
+    /**
+     * The player address the iframe loads, built here from the provider and the checked id
+     * (never from stored embed code). YouTube uses its no-cookie domain.
+     */
+    public static function embedUrl(string $provider, string $id): ?string
+    {
+        if (! self::isValidId($provider, $id)) {
+            return null;
+        }
+
+        return match ($provider) {
+            'aparat' => 'https://www.aparat.com/video/video/embed/videohash/'.$id.'/vt/frame',
+            'youtube' => 'https://www.youtube-nocookie.com/embed/'.$id,
+            'vimeo' => 'https://player.vimeo.com/video/'.$id,
+            default => null,
+        };
+    }
+
     public static function isValidId(string $provider, string $id): bool
     {
         $pattern = self::KNOWN[$provider] ?? null;

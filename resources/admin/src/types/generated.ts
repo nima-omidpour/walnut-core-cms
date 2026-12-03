@@ -25,6 +25,7 @@ category: string,
 fields: BlockFieldData[],
 children: BlockChildrenData | null,
 parents: string[] | null,
+permission: string | null,
 };
 export type CurrentUserData = {
 id: number,

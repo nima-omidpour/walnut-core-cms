@@ -13,7 +13,7 @@
 
 ## Which model for which work
 | | Model | Use it for |
-| --- | --- | --- |
+| --- | --- | --- |ؤ
 | 🟢 | Haiku 5.5 | Boilerplate, config, simple screens that copy an existing pattern |
 | 🔵 | Sonnet 5.5 | Everyday feature work: standard API endpoints, React screens, tests, docs |
 | 🟣 | Opus 5.5 | Security, auth, data model, caching, cross-cutting architecture, anything hard to undo |
@@ -33,7 +33,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
 | [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 17/17 |
-| [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 6/21 |
+| [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 7/21 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
 | [M4 Platform](#m4-platform-months-6-12-after-v10) | months 6-12, after v1.0 | 5 | 1 / 1 / 3 | 0/5 |
@@ -218,7 +218,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** n/a (renderers come in 1.7)
   - **Frontend tests:** Vitest per block: renders from JSON, edits produce valid block JSON, empty state; RTL toolbar; keyboard shortcuts; nesting inside columns; reordering blocks
 
-- [ ] **1.7 Block renderers and sanitisation** · 🟣 _Opus 5.5_ · Effort **H**
+- [x] **1.7 Block renderers and sanitisation** · 🟣 _Opus 5.5_ · Effort **H**
   - PHP renderers turning block JSON into HTML for each block
   - Allow-list HTML sanitiser (symfony/html-sanitizer, MIT)
   - URL scheme allow-list for links/buttons

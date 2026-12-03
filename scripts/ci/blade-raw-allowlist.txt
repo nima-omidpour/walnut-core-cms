@@ -1,3 +1,4 @@
 # Blade files allowed to use {!! !!}. One path per line, relative to the repository root.
 # docs/07 allows it only for sanitiser output, the permission-gated HTML block and script injection.
 # Add an entry here only together with a review of that view.
+resources/views/theme/blocks/html.blade.php

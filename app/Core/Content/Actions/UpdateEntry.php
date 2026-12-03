@@ -8,9 +8,12 @@ use App\Core\Api\Exceptions\EditConflict;
 use App\Core\Api\Support\OptimisticLock;
 use App\Core\Content\Events\EntryUpdated;
 use App\Core\Content\Exceptions\InvalidEntryTransition;
+use App\Core\Content\Exceptions\RestrictedBlocksDenied;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Support\ContentActivity;
 use App\Core\Content\Support\EntryHierarchy;
 use App\Core\Content\Support\EntryLock;
+use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
 
@@ -38,15 +41,22 @@ final class UpdateEntry
      * @throws EditConflict when updated_at is given and someone saved since
      * @throws ValidationException when the parent is not allowed or the blocks are not valid
      */
-    public function handle(Entry $entry, array $data): Entry
+    public function handle(Entry $entry, array $data, ?User $actor = null): Entry
     {
         for ($attempt = 1; ; $attempt++) {
             try {
-                return $this->lock->change($entry, fn (Entry $locked): Entry => $this->apply($locked, $data));
+                return $this->lock->change($entry, fn (Entry $locked): Entry => $this->apply($locked, $data, $actor));
             } catch (UniqueConstraintViolationException $e) {
                 if ($attempt >= self::SLUG_ATTEMPTS) {
                     throw $e;
                 }
+            } catch (RestrictedBlocksDenied $e) {
+                // Logged here, after the transaction rolled back, so the log entry is kept.
+                if ($actor !== null) {
+                    ContentActivity::restrictedDenied($entry, $actor, $e->blocks);
+                }
+
+                throw $e;
             }
         }
     }
@@ -54,7 +64,7 @@ final class UpdateEntry
     /**
      * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, updated_at?: string|null}  $data
      */
-    private function apply(Entry $entry, array $data): Entry
+    private function apply(Entry $entry, array $data, ?User $actor): Entry
     {
         if ($entry->trashed()) {
             throw InvalidEntryTransition::trashed();
@@ -72,9 +82,13 @@ final class UpdateEntry
                 $entry->{$field} = $data[$field];
             }
         }
+        $restrictedChanges = [];
         if (array_key_exists('content', $data)) {
-            // Checked against the stored blocks, so blocks of a switched-off module are kept.
-            $entry->content = $this->content->handle($data['content'] ?? [], $entry->content ?? []);
+            // Checked against the stored blocks: blocks of a switched-off module are kept, and
+            // restricted blocks (HTML) sent back unchanged need no permission.
+            $content = $this->content->handle($data['content'] ?? [], $entry->content ?? [], $actor);
+            $entry->content = $content->blocks;
+            $restrictedChanges = $content->restrictedChanges;
         }
         if (array_key_exists('fields', $data)) {
             $entry->fields = $data['fields'];
@@ -103,6 +117,7 @@ final class UpdateEntry
 
         // Saving also moves updated_at when only the terms changed, so a 409 check sees it.
         $entry->touch();
+        ContentActivity::restrictedChanges($entry, $actor, $restrictedChanges);
 
         $changed = array_values(array_diff(array_keys($entry->getChanges()), ['updated_at']));
         if ($termsChanged) {
