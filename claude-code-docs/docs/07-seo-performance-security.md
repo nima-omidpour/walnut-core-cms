@@ -2,7 +2,7 @@
 
 ## SEO
 - Every public URL is server-rendered with title, description, canonical, robots, Open Graph and JSON-LD from one `<x-seo>` component; editors can override all of them.
-- Changing a slug creates a 301 redirect automatically; 404s are logged and suggested as redirects.
+- Changing a slug creates a 301 redirect automatically; 404s are logged and suggested as redirects. (Task 1.17: for published entries and for categories and tags. The new address loses any redirect from it, and redirects that led to the old address now lead to the new one.)
 - Sitemap index plus chunked sitemaps (max 50,000 URLs each) rebuilt by a queued job on publish, served as static files.
 - Paginated archives use `?page=N` with self-canonicals; pages past the end return 404.
 - **Public URLs (task 1.15):** pages at `/{slug}` (flat; parents appear only in breadcrumbs), posts at `/blog/{slug}`, all posts at `/blog`, archives at `/category/{slug}`, `/tag/{slug}`, `/author/{id}` and `/archive/{jalali year}[/{month}]` (e.g. `/archive/1405/09`), search at `/search?q=`. The home page shows the latest posts or the page chosen in the reading settings; that page's own address redirects (301) to `/`. `?page=1` redirects to the address without it; a `page` that is not a whole number is a 404. Words used by these routes and by the system (`admin`, `api`, `blog`, `category`, `search`, ...; `EntryUrl::RESERVED_PAGE_SLUGS`) are never given to a page as its slug. Author and date archives without posts are 404s. Search pages are `noindex`. Every 404 outside the admin and its API uses the theme's `404` view. While maintenance mode is on, visitors who are not signed in get the theme's `maintenance` view with 503 and `Retry-After`.
@@ -65,7 +65,7 @@ Every point below is an acceptance criterion. A task that touches one of these a
 - **SQL:** use Eloquent or the query builder only, with bound parameters. Never interpolate user input into `DB::raw`, `whereRaw` or `orderByRaw`. Sorts, filters and includes are allow-listed (`allowedSorts`, `allowedFilters`). Strip MySQL boolean-mode operators from search input before building FULLTEXT queries.
 - **Video block:** stores the provider and video ID from an allow-list of providers (configurable, such as Aparat) and builds the iframe itself. It never stores raw embed code.
 - **Server-side fetching** (oEmbed, import image from URL, updater, plugin download) uses HTTPS only, blocks private, loopback and link-local addresses after DNS resolution (SSRF), and sets a 10-second timeout and a size cap.
-- **Redirects:** `to_path` must be a relative path or an `http(s)` URL. Loops and chains longer than one hop are rejected on save.
+- **Redirects:** `to_path` must be a relative path or an `http(s)` URL. Loops and chains longer than one hop are rejected on save. (Task 1.17: protocol-relative `//host`, backslashes and control characters are refused too; a redirect is looked up only for a GET or HEAD that would otherwise be a 404, so it never hides a live page; the visitor's query string is kept when the target has none. Slug changes flatten existing redirects instead of chaining them.)
 
 ### Public forms
 - A page that contains a session CSRF token must never enter the guest page cache. Choose one approach per install and test it: pages with forms bypass the cache, **or** the form endpoint is CSRF-exempt and protected by honeypot, minimum fill time and rate limiting. Never cache a shared CSRF token.

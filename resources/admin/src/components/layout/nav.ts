@@ -7,6 +7,7 @@ import {
     Newspaper,
     Settings,
     Shield,
+    Signpost,
     Users,
     type LucideIcon,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ export type NavTarget =
     | '/media'
     | '/menus'
     | '/settings'
+    | '/redirects'
     | '/users'
     | '/roles'
     | '/profile';
@@ -60,6 +62,12 @@ export const navGroups: NavGroup[] = [
     {
         labelKey: 'nav.groups.manage',
         items: [
+            {
+                to: '/redirects',
+                labelKey: 'nav.redirects',
+                icon: Signpost,
+                permission: 'redirects.manage',
+            },
             { to: '/users', labelKey: 'nav.users', icon: Users, permission: 'users.view' },
             { to: '/roles', labelKey: 'nav.roles', icon: Shield, permission: 'roles.view' },
             {

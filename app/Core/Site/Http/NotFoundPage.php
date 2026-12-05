@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace App\Core\Site\Http;
 
 use App\Core\Api\Exceptions\ApiExceptionRenderer;
+use App\Core\Redirects\Actions\FollowRedirect;
+use App\Core\Redirects\Actions\LogNotFound;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 /**
- * Renders 404s outside the admin and its API with the active theme's `theme::404` page (a search
- * form and a link home). If the theme cannot render, Laravel's plain error page is used instead.
+ * Handles 404s outside the admin and its API. A saved redirect for the path wins (task 1.17);
+ * otherwise the path is counted in the 404 log and the active theme's `theme::404` page (a search
+ * form and a link home) is shown. If the theme cannot render, Laravel's plain error page is used
+ * instead. Redirect and log failures (say, a missing table before migrating) never stop the page.
  */
 final class NotFoundPage
 {
@@ -21,6 +25,16 @@ final class NotFoundPage
     {
         if (ApiExceptionRenderer::applies($request)) {
             return null;
+        }
+
+        try {
+            $redirect = app(FollowRedirect::class)->handle($request);
+            if ($redirect !== null) {
+                return $redirect;
+            }
+            app(LogNotFound::class)->handle($request);
+        } catch (Throwable $error) {
+            Log::warning('The redirect lookup or 404 log failed.', ['error' => $error->getMessage()]);
         }
 
         try {

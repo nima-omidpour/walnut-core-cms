@@ -239,7 +239,32 @@ name: string,
 location: string | null,
 items_count: number,
 };
+export type NotFoundLogData = {
+id: number,
+path: string,
+hits: number,
+last_seen_at: string,
+};
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type RedirectData = {
+id: number,
+from_path: string,
+to_path: string,
+status_code: number,
+hits: number,
+last_hit_at: string | null,
+created_at: string | null,
+};
+export type RedirectImportProblemData = {
+line: number,
+message: string,
+};
+export type RedirectImportResultData = {
+created: number,
+updated: number,
+skipped: number,
+problems: RedirectImportProblemData[],
+};
 export type RichTextMark = 'bold' | 'italic' | 'underline' | 'strike' | 'code' | 'link';
 export type RoleData = {
 id: number,

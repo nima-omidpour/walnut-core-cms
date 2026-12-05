@@ -142,5 +142,15 @@
     "This address has no page. It may have moved or been removed. Try searching, or go to the home page.": "در این نشانی صفحه‌ای نیست. شاید جابه‌جا یا حذف شده باشد. جست‌وجو کنید یا به صفحهٔ اصلی بروید.",
     "Go to the home page": "رفتن به صفحهٔ اصلی",
     "Back soon": "به‌زودی برمی‌گردیم",
-    "The site is being updated. Please come back in a little while.": "سایت در حال به‌روزرسانی است. کمی بعد دوباره سر بزنید."
+    "The site is being updated. Please come back in a little while.": "سایت در حال به‌روزرسانی است. کمی بعد دوباره سر بزنید.",
+    "This address already has a redirect.": "این نشانی از قبل تغییر مسیر دارد.",
+    "An address cannot redirect to itself.": "یک نشانی نمی‌تواند به خودش تغییر مسیر داده شود.",
+    "That address is redirected too. Point to its final address instead.": "آن نشانی هم تغییر مسیر دارد. به جای آن، نشانی نهایی را وارد کنید.",
+    "Other redirects lead to this address, so it cannot redirect as well.": "تغییر مسیرهای دیگری به این نشانی می‌رسند، پس خودش نمی‌تواند تغییر مسیر داشته باشد.",
+    "Enter a path of this site, such as /old-page. The home page cannot be redirected.": "مسیری از همین سایت وارد کنید، مثل /old-page. صفحهٔ اصلی را نمی‌شود تغییر مسیر داد.",
+    "Enter a path of this site starting with / or an address starting with http:// or https://.": "مسیری از همین سایت که با / شروع شود یا نشانی‌ای که با http:// یا https:// شروع شود وارد کنید.",
+    "The file is not UTF-8. Save it as \"CSV UTF-8\" and try again.": "پرونده UTF-8 نیست. آن را با قالب «CSV UTF-8» ذخیره کنید و دوباره امتحان کنید.",
+    "The status must be 301 or 302.": "وضعیت باید ۳۰۱ یا ۳۰۲ باشد.",
+    "The file could not be read.": "پرونده خوانده نشد.",
+    "The file has more than :max rows. Split it into smaller files.": "پرونده بیش از :max ردیف دارد. آن را به چند پروندهٔ کوچک‌تر تقسیم کنید."
 }

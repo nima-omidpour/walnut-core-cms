@@ -101,6 +101,22 @@ Groups come from the settings registry; a group is listed only when the user may
 
 Groups: `general` (site name, tagline, logo and favicon as media ids, contact details, social links), `reading` (`front_page_id`: an untrashed page or null for the latest posts, offered as a select of pages; `posts_per_page`: 1 to 50, default 10), `seo` (task 1.16: `home_description`, `default_og_image_id` as a media id, `entity_type`: `organization` or `person`, for the home page's structured data), `maintenance` (`mode`, `message`), `scripts` (`header_script`, `footer_script`). `settings.view` and `settings.update` cover all but `scripts`. Admin holds all three by default; Editor holds none.
 
+## Redirects
+
+Every route needs `redirects.manage` (Admin and Editor by default; task 1.17).
+
+| Endpoint | Notes |
+| --- | --- |
+| `GET /redirects` | `RedirectData` (`from_path`, `to_path`, `status_code`, `hits`, `last_hit_at`, `created_at`). Filters: `search` (from or to), `status_code`. Sorts: `from_path`, `hits`, `last_hit_at`, `created_at` (default `-created_at`) |
+| `POST /redirects` | `{ from_path, to_path, status_code? }` (301 default, or 302). `from_path` is a path of this site (or an address of this site, reduced to its path), never `/`; `to_path` a path of this site or an http(s) address (docs/07). A duplicate `from_path`, a loop or a chain longer than one hop is 422 on the field. Removes the path from the 404 log. 201 |
+| `PATCH /redirects/{id}` | The same fields; only those sent change |
+| `DELETE /redirects/{id}` | 204 |
+| `POST /redirects/bulk` | `{ action: "delete", ids }` (at most 100). Answers `{ data: { deleted } }` |
+| `POST /redirects/import` | Multipart `file`: CSV (UTF-8, at most 1 MB and 5,000 rows; commas or semicolons) with `from`, `to` and optional `status`; a header row is optional. A row whose `from` already has a redirect overwrites it. Rows failing the checks above are skipped. Answers `RedirectImportResultData`: `created`, `updated`, `skipped`, `problems` (`line`, `message`; the first 100) |
+| `GET /not-found-log` | `NotFoundLogData` (`path`, `hits`, `last_seen_at`). Filter: `search`. Sorts: `path`, `hits`, `last_seen_at` (default `-hits`) |
+| `DELETE /not-found-log/{id}` | Removes one path. 204 |
+| `DELETE /not-found-log` | Clears the log. 204 |
+
 ## Menus
 
 Every route needs `menus.manage` (Admin and Editor by default).
