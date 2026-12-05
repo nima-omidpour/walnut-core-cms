@@ -32,6 +32,8 @@ export const fa = {
         dashboard: 'داشبورد',
         users: 'کاربران',
         roles: 'نقش‌ها',
+        posts: 'نوشته‌ها',
+        pages: 'برگه‌ها',
     },
     profile: {
         title: 'پروفایل من',
@@ -321,6 +323,34 @@ export const fa = {
             published: 'منتشرشده',
         },
         new: { post: 'نوشته تازه', page: 'برگه تازه' },
+        list: {
+            postTitle: 'نوشته‌ها',
+            postDescription: 'همه نوشته‌های سایت، پیش‌نویس‌ها و زمان‌بندی‌شده‌ها.',
+            pageTitle: 'برگه‌ها',
+            pageDescription: 'صفحه‌های ثابت سایت، مانند درباره ما و تماس.',
+            statusLabel: 'وضعیت',
+            search: 'جست‌وجوی عنوان یا نشانی',
+            title: 'عنوان',
+            status: 'وضعیت',
+            author: 'نویسنده',
+            publishedAt: 'تاریخ انتشار',
+            updatedAt: 'آخرین ویرایش',
+            actions: 'کارها',
+            publish: 'انتشار',
+            trash: 'زباله‌دان',
+            empty: 'هنوز چیزی اینجا نیست.',
+            partial:
+                '{{done}} مورد انجام شد و {{failed}} مورد انجام نشد. یا اجازه تغییر آن‌ها را ندارید، یا وضعیتشان اجازه نمی‌دهد.',
+            done: {
+                publish: '{{count}} مورد منتشر شد.',
+                trash: '{{count}} مورد به زباله‌دان رفت.',
+            },
+            bulk: { publish: 'انتشار انتخاب‌ها', trash: 'انتقال انتخاب‌ها به زباله‌دان' },
+            trashTitle: 'انتقال {{count}} مورد به زباله‌دان؟',
+            trashDescription:
+                'این موارد از سایت برداشته می‌شوند. بعداً می‌توانید از زباله‌دان بازگردانشان.',
+            trashConfirm: 'انتقال به زباله‌دان',
+        },
     },
     editor: {
         back: 'بازگشت',

@@ -1,0 +1,267 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { Plus } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { PageHeader } from '../../components/layout/PageHeader';
+import { Button } from '../../components/ui/button';
+import { toast } from '../../components/ui/toaster';
+import { API_BASE } from '../../lib/http';
+import { formatDate } from '../../lib/jalali';
+import { can, useCurrentUser } from '../auth/current-user';
+import {
+    DataTable,
+    dataColumnHelper,
+    type BulkAction,
+    type FilterConfig,
+    type StatusTabs,
+} from '../table/DataTable';
+import { useServerTable } from '../table/use-server-table';
+import type { EntrySummaryData, EntryType } from '../../types/generated';
+import { bulkEntries, type BulkEntryAction } from './api';
+import { ConfirmDialog } from './ConfirmDialog';
+import { EntryStatusBadge } from './EntryStatusBadge';
+
+const FILTER_KEYS = ['search', 'status'];
+const STATUSES = ['draft', 'pending', 'scheduled', 'published'] as const;
+const helper = dataColumnHelper<EntrySummaryData>();
+
+/**
+ * The list of pages or posts (docs/05, the shared list layout): status tabs, a search box, a
+ * table with bulk publish and trash, and quick actions per row. What a user may do follows
+ * the entry's `abilities`; the server still checks every change.
+ */
+export function EntryListPage({ type }: { type: EntryType }) {
+    const { t, i18n } = useTranslation();
+    const user = useCurrentUser();
+    const queryClient = useQueryClient();
+    const canView = can(user, 'content.view');
+    const canCreate = can(user, 'content.create');
+    const canPublish = can(user, 'content.publish');
+    const canDelete = can(user, 'content.delete');
+
+    const listKey = type === 'post' ? 'posts' : 'pages';
+    const fixedParams = useMemo(() => ({ 'filter[type]': type }), [type]);
+    const table = useServerTable<EntrySummaryData>({
+        queryKey: listKey,
+        endpoint: `${API_BASE}/entries`,
+        filterKeys: FILTER_KEYS,
+        enabled: canView,
+        fixedParams,
+    });
+
+    const [busy, setBusy] = useState(false);
+    // The ids waiting for confirmation before they go to the trash.
+    const [trashing, setTrashing] = useState<number[] | null>(null);
+
+    const tabs = useMemo<StatusTabs>(
+        () => ({
+            filterKey: 'status',
+            label: t('entries.list.statusLabel'),
+            options: STATUSES.map((status) => ({
+                value: status,
+                label: t(`entries.status.${status}`),
+            })),
+        }),
+        [t],
+    );
+
+    const filters = useMemo<FilterConfig[]>(
+        () => [{ key: 'search', label: t('entries.list.search'), type: 'text' }],
+        [t],
+    );
+
+    /** Runs a bulk change, then refreshes every list and any open entry. */
+    async function run(action: BulkEntryAction, ids: number[]) {
+        setBusy(true);
+        try {
+            const result = await bulkEntries(action, ids);
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: [listKey] }),
+                queryClient.invalidateQueries({ queryKey: ['entries'] }),
+            ]);
+            if (result.failed.length > 0) {
+                toast.error(
+                    t('entries.list.partial', {
+                        done: result.succeeded.length,
+                        failed: result.failed.length,
+                    }),
+                );
+            } else {
+                toast.success(t(`entries.list.done.${action}`, { count: result.succeeded.length }));
+            }
+        } catch {
+            toast.error(t('form.unexpected'));
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function confirmTrash() {
+        if (trashing === null) {
+            return;
+        }
+        const ids = trashing;
+        setTrashing(null);
+        await run('trash', ids);
+    }
+
+    const bulkActions: BulkAction[] = [
+        ...(canPublish
+            ? [
+                  {
+                      label: t('entries.list.bulk.publish'),
+                      onRun: (ids: string[]) => run('publish', ids.map(Number)),
+                  },
+              ]
+            : []),
+        ...(canDelete
+            ? [
+                  {
+                      label: t('entries.list.bulk.trash'),
+                      variant: 'outline' as const,
+                      onRun: (ids: string[]) => setTrashing(ids.map(Number)),
+                  },
+              ]
+            : []),
+    ];
+
+    const columns = useMemo(
+        () =>
+            helper.columns([
+                helper.accessor('title', {
+                    header: t('entries.list.title'),
+                    meta: { sortKey: 'title' },
+                    cell: ({ row }) => (
+                        <div className="min-w-0">
+                            <Link
+                                to="/entries/$entryId"
+                                params={{ entryId: String(row.original.id) }}
+                                className="font-medium text-primary underline-offset-4 hover:underline"
+                            >
+                                {row.original.title}
+                            </Link>
+                            <p className="truncate text-xs text-muted-foreground" dir="ltr">
+                                {row.original.slug}
+                            </p>
+                        </div>
+                    ),
+                }),
+                helper.accessor('status', {
+                    header: t('entries.list.status'),
+                    cell: ({ row }) => <EntryStatusBadge status={row.original.status} />,
+                }),
+                helper.accessor((row) => row.author?.name ?? '', {
+                    id: 'author',
+                    header: t('entries.list.author'),
+                    cell: (info) => info.getValue() || '—',
+                }),
+                helper.accessor('published_at', {
+                    header: t('entries.list.publishedAt'),
+                    meta: { sortKey: 'published_at' },
+                    cell: ({ row }) =>
+                        row.original.published_at
+                            ? formatDate(row.original.published_at, i18n.language, {
+                                  withTime: true,
+                              })
+                            : '—',
+                }),
+                helper.accessor('updated_at', {
+                    header: t('entries.list.updatedAt'),
+                    meta: { sortKey: 'updated_at' },
+                    cell: ({ row }) =>
+                        row.original.updated_at
+                            ? formatDate(row.original.updated_at, i18n.language, {
+                                  withTime: true,
+                              })
+                            : '—',
+                }),
+                helper.display({
+                    id: 'actions',
+                    header: t('entries.list.actions'),
+                    cell: ({ row }) => {
+                        const entry = row.original;
+                        return (
+                            <div className="flex flex-wrap justify-end gap-1">
+                                {entry.abilities.publish && entry.status !== 'published' && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        disabled={busy}
+                                        onClick={() => void run('publish', [entry.id])}
+                                    >
+                                        {t('entries.list.publish')}
+                                    </Button>
+                                )}
+                                {entry.abilities.delete && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="text-destructive hover:text-destructive"
+                                        disabled={busy}
+                                        onClick={() => setTrashing([entry.id])}
+                                    >
+                                        {t('entries.list.trash')}
+                                    </Button>
+                                )}
+                            </div>
+                        );
+                    },
+                }),
+            ]),
+        // `run` only uses stable values from the query client and translations.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [t, i18n.language, busy, listKey],
+    );
+
+    if (!canView) {
+        return (
+            <p role="alert" className="text-sm text-destructive">
+                {t('common.forbidden')}
+            </p>
+        );
+    }
+
+    const title = t(`entries.list.${type}Title`);
+    return (
+        <>
+            <PageHeader
+                title={title}
+                description={t(`entries.list.${type}Description`)}
+                actions={
+                    canCreate ? (
+                        <Button asChild>
+                            <Link
+                                to="/entries/$entryId"
+                                params={{ entryId: 'new' }}
+                                search={{ type }}
+                            >
+                                <Plus className="size-[18px]" aria-hidden="true" />
+                                {t(`entries.new.${type}`)}
+                            </Link>
+                        </Button>
+                    ) : undefined
+                }
+            />
+            <DataTable
+                table={table}
+                columns={columns}
+                getRowId={(row) => String(row.id)}
+                caption={title}
+                tabs={tabs}
+                filters={filters}
+                bulkActions={bulkActions}
+                emptyMessage={t('entries.list.empty')}
+            />
+            <ConfirmDialog
+                open={trashing !== null}
+                onOpenChange={(open) => !open && setTrashing(null)}
+                title={t('entries.list.trashTitle', { count: trashing?.length ?? 0 })}
+                description={t('entries.list.trashDescription')}
+                confirmLabel={t('entries.list.trashConfirm')}
+                busy={busy}
+                onConfirm={() => void confirmTrash()}
+            />
+        </>
+    );
+}

@@ -106,3 +106,19 @@ export async function createPreviewLink(id: number): Promise<EntryPreviewLinkDat
 export function isEditConflict(error: unknown): boolean {
     return isAxiosError<ApiError>(error) && error.response?.status === 409;
 }
+
+export type BulkEntryAction = 'publish' | 'unpublish' | 'submit' | 'trash' | 'restore';
+
+export type BulkEntryResult = {
+    succeeded: number[];
+    failed: { id: number; code: string; message: string }[];
+};
+
+/** Up to 100 entries at once; each one is checked against the user's permissions (docs/04). */
+export async function bulkEntries(
+    action: BulkEntryAction,
+    ids: number[],
+): Promise<BulkEntryResult> {
+    return (await http.post<{ data: BulkEntryResult }>(`${entries}/bulk`, { action, ids })).data
+        .data;
+}

@@ -76,15 +76,24 @@ export function useServerTable<T>({
     endpoint,
     filterKeys,
     enabled = true,
+    fixedParams,
 }: {
     queryKey: string;
     endpoint: string;
     filterKeys: readonly string[];
     /** False when the person may not see this list: nothing is requested then. */
     enabled?: boolean;
+    /** Filters that always apply and are not in the URL, such as the entry type of a list. */
+    fixedParams?: Record<string, string>;
 }) {
     const { state, actions } = useUrlTableState(filterKeys);
-    const params = useMemo(() => toQueryParams(state), [state]);
+    const fixedKey = JSON.stringify(fixedParams ?? {});
+    const params = useMemo(
+        () => ({ ...toQueryParams(state), ...fixedParams }),
+        // The caller passes a constant object or a memoised one; its content is the dependency.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [state, fixedKey],
+    );
 
     const query = useQuery({
         queryKey: [queryKey, params],

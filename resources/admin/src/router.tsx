@@ -54,6 +54,8 @@ const LazyDashboard = lazy(() => import('./pages/DashboardPage'));
 const LazyUsers = lazy(() => import('./pages/UsersPage'));
 const LazyRoles = lazy(() => import('./pages/RolesPage'));
 const LazyProfile = lazy(() => import('./pages/ProfilePage'));
+const LazyPosts = lazy(() => import('./pages/PostsPage'));
+const LazyPages = lazy(() => import('./pages/PagesPage'));
 // The editor bundle (blocks, Tiptap, dnd-kit) loads only on edit screens (docs/05).
 const LazyEntryEditor = lazy(() => import('./pages/EntryEditorPage'));
 
@@ -61,6 +63,16 @@ const dashboardRoute = createRoute({
     getParentRoute: () => layoutRoute,
     path: '/',
     component: LazyDashboard,
+});
+const postsRoute = createRoute({
+    getParentRoute: () => layoutRoute,
+    path: '/posts',
+    component: LazyPosts,
+});
+const pagesRoute = createRoute({
+    getParentRoute: () => layoutRoute,
+    path: '/pages',
+    component: LazyPages,
 });
 const usersRoute = createRoute({
     getParentRoute: () => layoutRoute,
@@ -95,7 +107,14 @@ const entryEditorRoute = createRoute({
 export const routeTree = rootRoute.addChildren([
     loginRoute,
     authedRoute.addChildren([
-        layoutRoute.addChildren([dashboardRoute, usersRoute, rolesRoute, profileRoute]),
+        layoutRoute.addChildren([
+            dashboardRoute,
+            postsRoute,
+            pagesRoute,
+            usersRoute,
+            rolesRoute,
+            profileRoute,
+        ]),
         entryEditorRoute,
     ]),
 ]);

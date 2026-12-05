@@ -1,7 +1,7 @@
-import { LayoutDashboard, Shield, Users, type LucideIcon } from 'lucide-react';
+import { FileText, LayoutDashboard, Newspaper, Shield, Users, type LucideIcon } from 'lucide-react';
 import type { CurrentUserData } from '../../types/generated';
 
-export type NavTarget = '/' | '/users' | '/roles' | '/profile';
+export type NavTarget = '/' | '/posts' | '/pages' | '/users' | '/roles' | '/profile';
 
 export type NavItem = {
     to: NavTarget;
@@ -22,7 +22,11 @@ export type NavGroup = {
 export const navGroups: NavGroup[] = [
     {
         labelKey: 'nav.groups.daily',
-        items: [{ to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard }],
+        items: [
+            { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard },
+            { to: '/posts', labelKey: 'nav.posts', icon: Newspaper, permission: 'content.view' },
+            { to: '/pages', labelKey: 'nav.pages', icon: FileText, permission: 'content.view' },
+        ],
     },
     {
         labelKey: 'nav.groups.manage',
