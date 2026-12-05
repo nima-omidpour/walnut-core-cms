@@ -1,11 +1,7 @@
-{{-- Search: the form, then the matching pages and posts. Search pages are never indexed. --}}
+{{-- Search: the form, then the matching pages and posts. $seo marks the page noindex, follow. --}}
 @extends('theme::layouts.base')
 
 @section('title', $title)
-
-@push('head')
-    <meta name="robots" content="noindex, follow">
-@endpush
 
 @section('content')
     @include('theme::partials.breadcrumbs')

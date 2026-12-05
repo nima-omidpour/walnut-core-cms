@@ -7,12 +7,21 @@ import { Button } from '../../components/ui/button';
 import { Checkbox } from '../../components/ui/checkbox';
 import { Input } from '../../components/ui/input';
 import { JalaliDatePicker } from '../../components/ui/jalali-date-picker';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '../../components/ui/select';
 import { displayDigits, formatNumber } from '../../lib/digits';
 import { atTimeOfDay, formatDate, timeOfDay } from '../../lib/jalali';
+import { isHttpUrl } from '../../lib/safe-url';
+import { siteName } from '../../lib/site';
 import type { EntryData, EntryType, TaxonomyData, TaxonomyTermData } from '../../types/generated';
 import type { MediaSource } from '../blocks/context';
 import { EntryStatusBadge } from './EntryStatusBadge';
-import type { EntryFormValues } from './form';
+import { DEFAULT_ROBOTS, ROBOTS, type EntryFormValues } from './form';
 import { publicPath } from './public-path';
 
 const textareaClass =
@@ -29,8 +38,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 /**
  * The editor's side panel (docs/05): publish (status and the Jalali date and time in Tehran),
- * URL slug with the full address, categories and tags, featured image, the search result
- * preview, and "move to trash". Every field is bound to the editor form.
+ * URL slug with the full address, categories and tags, featured image, search engines and sharing
+ * (Google preview and SEO fields), and "move to trash". Every field is bound to the editor form.
  */
 export function EditorSidebar({
     entry,
@@ -84,11 +93,17 @@ export function EditorSidebar({
             ))}
 
             <Section title={t('editor.sidebar.featuredImage')}>
-                <FeaturedImageField media={media} readOnly={readOnly} />
+                <ImageIdField
+                    name="featured_image"
+                    media={media}
+                    readOnly={readOnly}
+                    chooseLabel={t('editor.sidebar.chooseImage')}
+                    removeLabel={t('editor.sidebar.removeImage')}
+                />
             </Section>
 
             <Section title={t('editor.sidebar.search')}>
-                <SearchPreview type={type} readOnly={readOnly} />
+                <SeoPanel type={type} media={media} readOnly={readOnly} />
             </Section>
 
             {entry !== null && entry.abilities.delete && entry.deleted_at === null && (
@@ -285,17 +300,30 @@ function TermPicker({ taxonomy, readOnly }: { taxonomy: TaxonomyData; readOnly: 
 }
 
 /**
- * The featured image, kept as a media id in the entry's `fields.featured_image`. Choosing one
- * needs the media library; without access to it the button says it is not available.
+ * An image kept as a media id: the featured image (`fields.featured_image`) or the social
+ * sharing image (`seo.og_image_id`). Choosing one needs the media library; without access to it
+ * the button says it is not available.
  */
-function FeaturedImageField({ media, readOnly }: { media: MediaSource | null; readOnly: boolean }) {
+function ImageIdField({
+    name,
+    media,
+    readOnly,
+    chooseLabel,
+    removeLabel,
+}: {
+    name: 'featured_image' | 'seo.og_image_id';
+    media: MediaSource | null;
+    readOnly: boolean;
+    chooseLabel: string;
+    removeLabel: string;
+}) {
     const { t, i18n } = useTranslation();
     const { control } = useFormContext<EntryFormValues>();
 
     return (
         <Controller
             control={control}
-            name="featured_image"
+            name={name}
             render={({ field }) => {
                 const id = field.value ?? null;
                 const thumbnail = id === null ? null : (media?.thumbnail?.(id) ?? null);
@@ -327,7 +355,7 @@ function FeaturedImageField({ media, readOnly }: { media: MediaSource | null; re
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    aria-label={t('editor.sidebar.removeImage')}
+                                    aria-label={removeLabel}
                                     onClick={() => field.onChange(null)}
                                 >
                                     <X className="size-4" aria-hidden="true" />
@@ -346,7 +374,7 @@ function FeaturedImageField({ media, readOnly }: { media: MediaSource | null; re
                             onClick={() => void choose()}
                         >
                             <ImageIcon className="size-4" aria-hidden="true" />
-                            {t('editor.sidebar.chooseImage')}
+                            {chooseLabel}
                         </Button>
                         {media === null && (
                             <p className="text-xs text-muted-foreground">
@@ -360,30 +388,77 @@ function FeaturedImageField({ media, readOnly }: { media: MediaSource | null; re
     );
 }
 
+/** Google cuts titles and descriptions longer than about this (characters, a rough guide). */
+const TITLE_LIMIT = 60;
+const DESCRIPTION_LIMIT = 160;
+
 /**
- * How the entry may look in search results: title, address and description (the excerpt).
- * Task 1.16 adds the SEO title, description and robots fields on top.
+ * Search engines and sharing (docs/05, task 1.16): a Google-style preview of the result, then
+ * the summary, SEO title, description, canonical address, robots and the sharing image. The
+ * preview shows what the public page prints (App\Core\Seo\Actions\BuildSeoPage): an SEO title is
+ * the whole title, otherwise `Title | Site name`; the SEO description, else the summary.
  */
-function SearchPreview({ type, readOnly }: { type: EntryType; readOnly: boolean }) {
+function SeoPanel({
+    type,
+    media,
+    readOnly,
+}: {
+    type: EntryType;
+    media: MediaSource | null;
+    readOnly: boolean;
+}) {
     const { t, i18n } = useTranslation();
-    const [title, slug, excerpt] = useWatch<EntryFormValues, ['title', 'slug', 'excerpt']>({
-        name: ['title', 'slug', 'excerpt'],
+    const [title, slug, excerpt, seo] = useWatch<
+        EntryFormValues,
+        ['title', 'slug', 'excerpt', 'seo']
+    >({
+        name: ['title', 'slug', 'excerpt', 'seo'],
     });
+    const site = siteName();
+
+    const ownTitle = seo.title.trim();
+    const shownTitle =
+        ownTitle !== ''
+            ? ownTitle
+            : `${title.trim() === '' ? t('editor.titlePlaceholder') : title.trim()}${site === '' ? '' : ` | ${site}`}`;
+    const shownDescription = seo.description.trim() !== '' ? seo.description : excerpt;
+    const canonical = seo.canonical.trim();
+    const address =
+        canonical !== '' && isHttpUrl(canonical)
+            ? canonical.replace(/^https?:\/\//i, '')
+            : `${window.location.host}${publicPath(type, slug.trim() === '' ? '…' : slug.trim())}`;
+    const noindex = seo.robots.startsWith('noindex');
+
+    const counter = (length: number, limit: number) =>
+        t(length > limit ? 'editor.seo.tooLong' : 'editor.seo.length', {
+            count: length,
+            shown: formatNumber(length, i18n.language),
+            limit: formatNumber(limit, i18n.language),
+        });
+
+    const robotsOptions = [DEFAULT_ROBOTS, ...ROBOTS];
 
     return (
         <>
             <div className="space-y-1 rounded-lg border bg-card p-3" aria-hidden="true">
                 <p className="truncate text-xs text-muted-foreground" dir="ltr">
-                    {window.location.host}
-                    {publicPath(type, slug.trim() === '' ? '…' : slug.trim())}
+                    {address}
                 </p>
-                <p className="line-clamp-1 text-base text-highlight-foreground">
-                    {title.trim() === '' ? t('editor.titlePlaceholder') : title}
-                </p>
+                <p className="line-clamp-1 text-base text-highlight-foreground">{shownTitle}</p>
                 <p className="line-clamp-2 text-xs text-secondary-foreground">
-                    {excerpt.trim() === '' ? t('editor.sidebar.noDescription') : excerpt}
+                    {shownDescription.trim() === ''
+                        ? t('editor.sidebar.noDescription')
+                        : shownDescription}
                 </p>
             </div>
+            {noindex && (
+                <p
+                    role="note"
+                    className="rounded-md bg-warning p-2 text-xs text-warning-foreground"
+                >
+                    {t('editor.seo.noindexNote')}
+                </p>
+            )}
             <FormField
                 name="excerpt"
                 label={t('editor.sidebar.excerpt')}
@@ -401,6 +476,84 @@ function SearchPreview({ type, readOnly }: { type: EntryType; readOnly: boolean 
                     />
                 )}
             </FormField>
+            <FormField
+                name="seo.title"
+                label={t('editor.seo.title')}
+                description={`${t('editor.seo.titleHint')} ${counter(ownTitle.length, TITLE_LIMIT)}`}
+            >
+                {({ value, ...field }) => (
+                    <Input
+                        {...field}
+                        dir="auto"
+                        disabled={readOnly}
+                        placeholder={shownTitle}
+                        value={typeof value === 'string' ? value : ''}
+                    />
+                )}
+            </FormField>
+            <FormField
+                name="seo.description"
+                label={t('editor.seo.description')}
+                description={`${t('editor.seo.descriptionHint')} ${counter(seo.description.trim().length, DESCRIPTION_LIMIT)}`}
+            >
+                {({ value, ...field }) => (
+                    <textarea
+                        {...field}
+                        rows={3}
+                        disabled={readOnly}
+                        className={textareaClass}
+                        value={typeof value === 'string' ? value : ''}
+                    />
+                )}
+            </FormField>
+            <FormField
+                name="seo.canonical"
+                label={t('editor.seo.canonical')}
+                description={t('editor.seo.canonicalHint')}
+            >
+                {({ value, ...field }) => (
+                    <Input
+                        {...field}
+                        dir="ltr"
+                        inputMode="url"
+                        disabled={readOnly}
+                        placeholder="https://"
+                        value={typeof value === 'string' ? value : ''}
+                    />
+                )}
+            </FormField>
+            <FormField name="seo.robots" label={t('editor.seo.robots')}>
+                {({ value, onChange, onBlur, name, id, ...aria }) => (
+                    <Select
+                        name={name}
+                        disabled={readOnly}
+                        value={typeof value === 'string' ? value : DEFAULT_ROBOTS}
+                        onValueChange={onChange}
+                    >
+                        <SelectTrigger id={id} onBlur={onBlur} {...aria}>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {robotsOptions.map((option) => (
+                                <SelectItem key={option} value={option}>
+                                    {t(`terms.robots.${option.replace(',', '_')}`)}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                )}
+            </FormField>
+            <div className="space-y-2">
+                <span className="block text-sm font-medium">{t('editor.seo.image')}</span>
+                <ImageIdField
+                    name="seo.og_image_id"
+                    media={media}
+                    readOnly={readOnly}
+                    chooseLabel={t('editor.seo.chooseImage')}
+                    removeLabel={t('editor.seo.removeImage')}
+                />
+                <p className="text-xs text-muted-foreground">{t('editor.seo.imageHint')}</p>
+            </div>
         </>
     );
 }

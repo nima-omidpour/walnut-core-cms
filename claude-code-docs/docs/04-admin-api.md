@@ -38,7 +38,7 @@ Every controller action calls a Policy. Permissions are named `module.action` (`
 | --- | --- | --- |
 | `GET /entries` | `content.view` | Filters: `type`, `status`, `author`, `term`, `published_after`, `published_before`, `search` (title, slug, excerpt), `trashed` (`only`, `with`). Sorts: `title`, `published_at`, `created_at`, `updated_at` (default `-updated_at`). Rows have no content blocks |
 | `GET /entries/{id}` | `content.view` | Full entry; trashed entries too; `content` blocks upgraded to their current versions |
-| `POST /entries` | `content.create` | Always a draft by the signed-in user; `terms` is a list of term ids; `content` is checked against the block types (errors keyed like `content.2.attrs.url`) |
+| `POST /entries` | `content.create` | Always a draft by the signed-in user; `terms` is a list of term ids; `seo` as below; `content` is checked against the block types (errors keyed like `content.2.attrs.url`) |
 | `PATCH /entries/{id}` | `content.update` own, or `content.update_any` | Only the fields sent; `updated_at` for 409; type, language and status are not changed here |
 | `DELETE /entries/{id}` | `content.delete` own, or `content.delete_any` | Moves to the trash |
 | `POST /entries/{id}/restore` | as delete | |
@@ -60,6 +60,8 @@ Every controller action calls a Policy. Permissions are named `module.action` (`
 | `DELETE /terms/{id}` | `content.terms` | Its children move up to its parent (after its siblings); its entry links and SEO row are removed. 204 |
 
 Term `seo` is `{ title (≤190), description (≤500), canonical (http/https URL, ≤2048), robots (noindex,follow \| index,nofollow \| noindex,nofollow) }`, stored in `seo_meta`. Only the fields sent change; empty values clear them.
+
+Entries take the same `seo` plus `og_image_id` (a media id for the sharing image) on create, update and autosave (task 1.16), and `EntryData` and `EntryAutosaveData` return it as `SeoMetaData`. An autosaved copy keeps its own `seo` until the copy is saved. The SEO title is the whole `<title>`; without one the page prints `Title | Site name`.
 
 `GET /blocks` (`content.view`) lists the registered block types (core and enabled modules) with their version, fields, allowed children (`allowed`, `except`, `max`) and allowed containers (`parents`) and the permission needed to add or change one (`permission`), for the editor (ADR 0007). Adding or changing an HTML block needs `content.html`; without it the save answers 422 on `content.<n>.type` and the attempt is logged.
 
@@ -93,11 +95,11 @@ Groups come from the settings registry; a group is listed only when the user may
 
 | Endpoint | Permission | Notes |
 | --- | --- | --- |
-| `GET /settings` | `settings.view` (per group) | Every visible group as `SettingsGroupData`: `name`, `fields` (`key`, `type`, `widget`, `secret`, and `options` — `{ value, label }` choices — for a `select` widget) and `values`. Secret values are masked, never returned |
+| `GET /settings` | `settings.view` (per group) | Every visible group as `SettingsGroupData`: `name`, `fields` (`key`, `type`, `widget`, `secret`, `nullable` (whether it may be left empty), and `options` — `{ value, label }` choices — for a `select` widget) and `values`. Secret values are masked, never returned |
 | `PATCH /settings/{group}` | `settings.update` | `{ values: { key: value } }`: only the keys sent change; keys outside the group answer 422 on `values`. Values follow each definition's rules. Answers the group |
 | `PATCH /settings/scripts` | `settings.scripts`, password confirmation | The header and footer script group. Same body. Each changed key is logged with before and after values (log name `settings`) |
 
-Groups: `general` (site name, tagline, logo and favicon as media ids, contact details, social links), `reading` (`front_page_id`: an untrashed page or null for the latest posts, offered as a select of pages; `posts_per_page`: 1 to 50, default 10), `maintenance` (`mode`, `message`), `scripts` (`header_script`, `footer_script`). `settings.view` and `settings.update` cover all but `scripts`. Admin holds all three by default; Editor holds none.
+Groups: `general` (site name, tagline, logo and favicon as media ids, contact details, social links), `reading` (`front_page_id`: an untrashed page or null for the latest posts, offered as a select of pages; `posts_per_page`: 1 to 50, default 10), `seo` (task 1.16: `home_description`, `default_og_image_id` as a media id, `entity_type`: `organization` or `person`, for the home page's structured data), `maintenance` (`mode`, `message`), `scripts` (`header_script`, `footer_script`). `settings.view` and `settings.update` cover all but `scripts`. Admin holds all three by default; Editor holds none.
 
 ## Menus
 

@@ -41,6 +41,7 @@ function entryFixture(overrides: Partial<EntryData> = {}): EntryData {
         template: null,
         author: { id: 1, name: 'نیما' },
         terms: [],
+        seo: { title: null, description: null, canonical: null, robots: null, og_image_id: null },
         published_at: null,
         created_at: '2025-06-01T08:00:00+00:00',
         updated_at: '2025-06-01T08:00:00+00:00',
@@ -220,6 +221,13 @@ describe('autosave', () => {
                 content: [],
                 fields: null,
                 terms: [9],
+                seo: {
+                    title: null,
+                    description: null,
+                    canonical: null,
+                    robots: null,
+                    og_image_id: null,
+                },
                 saved_at: '2025-06-01T09:00:00+00:00',
             },
         });
@@ -248,6 +256,13 @@ describe('autosave', () => {
                 content: [],
                 fields: null,
                 terms: [],
+                seo: {
+                    title: null,
+                    description: null,
+                    canonical: null,
+                    robots: null,
+                    og_image_id: null,
+                },
                 saved_at: '2025-06-01T09:00:00+00:00',
             },
         });

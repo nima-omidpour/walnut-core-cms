@@ -22,7 +22,8 @@ use Illuminate\Validation\ValidationException;
  * scheduled entry is left alone: the edits go to the user's own copy ({@see EntryAutosave}),
  * which the preview shows and the editor offers to restore, so half-finished work never goes
  * live. The copy is checked like a save (blocks, restricted blocks, 409 on a stale
- * `updated_at`). It holds title, slug, excerpt, content, fields and terms; nothing else.
+ * `updated_at`). It holds title, slug, excerpt, content, fields, terms and the SEO fields;
+ * nothing else.
  */
 final class AutosaveEntry
 {
@@ -33,7 +34,7 @@ final class AutosaveEntry
     ) {}
 
     /**
-     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, updated_at?: string|null}  $data  validated input
+     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, seo?: array{title?: string|null, description?: string|null, canonical?: string|null, robots?: string|null, og_image_id?: int|null}, updated_at?: string|null}  $data  validated input
      * @return Entry|EntryAutosave the saved entry, or the user's copy
      *
      * @throws InvalidEntryTransition when the entry is in the trash
@@ -78,7 +79,25 @@ final class AutosaveEntry
     }
 
     /**
-     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, terms?: list<int>|null}  $data
+     * The live entry's SEO fields, as an autosaved copy holds them.
+     *
+     * @return array{title: string|null, description: string|null, canonical: string|null, robots: string|null, og_image_id: int|null}
+     */
+    private static function storedSeo(Entry $entry): array
+    {
+        $seo = $entry->seo;
+
+        return [
+            'title' => $seo?->title,
+            'description' => $seo?->description,
+            'canonical' => $seo?->canonical,
+            'robots' => $seo?->robots,
+            'og_image_id' => $seo?->og_image_id,
+        ];
+    }
+
+    /**
+     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, terms?: list<int>|null, seo?: array{title?: string|null, description?: string|null, canonical?: string|null, robots?: string|null, og_image_id?: int|null}}  $data
      */
     private function saveCopy(Entry $entry, array $data, User $actor): EntryAutosave
     {
@@ -110,10 +129,14 @@ final class AutosaveEntry
                 'content' => $content,
                 'fields' => array_key_exists('fields', $data) ? $data['fields'] : ($existing !== null ? $existing->fields : $entry->fields),
                 'terms' => array_values($terms),
+                'seo' => array_key_exists('seo', $data)
+                    ? $data['seo']
+                    : ($existing !== null ? $existing->seo : self::storedSeo($entry)),
             ],
         );
 
         // Sent again unchanged: still record when it was last saved.
+        // (The SEO fields are kept as sent; SaveSeoMeta tidies them when the entry is saved.)
         if (! $copy->wasRecentlyCreated && ! $copy->wasChanged()) {
             $copy->touch();
         }

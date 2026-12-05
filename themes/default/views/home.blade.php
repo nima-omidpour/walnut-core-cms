@@ -2,10 +2,6 @@
      Data from BuildListPage::latest(): $cards, $pages and $title. --}}
 @extends('theme::layouts.base')
 
-@if (($paginator?->currentPage() ?? 1) > 1)
-    @section('title', $title)
-@endif
-
 @section('content')
     <section class="hero">
         <h1>{{ $site['name'] }}</h1>

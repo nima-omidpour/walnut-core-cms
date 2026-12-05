@@ -4,7 +4,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@hasSection('title')@yield('title') | {{ $site['name'] }}@else{{ $site['name'] }}@endif</title>
+    {{-- Title, description, canonical, robots, Open Graph and JSON-LD (task 1.16). --}}
+    <x-seo :page="$seo ?? null" />
     @stack('head')
     {{ $theme->head() }}
 </head>

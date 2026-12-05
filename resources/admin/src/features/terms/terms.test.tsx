@@ -145,7 +145,13 @@ describe('Categories and tags screen', () => {
             slug: 'sport',
             description: null,
             position: 1,
-            seo: { title: null, description: null, canonical: null, robots: null },
+            seo: {
+                title: null,
+                description: null,
+                canonical: null,
+                robots: null,
+                og_image_id: null,
+            },
         };
         const calls = serve((config) =>
             config.url === '/api/admin/v1/terms/11' ? { status: 200, data: { data: term } } : null,

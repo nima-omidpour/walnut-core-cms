@@ -7,6 +7,9 @@ namespace App\Core\Content\Models;
 use App\Core\Content\Enums\EntryStatus;
 use App\Core\Content\Enums\EntryType;
 use App\Core\I18n\Locale;
+use App\Core\Seo\Actions\SaveSeoMeta;
+use App\Core\Seo\HasSeoMeta;
+use App\Core\Seo\Models\SeoMeta;
 use App\Models\User;
 use Database\Factories\EntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -45,10 +49,27 @@ use Illuminate\Support\Carbon;
     'author_id', 'parent_id', 'template', 'published_at',
 ])]
 #[UseFactory(EntryFactory::class)]
-final class Entry extends Model
+final class Entry extends Model implements HasSeoMeta
 {
     /** @use HasFactory<EntryFactory> */
     use HasFactory, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        // Morph rows have no foreign key: remove the SEO row when the entry is really deleted.
+        // A trashed entry keeps it, so restoring brings it back.
+        self::forceDeleted(fn (self $entry) => app(SaveSeoMeta::class)->forget($entry));
+    }
+
+    /**
+     * Search engine settings (seo_meta, task 1.16); none until an editor sets one.
+     *
+     * @return MorphOne<SeoMeta, $this>
+     */
+    public function seo(): MorphOne
+    {
+        return $this->morphOne(SeoMeta::class, 'seoable');
+    }
 
     /**
      * @var array<string, mixed>

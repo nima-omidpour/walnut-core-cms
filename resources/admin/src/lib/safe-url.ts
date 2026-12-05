@@ -18,3 +18,8 @@ export function isSafeUrl(url: string): boolean {
 
     return ALLOWED.test(url.replace(/^ +/, ''));
 }
+
+/** A full http(s) address, such as a canonical URL (the server checks `url:http,https` too). */
+export function isHttpUrl(url: string): boolean {
+    return /^https?:\/\/[^\s/?#]/i.test(url) && isSafeUrl(url);
+}

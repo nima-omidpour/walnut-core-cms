@@ -379,11 +379,13 @@ function FieldRow({
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value={NONE}>
-                        {t(`settings.none.${group}.${field.key}`, {
-                            defaultValue: t('settings.noneChosen'),
-                        })}
-                    </SelectItem>
+                    {field.nullable && (
+                        <SelectItem value={NONE}>
+                            {t(`settings.none.${group}.${field.key}`, {
+                                defaultValue: t('settings.noneChosen'),
+                            })}
+                        </SelectItem>
+                    )}
                     {(field.options ?? []).map((option) => (
                         <SelectItem key={String(option.value)} value={String(option.value)}>
                             {option.label}

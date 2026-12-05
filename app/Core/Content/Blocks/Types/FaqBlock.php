@@ -10,6 +10,7 @@ use App\Core\Content\Blocks\Field;
 use App\Core\Content\Blocks\RichText;
 use App\Core\Content\Blocks\RichTextMark;
 use App\Core\Content\Support\JsonLd;
+use App\Core\Seo\Support\StructuredData;
 use Illuminate\Support\HtmlString;
 
 /**
@@ -62,13 +63,11 @@ final class FaqBlock extends BlockType
             'items' => $items,
             // FAQPage structured data (docs/07: encoded so `</script>` in a question is harmless).
             'jsonLd' => JsonLd::script([
-                '@context' => 'https://schema.org',
-                '@type' => 'FAQPage',
-                'mainEntity' => array_map(fn (array $item): array => [
-                    '@type' => 'Question',
-                    'name' => $item['question'],
-                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['plain']],
-                ], $items),
+                '@context' => StructuredData::CONTEXT,
+                ...StructuredData::faqPage(array_map(
+                    fn (array $item): array => ['question' => $item['question'], 'answer' => $item['plain']],
+                    $items,
+                )),
             ]),
         ];
     }

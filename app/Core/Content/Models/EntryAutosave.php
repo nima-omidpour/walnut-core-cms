@@ -24,10 +24,11 @@ use Illuminate\Support\Carbon;
  * @property list<mixed>|null $content
  * @property array<string, mixed>|null $fields
  * @property list<int>|null $terms
+ * @property array{title?: string|null, description?: string|null, canonical?: string|null, robots?: string|null, og_image_id?: int|null}|null $seo search engine fields being edited (task 1.16)
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['entry_id', 'user_id', 'title', 'slug', 'excerpt', 'content', 'fields', 'terms'])]
+#[Fillable(['entry_id', 'user_id', 'title', 'slug', 'excerpt', 'content', 'fields', 'terms', 'seo'])]
 final class EntryAutosave extends Model
 {
     /**
@@ -39,6 +40,7 @@ final class EntryAutosave extends Model
             'content' => 'array',
             'fields' => 'array',
             'terms' => 'array',
+            'seo' => 'array',
         ];
     }
 

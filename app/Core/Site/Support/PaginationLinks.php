@@ -50,9 +50,11 @@ final class PaginationLinks
     }
 
     /**
+     * The address of one page of the list (also its canonical, docs/07).
+     *
      * @param  LengthAwarePaginator<int, mixed>  $paginator
      */
-    private static function url(LengthAwarePaginator $paginator, int $page): string
+    public static function url(LengthAwarePaginator $paginator, int $page): string
     {
         $url = $paginator->url($page);
         if ($page !== 1) {

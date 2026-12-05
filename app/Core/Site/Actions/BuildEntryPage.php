@@ -12,6 +12,8 @@ use App\Core\Content\Models\Entry;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
 use App\Core\Content\Support\EntryUrl;
+use App\Core\Seo\Actions\BuildSeoPage;
+use App\Core\Seo\SeoPage;
 use App\Core\Site\Support\Breadcrumbs;
 use App\Core\Site\Support\PublicFormat;
 use App\Core\Site\Support\TermTrail;
@@ -30,6 +32,7 @@ final class BuildEntryPage
     public function __construct(
         private readonly RenderEntryContent $render,
         private readonly MediaResolver $media,
+        private readonly BuildSeoPage $seo,
     ) {}
 
     /**
@@ -43,6 +46,7 @@ final class BuildEntryPage
      *     meta: array{date: string|null, datetime: string|null, author: array{name: string, url: string}|null, categories: list<array{name: string, url: string}>, tags: list<array{name: string, url: string}>}|null,
      *     preview: false,
      *     isFrontPage: bool,
+     *     seo: SeoPage,
      * }
      */
     public function handle(Entry $entry, bool $isFrontPage = false): array
@@ -51,6 +55,7 @@ final class BuildEntryPage
         $image = $imageId !== null ? ($this->media->images([$imageId])[$imageId] ?? null) : null;
 
         $isPost = $entry->type === EntryType::Post;
+        $breadcrumbs = $isFrontPage ? [] : ($isPost ? $this->postTrail($entry) : $this->pageTrail($entry))->items();
 
         return [
             'entry' => $entry,
@@ -58,10 +63,11 @@ final class BuildEntryPage
             'excerpt' => $entry->excerpt,
             'content' => $this->render->handle($entry),
             'image' => $image,
-            'breadcrumbs' => $isFrontPage ? [] : ($isPost ? $this->postTrail($entry) : $this->pageTrail($entry))->items(),
+            'breadcrumbs' => $breadcrumbs,
             'meta' => $isPost ? $this->postMeta($entry) : null,
             'preview' => false,
             'isFrontPage' => $isFrontPage,
+            'seo' => $this->seo->entry($entry, $breadcrumbs, $image, $isFrontPage),
         ];
     }
 

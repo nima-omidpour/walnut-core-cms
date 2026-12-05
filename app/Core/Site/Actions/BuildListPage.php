@@ -9,6 +9,8 @@ use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
 use App\Core\Content\Support\EntryUrl;
 use App\Core\I18n\JalaliDate;
+use App\Core\Seo\Actions\BuildSeoPage;
+use App\Core\Seo\SeoPage;
 use App\Core\Site\Support\Breadcrumbs;
 use App\Core\Site\Support\PaginationLinks;
 use App\Core\Site\Support\PublicFormat;
@@ -31,10 +33,17 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class BuildListPage
 {
+    private const HOME = 'home';
+
+    private const LIST = 'list';
+
+    private const SEARCH = 'search';
+
     public function __construct(
         private readonly ListPublishedPosts $posts,
         private readonly SearchPublishedEntries $search,
         private readonly MakeEntryCards $cards,
+        private readonly BuildSeoPage $seo,
     ) {}
 
     /**
@@ -42,7 +51,7 @@ final class BuildListPage
      */
     public function latest(int $page): array
     {
-        return $this->page($this->posts->handle($page), __('Latest posts'), null, []);
+        return $this->page($this->posts->handle($page), __('Latest posts'), null, [], self::HOME);
     }
 
     /**
@@ -90,7 +99,7 @@ final class BuildListPage
             ? __('Category: :name', ['name' => $term->name])
             : __('Tag: :name', ['name' => $term->name]);
 
-        return $this->page($posts, $heading, $term->description, $trail->items());
+        return $this->page($posts, $heading, $term->description, $trail->items(), term: $term);
     }
 
     /**
@@ -164,29 +173,41 @@ final class BuildListPage
                 throw new NotFoundHttpException;
             }
 
-            return ['query' => '', 'heading' => __('Search'), 'title' => __('Search'), 'description' => null, 'cards' => [], 'paginator' => null, 'pages' => null, 'breadcrumbs' => $trail];
+            return ['query' => '', 'heading' => __('Search'), 'title' => __('Search'), 'description' => null, 'cards' => [], 'paginator' => null, 'pages' => null, 'breadcrumbs' => $trail, 'seo' => $this->seo->search(__('Search'))];
         }
 
         return [
             'query' => $query,
-            ...$this->page($this->search->handle($query, $page), __('Search results for “:query”', ['query' => $query]), null, $trail),
+            ...$this->page($this->search->handle($query, $page), __('Search results for “:query”', ['query' => $query]), null, $trail, self::SEARCH),
         ];
     }
 
     /**
      * @param  LengthAwarePaginator<int, Entry>  $paginator
      * @param  list<array{label: string, url: string|null}>  $breadcrumbs
-     * @return array{heading: string, title: string, description: string|null, cards: list<EntryCard>, paginator: LengthAwarePaginator<int, Entry>, pages: array{previous: string|null, next: string|null, pages: list<array{label: string, url: string|null, current: bool}>}, breadcrumbs: list<array{label: string, url: string|null}>}
+     * @param  self::HOME|self::LIST|self::SEARCH  $kind
+     * @return array{heading: string, title: string, description: string|null, cards: list<EntryCard>, paginator: LengthAwarePaginator<int, Entry>, pages: array{previous: string|null, next: string|null, pages: list<array{label: string, url: string|null, current: bool}>}, breadcrumbs: list<array{label: string, url: string|null}>, seo: SeoPage}
      */
-    private function page(LengthAwarePaginator $paginator, string $heading, ?string $description, array $breadcrumbs): array
+    private function page(LengthAwarePaginator $paginator, string $heading, ?string $description, array $breadcrumbs, string $kind = self::LIST, ?Term $term = null): array
     {
+        $current = $paginator->currentPage();
+        // For <title>: later pages say which page they are, so each has its own title.
+        $title = $current > 1
+            ? __(':heading, page :number', ['heading' => $heading, 'number' => PublicFormat::number($current)])
+            : $heading;
+        $description = $description !== null && trim($description) !== '' ? $description : null;
+        // Each page of a list is its own canonical (docs/07).
+        $canonical = PaginationLinks::url($paginator, $current);
+
         return [
             'heading' => $heading,
-            // For <title>: later pages say which page they are, so each has its own title.
-            'title' => $paginator->currentPage() > 1
-                ? __(':heading, page :number', ['heading' => $heading, 'number' => PublicFormat::number($paginator->currentPage())])
-                : $heading,
-            'description' => $description !== null && trim($description) !== '' ? $description : null,
+            'title' => $title,
+            'description' => $description,
+            'seo' => match ($kind) {
+                self::HOME => $this->seo->home($current, $title, $canonical),
+                self::SEARCH => $this->seo->search($title),
+                default => $this->seo->listing($title, $description, $canonical, $breadcrumbs, $current, $term),
+            },
             'cards' => $this->cards->handle($paginator->items()),
             'paginator' => $paginator,
             'pages' => PaginationLinks::for($paginator),

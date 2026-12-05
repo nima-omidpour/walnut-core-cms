@@ -26,7 +26,7 @@ final class UpdateEntryRequest extends FormRequest
     }
 
     /**
-     * @return array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, updated_at?: string|null}
+     * @return array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, seo?: array{title?: string|null, description?: string|null, canonical?: string|null, robots?: string|null, og_image_id?: int|null}, updated_at?: string|null}
      */
     public function entryData(): array
     {
@@ -40,7 +40,9 @@ final class UpdateEntryRequest extends FormRequest
             $data['terms'] = is_array($data['terms']) ? array_values(array_map('intval', $data['terms'])) : [];
         }
 
-        /** @var array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, updated_at?: string|null} $data */
+        $data = EntryRules::normalizeSeo($data);
+
+        /** @var array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, seo?: array{title?: string|null, description?: string|null, canonical?: string|null, robots?: string|null, og_image_id?: int|null}, updated_at?: string|null} $data */
         return $data;
     }
 }

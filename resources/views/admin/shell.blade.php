@@ -4,7 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>{{ config('app.name') }}</title>
+    {{-- The site name, for the editor's search result preview (task 1.16). --}}
+    <meta name="walnut-site-name" content="{{ $siteName }}">
+    <title>{{ $siteName }}</title>
     {{-- React Fast Refresh preamble for the Vite dev server; outputs nothing for built assets. --}}
     @viteReactRefresh
     @vite('resources/admin/main.tsx')

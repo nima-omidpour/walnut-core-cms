@@ -10,6 +10,7 @@ use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Models\Term;
 use App\Core\I18n\Locale;
+use App\Core\Seo\Data\SeoMetaData;
 use App\Models\User;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -40,6 +41,7 @@ final class EntryData extends Data
         public ?string $template,
         public ?EntryAuthorData $author,
         public array $terms,
+        public SeoMetaData $seo,
         public ?string $published_at,
         public ?string $created_at,
         public ?string $updated_at,
@@ -48,11 +50,11 @@ final class EntryData extends Data
     ) {}
 
     /**
-     * Loads what it needs (author, terms with their taxonomy) when it is missing.
+     * Loads what it needs (author, terms with their taxonomy, SEO fields) when it is missing.
      */
     public static function fromModel(Entry $entry, ?User $viewer): self
     {
-        $entry->loadMissing(['author', 'terms.taxonomy']);
+        $entry->loadMissing(['author', 'terms.taxonomy', 'seo']);
         $author = $entry->author;
 
         return new self(
@@ -70,6 +72,7 @@ final class EntryData extends Data
             template: $entry->template,
             author: $author === null ? null : EntryAuthorData::fromModel($author),
             terms: array_values($entry->terms->map(fn (Term $term): EntryTermData => EntryTermData::fromModel($term))->all()),
+            seo: SeoMetaData::fromModel($entry->seo),
             published_at: $entry->published_at?->toIso8601String(),
             created_at: $entry->created_at?->toIso8601String(),
             updated_at: $entry->updated_at?->toIso8601String(),

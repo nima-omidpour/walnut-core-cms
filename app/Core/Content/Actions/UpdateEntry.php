@@ -14,6 +14,7 @@ use App\Core\Content\Models\EntryAutosave;
 use App\Core\Content\Support\ContentActivity;
 use App\Core\Content\Support\EntryHierarchy;
 use App\Core\Content\Support\EntryLock;
+use App\Core\Seo\Actions\SaveSeoMeta;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
@@ -33,10 +34,11 @@ final class UpdateEntry
         private readonly EntryHierarchy $hierarchy,
         private readonly EntryLock $lock,
         private readonly PrepareEntryContent $content,
+        private readonly SaveSeoMeta $seo,
     ) {}
 
     /**
-     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, updated_at?: string|null}  $data  validated input (terms: term ids, replacing the current ones)
+     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, seo?: array{title?: string|null, description?: string|null, canonical?: string|null, robots?: string|null, og_image_id?: int|null}, updated_at?: string|null}  $data  validated input (terms: term ids, replacing the current ones)
      *
      * @throws InvalidEntryTransition when the entry is in the trash
      * @throws EditConflict when updated_at is given and someone saved since
@@ -63,7 +65,7 @@ final class UpdateEntry
     }
 
     /**
-     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, updated_at?: string|null}  $data
+     * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, seo?: array{title?: string|null, description?: string|null, canonical?: string|null, robots?: string|null, og_image_id?: int|null}, updated_at?: string|null}  $data
      */
     private function apply(Entry $entry, array $data, ?User $actor): Entry
     {
@@ -112,22 +114,31 @@ final class UpdateEntry
             $termsChanged = $result['attached'] !== [] || $result['detached'] !== [];
         }
 
+        $seoChanged = false;
+        if (array_key_exists('seo', $data)) {
+            $this->seo->handle($entry, $data['seo']);
+            $seoChanged = $this->seo->changed();
+        }
+
         // A real save supersedes the saver's autosaved copy (AutosaveEntry); others keep theirs.
         if ($actor !== null) {
             EntryAutosave::query()->where('entry_id', $entry->id)->where('user_id', $actor->id)->delete();
         }
 
-        if (! $entry->isDirty() && ! $termsChanged) {
+        if (! $entry->isDirty() && ! $termsChanged && ! $seoChanged) {
             return $entry;
         }
 
-        // Saving also moves updated_at when only the terms changed, so a 409 check sees it.
+        // Saving also moves updated_at when only the terms or SEO fields changed, so a 409 check sees it.
         $entry->touch();
         ContentActivity::restrictedChanges($entry, $actor, $restrictedChanges);
 
         $changed = array_values(array_diff(array_keys($entry->getChanges()), ['updated_at']));
         if ($termsChanged) {
             $changed[] = 'terms';
+        }
+        if ($seoChanged) {
+            $changed[] = 'seo';
         }
         EntryUpdated::dispatch($entry, $changed, $entry->wasChanged('slug') ? $previousSlug : null);
 

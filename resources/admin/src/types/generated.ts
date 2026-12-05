@@ -76,6 +76,7 @@ excerpt: string | null,
 content: any[],
 fields: Record<string, any> | null,
 terms: number[],
+seo: SeoMetaData,
 saved_at: string | null,
 };
 export type EntryData = {
@@ -92,6 +93,7 @@ parent_id: number | null,
 template: string | null,
 author: EntryAuthorData | null,
 terms: EntryTermData[],
+seo: SeoMetaData,
 published_at: string | null,
 created_at: string | null,
 updated_at: string | null,
@@ -259,12 +261,14 @@ title: string | null,
 description: string | null,
 canonical: string | null,
 robots: string | null,
+og_image_id: number | null,
 };
 export type SettingFieldData = {
 key: string,
 type: SettingType,
 widget: string,
 secret: boolean,
+nullable: boolean,
 options: SettingOptionData[] | null,
 };
 export type SettingOptionData = {

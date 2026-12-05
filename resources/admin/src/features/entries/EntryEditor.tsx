@@ -193,6 +193,7 @@ export function EntryEditor({
                             content: input.content,
                             fields: input.fields,
                             terms: input.terms,
+                            seo: input.seo,
                             saved_at: result.saved_at,
                         });
                     }

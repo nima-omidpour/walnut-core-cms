@@ -6,6 +6,7 @@ namespace App\Core\Content\Data;
 
 use App\Core\Content\Blocks\BlockMigrator;
 use App\Core\Content\Models\EntryAutosave;
+use App\Core\Seo\Data\SeoMetaData;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -28,6 +29,7 @@ final class EntryAutosaveData extends Data
         public array $content,
         public ?array $fields,
         public array $terms,
+        public SeoMetaData $seo,
         public ?string $saved_at,
     ) {}
 
@@ -40,6 +42,7 @@ final class EntryAutosaveData extends Data
             content: array_values(app(BlockMigrator::class)->upgrade($copy->content ?? [])),
             fields: $copy->fields,
             terms: array_map('intval', $copy->terms ?? []),
+            seo: SeoMetaData::fromArray($copy->seo),
             saved_at: $copy->updated_at?->toIso8601String(),
         );
     }

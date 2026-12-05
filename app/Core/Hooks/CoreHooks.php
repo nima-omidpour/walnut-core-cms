@@ -28,6 +28,9 @@ final class CoreHooks
     /** Filter. The links in a theme menu location. Arguments: list<array{label: string, url: string, new_tab?: bool, children?: list<array>}> $items, string $location. */
     public const THEME_MENU_ITEMS = 'theme.menu_items';
 
+    /** Filter. The search engine head of a public page before it is printed. Arguments: App\Core\Seo\SeoPage $page, string $context (entry, home, list, search). Return a SeoPage. */
+    public const SEO_PAGE = 'seo.page';
+
     /**
      * @return array<string, string> constant name => hook name
      */

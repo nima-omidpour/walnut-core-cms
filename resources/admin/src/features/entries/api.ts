@@ -8,6 +8,7 @@ import type {
     EntryData,
     EntryPreviewLinkData,
     EntryType,
+    SeoMetaData,
     TaxonomyData,
 } from '../../types/generated';
 
@@ -19,6 +20,8 @@ export type EntryInput = {
     content: unknown[];
     fields: Record<string, unknown> | null;
     terms: number[];
+    /** Search engine overrides; null fields use the defaults (task 1.16). */
+    seo: SeoMetaData;
     /** The updated_at the editor loaded; the server answers 409 if someone saved since. */
     updated_at?: string | null;
 };

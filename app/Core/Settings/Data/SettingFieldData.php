@@ -24,6 +24,8 @@ final class SettingFieldData extends Data
         public SettingType $type,
         public string $widget,
         public bool $secret,
+        /** Whether the field may be left empty (its rules allow null). */
+        public bool $nullable = true,
         public ?array $options = null,
     ) {}
 
@@ -37,6 +39,7 @@ final class SettingFieldData extends Data
             type: $definition->type,
             widget: $widget,
             secret: $definition->secret,
+            nullable: in_array('nullable', $definition->rules, true),
             options: $options === null ? null : array_map(
                 fn (array $option): SettingOptionData => new SettingOptionData($option['value'], $option['label']),
                 $options,

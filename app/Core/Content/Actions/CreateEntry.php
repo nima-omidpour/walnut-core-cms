@@ -12,6 +12,7 @@ use App\Core\Content\Models\Entry;
 use App\Core\Content\Support\ContentActivity;
 use App\Core\Content\Support\EntryHierarchy;
 use App\Core\I18n\Locale;
+use App\Core\Seo\Actions\SaveSeoMeta;
 use App\Models\User;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -31,10 +32,11 @@ final class CreateEntry
         private readonly EntryHierarchy $hierarchy,
         private readonly ConnectionInterface $database,
         private readonly PrepareEntryContent $content,
+        private readonly SaveSeoMeta $seo,
     ) {}
 
     /**
-     * @param  array{title: string, slug?: string|null, locale?: Locale|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>}  $data  validated input (terms: term ids)
+     * @param  array{title: string, slug?: string|null, locale?: Locale|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>, seo?: array{title?: string|null, description?: string|null, canonical?: string|null, robots?: string|null, og_image_id?: int|null}}  $data  validated input (terms: term ids)
      *
      * @throws ValidationException when the parent is not allowed or the blocks are not valid
      */
@@ -73,6 +75,9 @@ final class CreateEntry
 
                     if (($data['terms'] ?? []) !== []) {
                         $entry->terms()->sync($data['terms']);
+                    }
+                    if (($data['seo'] ?? []) !== []) {
+                        $this->seo->handle($entry, $data['seo']);
                     }
 
                     ContentActivity::restrictedChanges($entry, $author, $content->restrictedChanges);

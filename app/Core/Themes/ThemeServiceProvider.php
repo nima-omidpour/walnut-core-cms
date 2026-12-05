@@ -33,6 +33,11 @@ final class ThemeServiceProvider extends ServiceProvider
             $view->with('site', $this->app->make(SiteDetails::class)->get());
         });
 
+        // The admin shell shows the site name (tab title, the editor's search preview).
+        ViewFacade::composer('admin.shell', function (View $view): void {
+            $view->with('siteName', $this->app->make(SiteDetails::class)->get()['name']);
+        });
+
         if ($this->app->runningInConsole()) {
             $this->commands([ThemePublishCommand::class]);
         }

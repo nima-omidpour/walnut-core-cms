@@ -11,18 +11,13 @@ import {
     DialogHeader,
     DialogTitle,
 } from '../../components/ui/dialog';
-import { isSafeUrl } from '../../lib/safe-url';
+import { isHttpUrl } from '../../lib/safe-url';
 import type { TaxonomyData, TermData } from '../../types/generated';
 import { createTerm, ROBOTS, TAXONOMIES_KEY, termQuery, updateTerm, type TermInput } from './api';
 import { subtreeIds, type FlatTerm } from './tree';
 
 const NO_PARENT = 'none';
 const DEFAULT_ROBOTS = 'default';
-
-/** A canonical address is a full http(s) URL (the server checks `url:http,https` too). */
-function safeHttpUrl(value: string): boolean {
-    return /^https?:\/\/[^\s/?#]/i.test(value) && isSafeUrl(value);
-}
 
 export const termSchema = z.object({
     name: z.string().trim().min(1, 'نام را وارد کنید.').max(190, 'نام بیش از ۱۹۰ نویسه است.'),
@@ -37,7 +32,7 @@ export const termSchema = z.object({
             .trim()
             .max(2048, 'نشانی بیش از ۲۰۴۸ نویسه است.')
             .refine(
-                (value) => value === '' || safeHttpUrl(value),
+                (value) => value === '' || isHttpUrl(value),
                 'نشانی باید با http یا https آغاز شود.',
             ),
         robots: z.string(),

@@ -461,10 +461,29 @@ export const en = {
             featuredImage: 'Featured image',
             chooseImage: 'Choose image',
             removeImage: 'Remove featured image',
-            search: 'Search result preview',
+            search: 'Search engines and sharing',
             noDescription: 'No summary written yet.',
             excerpt: 'Summary',
             excerptHint: '{{shown}} characters. Shown in search results and lists.',
+        },
+        seo: {
+            title: 'SEO title',
+            titleHint:
+                'The whole title in search results and the browser tab. Empty: the title and the site name.',
+            description: 'SEO description',
+            descriptionHint: 'Empty: the summary is used.',
+            length: '{{shown}} of about {{limit}} characters.',
+            tooLong: '{{shown}} characters; search results may cut it after about {{limit}}.',
+            canonical: 'Canonical URL',
+            canonicalHint:
+                'Only when the same content lives at another address. Empty: this page’s own address.',
+            robots: 'Search engine instructions',
+            noindexNote: 'Search engines are asked not to show this page in their results.',
+            image: 'Sharing image',
+            imageHint:
+                'Shown when the page is shared in messengers and social networks. Empty: the featured image, then the site default.',
+            chooseImage: 'Choose sharing image',
+            removeImage: 'Remove sharing image',
         },
     },
     terms: {
@@ -716,6 +735,10 @@ export const en = {
                 title: 'General',
                 description: 'Name, tagline, logo, favicon, contact details and social profiles.',
             },
+            seo: {
+                title: 'Search engines',
+                description: 'What search engines and shared links show for the site as a whole.',
+            },
             reading: {
                 title: 'Reading',
                 description: 'What the home page shows and how many posts each list page holds.',
@@ -746,6 +769,11 @@ export const en = {
                 social_x: 'X',
                 social_youtube: 'YouTube',
             },
+            seo: {
+                home_description: 'Home page description',
+                default_og_image_id: 'Default sharing image',
+                entity_type: 'This site represents',
+            },
             reading: {
                 front_page_id: 'Home page',
                 posts_per_page: 'Posts per page',
@@ -765,6 +793,13 @@ export const en = {
                 favicon_media_id: 'A square image, ideally 512 by 512 pixels.',
                 social_instagram: 'The full address starting with https://, or empty.',
             },
+            seo: {
+                home_description:
+                    'Shown under the site name in search results. Empty: the tagline.',
+                default_og_image_id:
+                    'For shared links of pages without their own image. Ideally 1200 by 630 pixels.',
+                entity_type: 'Used in the structured data search engines read from the home page.',
+            },
             reading: {
                 front_page_id:
                     'Choose a page for the home page, or leave it empty to show the latest posts. Posts are always at /blog.',
@@ -780,7 +815,7 @@ export const en = {
             },
         },
         media: {
-            none: 'No logo',
+            none: 'None chosen',
             choose: 'Choose',
             replace: 'Replace',
             remove: 'Remove',
