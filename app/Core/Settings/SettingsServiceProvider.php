@@ -7,6 +7,7 @@ namespace App\Core\Settings;
 use App\Core\Modules\PermissionRegistry;
 use App\Core\Settings\Groups\GeneralSettings;
 use App\Core\Settings\Groups\MaintenanceSettings;
+use App\Core\Settings\Groups\ReadingSettings;
 use App\Core\Settings\Groups\ScriptsSettings;
 use App\Core\Settings\Policies\SettingsPolicy;
 use App\Models\User;
@@ -24,13 +25,15 @@ final class SettingsServiceProvider extends ServiceProvider
         $this->app->singleton(SettingsRegistry::class, static function (): SettingsRegistry {
             $registry = new SettingsRegistry;
             $registry->register(GeneralSettings::class);
+            $registry->register(ReadingSettings::class);
             $registry->register(MaintenanceSettings::class);
             $registry->register(ScriptsSettings::class);
 
             return $registry;
         });
 
-        $this->app->singleton(SettingsManager::class);
+        // Scoped: groups are remembered for one request or queued job only (see SettingsManager).
+        $this->app->scoped(SettingsManager::class);
     }
 
     public function boot(): void

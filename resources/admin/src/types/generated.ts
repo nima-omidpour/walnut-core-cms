@@ -265,6 +265,11 @@ key: string,
 type: SettingType,
 widget: string,
 secret: boolean,
+options: SettingOptionData[] | null,
+};
+export type SettingOptionData = {
+value: string | number,
+label: string,
 };
 export type SettingType = 'string' | 'integer' | 'float' | 'boolean' | 'array';
 export type SettingsGroupData = {

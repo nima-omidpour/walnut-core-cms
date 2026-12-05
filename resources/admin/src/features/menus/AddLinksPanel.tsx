@@ -7,6 +7,7 @@ import { Input } from '../../components/ui/input';
 import { isSafeUrl } from '../../lib/safe-url';
 import type { EntrySummaryData, MenuEntryData } from '../../types/generated';
 import { EntryStatusBadge } from '../entries/EntryStatusBadge';
+import { publicPath } from '../entries/public-path';
 import { MENUS_KEY, searchEntries } from './api';
 import { newItemId, type BuilderItem } from './menu-tree';
 
@@ -22,7 +23,7 @@ export function toMenuEntry(entry: EntrySummaryData, now = Date.now()): MenuEntr
             entry.published_at !== null &&
             new Date(entry.published_at).getTime() <= now,
         trashed: entry.deleted_at !== null,
-        path: `/${entry.slug}`,
+        path: publicPath(entry.type, entry.slug),
     };
 }
 

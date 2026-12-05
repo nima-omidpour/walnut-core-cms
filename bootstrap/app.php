@@ -4,11 +4,14 @@ use App\Core\Api\Exceptions\ApiExceptionRenderer;
 use App\Core\Auth\Http\Middleware\EnforceSessionTimeouts;
 use App\Core\Auth\Http\Middleware\RequirePasswordConfirmation;
 use App\Core\Auth\Http\Middleware\TrustConfiguredProxies;
+use App\Core\Site\Http\Middleware\ShowMaintenancePage;
+use App\Core\Site\Http\NotFoundPage;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,7 +28,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(append: [EnforceSessionTimeouts::class]);
 
         // Sensitive actions need a recent password confirmation; the API answers 423.
-        $middleware->alias(['password.confirm' => RequirePasswordConfirmation::class]);
+        $middleware->alias([
+            'password.confirm' => RequirePasswordConfirmation::class,
+            // Public site routes only (routes/web.php): the maintenance page for visitors.
+            'site.maintenance' => ShowMaintenancePage::class,
+        ]);
 
         // Only proxies listed in TRUSTED_PROXIES may set X-Forwarded-* headers.
         $middleware->replace(TrustProxies::class, TrustConfiguredProxies::class);
@@ -44,4 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // One error format with machine codes for the admin API (docs/04); never a stack trace
         // unless APP_DEBUG is on.
         $exceptions->render(fn (Throwable $e, Request $request) => ApiExceptionRenderer::render($e, $request));
+
+        // Everywhere else a 404 is the theme's own "not found" page (task 1.15).
+        $exceptions->render(fn (NotFoundHttpException $e, Request $request) => NotFoundPage::render($e, $request));
     })->create();

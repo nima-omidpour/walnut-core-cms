@@ -6,6 +6,7 @@ namespace App\Core\Content\Actions;
 
 use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Support\EntryUrl;
 use App\Core\Content\Support\SlugNormalizer;
 use App\Core\Content\Support\UniqueSlug;
 use App\Core\I18n\Locale;
@@ -46,6 +47,9 @@ final class GenerateEntrySlug
             ->where('slug', 'like', mb_substr($base, 0, self::PREFIX, 'UTF-8').'%')
             ->pluck('slug');
 
-        return $this->uniqueSlug->pick($base, $taken->all());
+        // Pages live at `/{slug}`: words the site uses for its own addresses count as taken.
+        $reserved = $type === EntryType::Page ? EntryUrl::RESERVED_PAGE_SLUGS : [];
+
+        return $this->uniqueSlug->pick($base, [...$taken->all(), ...$reserved]);
     }
 }

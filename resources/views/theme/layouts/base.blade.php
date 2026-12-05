@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@hasSection('title')@yield('title') | {{ $site['name'] }}@else{{ $site['name'] }}@endif</title>
     @stack('head')
+    {{ $theme->head() }}
 </head>
 <body>
     @include('theme::partials.header')
@@ -13,5 +14,6 @@
         @yield('content')
     </main>
     @include('theme::partials.footer')
+    {{ $theme->footer() }}
 </body>
 </html>

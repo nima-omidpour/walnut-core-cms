@@ -8,6 +8,7 @@ use App\Core\Hooks\CoreHooks;
 use App\Core\Hooks\HookManager;
 use App\Core\I18n\Digits;
 use App\Core\I18n\JalaliDate;
+use Illuminate\Support\HtmlString;
 
 /**
  * What theme templates get as `$theme`: asset URLs, menus, language and direction. Templates
@@ -25,7 +26,36 @@ final readonly class ThemeView
         private ThemeManager $manager,
         private MenuLocationRegistry $menuLocations,
         private HookManager $hooks,
+        private SiteDetails $site,
     ) {}
+
+    /**
+     * What every layout prints at the end of `<head>` (like WordPress's wp_head): the favicon and
+     * the site's header code. The header code is raw HTML on purpose; only Admin can change it,
+     * after password confirmation, and every change is logged (task 1.14, docs/07).
+     */
+    public function head(): HtmlString
+    {
+        $site = $this->site->get();
+        $html = '';
+
+        if ($site['favicon'] !== null) {
+            $html .= '<link rel="icon" href="'.e($site['favicon']).'">'."\n";
+        }
+        if ($site['header_script'] !== null) {
+            $html .= "<!-- header code (settings) -->\n".$site['header_script']."\n";
+        }
+
+        return new HtmlString($html);
+    }
+
+    /** What every layout prints just before `</body>`: the site's footer code (see head()). */
+    public function footer(): HtmlString
+    {
+        $script = $this->site->get()['footer_script'];
+
+        return new HtmlString($script === null ? '' : "<!-- footer code (settings) -->\n".$script."\n");
+    }
 
     /** URL of an asset in the active theme (or its parent), or null if neither has it. */
     public function asset(string $path): ?string

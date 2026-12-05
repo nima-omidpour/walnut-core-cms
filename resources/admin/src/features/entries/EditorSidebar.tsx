@@ -13,11 +13,7 @@ import type { EntryData, EntryType, TaxonomyData, TaxonomyTermData } from '../..
 import type { MediaSource } from '../blocks/context';
 import { EntryStatusBadge } from './EntryStatusBadge';
 import type { EntryFormValues } from './form';
-
-/** The public path of an entry. Task 1.15 sets the URL patterns of pages and posts. */
-export function publicPath(_type: EntryType, slug: string): string {
-    return `/${slug}`;
-}
+import { publicPath } from './public-path';
 
 const textareaClass =
     'w-full rounded-lg border border-input bg-card px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive';

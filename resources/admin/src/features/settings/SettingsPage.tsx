@@ -6,6 +6,14 @@ import { PageHeader } from '../../components/layout/PageHeader';
 import { Button } from '../../components/ui/button';
 import { Checkbox } from '../../components/ui/checkbox';
 import { Input } from '../../components/ui/input';
+import { NumberInput } from '../../components/ui/number-input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '../../components/ui/select';
 import { toast } from '../../components/ui/toaster';
 import { cn } from '../../lib/utils';
 import type { SettingFieldData, SettingsGroupData } from '../../types/generated';
@@ -15,6 +23,9 @@ import { useMediaPicker } from '../media/MediaPicker';
 import { saveSettingsGroup, SETTINGS_KEY, settingsQuery } from './api';
 
 type Draft = Record<string, unknown>;
+
+/** The "nothing chosen" item of a select setting. */
+const NONE = '__none';
 
 /**
  * General settings (task 1.14, docs/05): one section per settings group the user may see. The
@@ -341,6 +352,56 @@ function FieldRow({
                     'w-full rounded-lg border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
                     field.widget === 'code' && 'font-mono text-xs',
                 )}
+            />
+        );
+    } else if (field.widget === 'select') {
+        // Radix Select cannot hold an empty value, so "none" has its own marker.
+        const current =
+            typeof value === 'number' || typeof value === 'string' ? String(value) : NONE;
+        control = (
+            <Select
+                value={current}
+                disabled={disabled}
+                onValueChange={(next) => {
+                    if (next === NONE) {
+                        onChange(null);
+                        return;
+                    }
+                    const option = field.options?.find((item) => String(item.value) === next);
+                    onChange(option === undefined ? null : option.value);
+                }}
+            >
+                <SelectTrigger
+                    id={id}
+                    aria-invalid={error !== undefined}
+                    aria-describedby={error !== undefined ? errorId : undefined}
+                >
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value={NONE}>
+                        {t(`settings.none.${group}.${field.key}`, {
+                            defaultValue: t('settings.noneChosen'),
+                        })}
+                    </SelectItem>
+                    {(field.options ?? []).map((option) => (
+                        <SelectItem key={String(option.value)} value={String(option.value)}>
+                            {option.label}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        );
+    } else if (field.widget === 'number') {
+        control = (
+            <NumberInput
+                id={id}
+                value={typeof value === 'number' ? String(value) : text}
+                disabled={disabled}
+                className="max-w-32"
+                aria-invalid={error !== undefined}
+                aria-describedby={error !== undefined ? errorId : undefined}
+                onValueChange={(next) => onChange(next === '' ? null : Number(next))}
             />
         );
     } else {

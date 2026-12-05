@@ -8,6 +8,7 @@
         <link rel="stylesheet" href="{{ $stylesheet }}">
     @endif
     @stack('head')
+    {{ $theme->head() }}
 </head>
 <body>
     <a class="skip-link" href="#content">{{ __('Skip to content') }}</a>
@@ -18,5 +19,6 @@
         </div>
     </main>
     @include('theme::partials.footer')
+    {{ $theme->footer() }}
 </body>
 </html>

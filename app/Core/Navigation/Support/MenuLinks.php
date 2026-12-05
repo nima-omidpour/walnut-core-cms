@@ -13,14 +13,14 @@ use App\Core\Navigation\Models\MenuItem;
  * The links of the menu in a theme location, for the `theme.menu_items` filter: nested, in
  * order, with entry links pointing at the entry's current address. An entry that is not
  * published (draft, scheduled, in the trash or deleted) is left out with the items under it.
- * One query per location per request; saving a menu forgets what was read.
+ * All placed menus are read together, once per request; saving a menu forgets what was read.
  *
  * @phpstan-type Link array{label: string, url: string, new_tab: bool, children: list<mixed>}
  */
 final class MenuLinks
 {
-    /** @var array<string, list<array<string, mixed>>> */
-    private array $read = [];
+    /** @var array<string, list<array<string, mixed>>>|null links by location; null until read */
+    private ?array $read = null;
 
     /**
      * @param  mixed  $items  links from earlier filters; replaced when a menu fills the location
@@ -37,26 +37,25 @@ final class MenuLinks
      */
     public function forLocation(string $location): ?array
     {
-        if (array_key_exists($location, $this->read)) {
-            return $this->read[$location];
+        if ($this->read === null) {
+            $this->read = [];
+            // Every placed menu at once: a layout usually shows several locations.
+            $menus = Menu::query()->whereNotNull('location')->with('items.linkable')->get();
+            foreach ($menus as $menu) {
+                $children = [];
+                foreach ($menu->items as $item) {
+                    $children[$item->parent_id ?? 0][] = $item;
+                }
+                $this->read[(string) $menu->location] = $this->branch($children, 0);
+            }
         }
 
-        $menu = Menu::query()->where('location', $location)->with('items.linkable')->first();
-        if ($menu === null) {
-            return null;
-        }
-
-        $children = [];
-        foreach ($menu->items as $item) {
-            $children[$item->parent_id ?? 0][] = $item;
-        }
-
-        return $this->read[$location] = $this->branch($children, 0);
+        return $this->read[$location] ?? null;
     }
 
     public function forget(): void
     {
-        $this->read = [];
+        $this->read = null;
     }
 
     /**

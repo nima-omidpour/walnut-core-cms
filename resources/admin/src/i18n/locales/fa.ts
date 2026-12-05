@@ -715,10 +715,15 @@ export const fa = {
         unsaved: 'تغییرات ذخیره نشده',
         discard: 'دور ریختن تغییرات',
         save: 'ذخیرهٔ تنظیمات',
+        noneChosen: 'هیچ‌کدام',
         sections: {
             general: {
                 title: 'عمومی',
                 description: 'نام، شعار، آرم، نمادک، اطلاعات تماس و شبکه‌های اجتماعی سایت.',
+            },
+            reading: {
+                title: 'خواندن',
+                description: 'آنچه صفحهٔ اصلی سایت نشان می‌دهد و تعداد نوشته‌ها در هر صفحهٔ فهرست.',
             },
             maintenance: {
                 title: 'حالت نگهداری',
@@ -746,6 +751,10 @@ export const fa = {
                 social_x: 'ایکس',
                 social_youtube: 'یوتیوب',
             },
+            reading: {
+                front_page_id: 'صفحهٔ اصلی',
+                posts_per_page: 'تعداد نوشته در هر صفحه',
+            },
             maintenance: {
                 mode: 'حالت نگهداری روشن باشد',
                 message: 'پیام نگهداری',
@@ -761,8 +770,18 @@ export const fa = {
                 favicon_media_id: 'تصویری مربعی، ترجیحاً ۵۱۲ در ۵۱۲ پیکسل.',
                 social_instagram: 'نشانی کامل با https:// یا خالی.',
             },
+            reading: {
+                front_page_id:
+                    'یک برگه برای صفحهٔ اصلی انتخاب کنید، یا خالی بگذارید تا آخرین نوشته‌ها نمایش داده شوند. نوشته‌ها همیشه در /blog هستند.',
+                posts_per_page: 'برای وبلاگ، بایگانی‌ها و جست‌وجو؛ از ۱ تا ۵۰.',
+            },
             maintenance: {
                 message: 'این متن در سایت عمومی نشان داده می‌شود.',
+            },
+        },
+        none: {
+            reading: {
+                front_page_id: 'آخرین نوشته‌ها',
             },
         },
         media: {

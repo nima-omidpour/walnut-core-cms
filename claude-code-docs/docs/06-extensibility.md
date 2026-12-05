@@ -21,6 +21,7 @@ Plugins extend the backend with normal Laravel code and the admin mostly through
 - A theme is a folder with `theme.json` (name, version, settings schema, menu locations, supported blocks), Blade layouts and partials, block view overrides and pre-built assets.
 - Child themes override individual views. Theme settings (colours, fonts, header style) are editable in the admin without code.
 - Themes contain no business logic; logic belongs in modules.
+- Public templates (task 1.15; core versions in `resources/views/theme`, which a theme overrides by file name): `home` (latest posts), `entry` (page or post; an entry whose `template` is `x` uses `templates/x` when the theme has it), `archive` (blog, category, tag, author, date), `search`, `404`, `maintenance`, and the partials `breadcrumbs`, `pagination`, `entry-list`, `entry-card`, `search-form`. List data comes as `App\Core\Site\View\EntryCard` objects (plain text and URLs). Layouts print `{{ $theme->head() }}` at the end of `<head>` (favicon, header code) and `{{ $theme->footer() }}` before `</body>` (footer code). `$site` holds name, tagline, logo (a `MediaImage`) and the favicon URL.
 - View resolution order: child theme, theme, core.
 
 ## Distribution (later)

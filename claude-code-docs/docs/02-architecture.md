@@ -33,7 +33,7 @@ React 19, TypeScript strict, Vite, started from the shadcn-admin template (https
 5. **Self-hosted everything:** fonts (Vazirmatn, OFL), icons (Lucide, ISC), captcha (honeypot/custom), no Google services at runtime.
 
 ## Request paths
-1. **Visitor** to `example.com/{slug}`: Web controller, Content query, theme Blade view, HTML (full-page cached for guests).
+1. **Visitor** to `example.com/{slug}` (or `/blog/{slug}`, an archive or search; URL list in docs/07): `SiteController`, the Site module's read-only actions (`app/Core/Site`), theme Blade view, HTML (full-page cached for guests).
 2. **Editor** to `example.com/admin`: Blade shell loads the React bundle; React calls `/api/admin/v1/*` with the Sanctum session cookie and XSRF header; API controller calls the same Content actions.
 3. **Background:** events (`EntryPublished`, `MediaUploaded`) trigger queued listeners (image conversions, cache purge, sitemap rebuild, search index).
 

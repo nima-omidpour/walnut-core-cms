@@ -22,8 +22,10 @@ final readonly class SettingDefinition
         public mixed $default = null,
         public array $rules = [],
         public bool $secret = false,
-        /** How the admin draws the field (text, textarea, email, tel, url, code, media, switch); null means text or switch by type. */
+        /** How the admin draws the field (text, textarea, email, tel, url, code, media, number, select, switch); null means text or switch by type. */
         public ?string $widget = null,
+        /** For a `select` widget: returns the choices, read when the admin asks for the group. */
+        public ?\Closure $options = null,
     ) {
         if ($secret && $type !== SettingType::String) {
             throw new InvalidArgumentException('Only string settings can be secrets.');
@@ -66,6 +68,30 @@ final readonly class SettingDefinition
     public static function array(array $default = [], array $rules = []): self
     {
         return new self(SettingType::Array, $default, $rules);
+    }
+
+    /**
+     * A copy drawn as a select with these choices. The closure returns
+     * `list<array{value: int|string, label: string}>` and may query the database.
+     */
+    public function withOptions(\Closure $options): self
+    {
+        return new self($this->type, $this->default, $this->rules, $this->secret, 'select', $options);
+    }
+
+    /**
+     * @return list<array{value: int|string, label: string}>|null
+     */
+    public function options(): ?array
+    {
+        if ($this->options === null) {
+            return null;
+        }
+
+        /** @var list<array{value: int|string, label: string}> $options */
+        $options = ($this->options)();
+
+        return $options;
     }
 
     /**

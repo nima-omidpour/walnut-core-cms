@@ -28,7 +28,7 @@ One `entries` table holds pages, posts and custom types, so revisions, SEO, slug
 
 ## Rules
 - All timestamps stored in UTC, shown in Jalali/Tehran time in the UI.
-- Slugs are normalised (`SlugNormalizer`): Arabic letter forms to Persian (ي ى → ی, ك → ک, ة ۀ → ه, أ إ → ا, ؤ → و), Persian and Arabic digits to Latin digits, diacritics and the tatweel removed, ZWNJ treated as a word break (`کتاب‌ها` → `کتاب-ها`), Latin letters lower-cased, everything that is not a letter or digit (spaces, punctuation, emoji) collapsed to one dash, at most 190 characters cut at a dash. Persian letters stay as they are in the URL. Unique per type and locale (`GenerateEntrySlug`): a taken slug gets `-2`, `-3`, ...; trashed entries still hold their slug; a title with nothing usable falls back to the type name.
+- Slugs are normalised (`SlugNormalizer`): Arabic letter forms to Persian (ي ى → ی, ك → ک, ة ۀ → ه, أ إ → ا, ؤ → و), Persian and Arabic digits to Latin digits, diacritics and the tatweel removed, ZWNJ treated as a word break (`کتاب‌ها` → `کتاب-ها`), Latin letters lower-cased, everything that is not a letter or digit (spaces, punctuation, emoji) collapsed to one dash, at most 190 characters cut at a dash. Persian letters stay as they are in the URL. Unique per type and locale (`GenerateEntrySlug`): a taken slug gets `-2`, `-3`, ...; trashed entries still hold their slug; a title with nothing usable falls back to the type name. Pages live at `/{slug}`, so a page never gets a word the site's own routes use (`EntryUrl::RESERVED_PAGE_SLUGS`): `blog` becomes `blog-2`.
 - Every foreign key is indexed. Soft deletes on entries.
 - Enums (type, status, locale) are PHP backed enums.
 - Use `Model::preventLazyLoading()` outside production; eager load in queries.

@@ -30,6 +30,14 @@ final class SettingsManager
 
     private const CACHE_PREFIX = 'walnut.settings.';
 
+    /**
+     * Groups already read in this request or job (the manager is scoped), so a page that reads
+     * many settings asks the cache store once per group.
+     *
+     * @var array<string, array<string, array{value: string|null, is_secret: bool}>>
+     */
+    private array $loaded = [];
+
     public function __construct(
         private readonly SettingsRegistry $registry,
         private readonly Cache $cache,
@@ -173,6 +181,7 @@ final class SettingsManager
      */
     public function forget(string $group): void
     {
+        unset($this->loaded[$group]);
         $this->cache->forget(self::CACHE_PREFIX.$group);
     }
 
@@ -183,6 +192,10 @@ final class SettingsManager
      */
     private function storedRows(string $group): array
     {
+        if (isset($this->loaded[$group])) {
+            return $this->loaded[$group];
+        }
+
         /** @var array<string, array{value: string|null, is_secret: bool}> $rows */
         $rows = $this->cache->rememberForever(
             self::CACHE_PREFIX.$group,
@@ -195,7 +208,7 @@ final class SettingsManager
                 ->all(),
         );
 
-        return $rows;
+        return $this->loaded[$group] = $rows;
     }
 
     private function encode(SettingDefinition $definition, mixed $value): string

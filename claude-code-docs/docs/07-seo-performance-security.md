@@ -5,6 +5,7 @@
 - Changing a slug creates a 301 redirect automatically; 404s are logged and suggested as redirects.
 - Sitemap index plus chunked sitemaps (max 50,000 URLs each) rebuilt by a queued job on publish, served as static files.
 - Paginated archives use `?page=N` with self-canonicals; pages past the end return 404.
+- **Public URLs (task 1.15):** pages at `/{slug}` (flat; parents appear only in breadcrumbs), posts at `/blog/{slug}`, all posts at `/blog`, archives at `/category/{slug}`, `/tag/{slug}`, `/author/{id}` and `/archive/{jalali year}[/{month}]` (e.g. `/archive/1405/09`), search at `/search?q=`. The home page shows the latest posts or the page chosen in the reading settings; that page's own address redirects (301) to `/`. `?page=1` redirects to the address without it; a `page` that is not a whole number is a 404. Words used by these routes and by the system (`admin`, `api`, `blog`, `category`, `search`, ...; `EntryUrl::RESERVED_PAGE_SLUGS`) are never given to a page as its slug. Author and date archives without posts are 404s. Search pages are `noindex`. Every 404 outside the admin and its API uses the theme's `404` view. While maintenance mode is on, visitors who are not signed in get the theme's `maintenance` view with 503 and `Retry-After`.
 - Breadcrumbs rendered visibly and as BreadcrumbList JSON-LD; Article schema on posts; Organization schema from settings.
 - Images always have width and height, alt-text prompts in the uploader, `srcset` + WebP, lazy loading below the fold.
 

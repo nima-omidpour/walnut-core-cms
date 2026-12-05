@@ -1,7 +1,13 @@
 <header class="site-header">
     <div class="container site-header__inner">
-        <div>
-            <a class="site-title" href="{{ url('/') }}">{{ $site['name'] }}</a>
+        <div class="site-brand">
+            <a class="site-title" href="{{ url('/') }}">
+                @if ($site['logo'] !== null)
+                    <img class="site-logo" src="{{ $site['logo']->url }}" @if ($site['logo']->width && $site['logo']->height) width="{{ $site['logo']->width }}" height="{{ $site['logo']->height }}"@endif alt="{{ $site['name'] }}">
+                @else
+                    {{ $site['name'] }}
+                @endif
+            </a>
             @if ($site['tagline'])
                 <p class="site-tagline">{{ $site['tagline'] }}</p>
             @endif

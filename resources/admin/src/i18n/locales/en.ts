@@ -710,10 +710,15 @@ export const en = {
         unsaved: 'Unsaved changes',
         discard: 'Discard changes',
         save: 'Save settings',
+        noneChosen: 'None',
         sections: {
             general: {
                 title: 'General',
                 description: 'Name, tagline, logo, favicon, contact details and social profiles.',
+            },
+            reading: {
+                title: 'Reading',
+                description: 'What the home page shows and how many posts each list page holds.',
             },
             maintenance: {
                 title: 'Maintenance mode',
@@ -741,6 +746,10 @@ export const en = {
                 social_x: 'X',
                 social_youtube: 'YouTube',
             },
+            reading: {
+                front_page_id: 'Home page',
+                posts_per_page: 'Posts per page',
+            },
             maintenance: {
                 mode: 'Maintenance mode is on',
                 message: 'Maintenance message',
@@ -756,8 +765,18 @@ export const en = {
                 favicon_media_id: 'A square image, ideally 512 by 512 pixels.',
                 social_instagram: 'The full address starting with https://, or empty.',
             },
+            reading: {
+                front_page_id:
+                    'Choose a page for the home page, or leave it empty to show the latest posts. Posts are always at /blog.',
+                posts_per_page: 'For the blog, archives and search; 1 to 50.',
+            },
             maintenance: {
                 message: 'The public site shows this text.',
+            },
+        },
+        none: {
+            reading: {
+                front_page_id: 'Latest posts',
             },
         },
         media: {
