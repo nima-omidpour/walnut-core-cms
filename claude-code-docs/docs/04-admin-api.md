@@ -65,5 +65,26 @@ Term `seo` is `{ title (≤190), description (≤500), canonical (http/https URL
 
 Every entry in a response has `abilities` (`update`, `publish`, `delete`) for the signed-in user, so the admin shows only actions that will work. Default roles: Admin holds every `content.*` permission; Editor holds all of them except `content.html` (raw HTML blocks), so both manage taxonomies and terms (`content.terms`); Author holds `content.view`, `content.create`, `content.update` and `content.delete` (own entries only, no publishing). State refusals answer 422 `invalid_transition` (docs/03 entry life cycle).
 
+## Media
+The media library (ADR 0008). Every upload, whether one request or chunked, goes through the same checks (docs/07): safe name, extension on the allow-list, content type detected by `finfo` matching it, images re-encoded and at most 40 megapixels. A refused file answers 422 on `file` (chunked start: `name`).
+
+| Endpoint | Permission | Notes |
+| --- | --- | --- |
+| `GET /media` | `media.view` | Filters: `search` (name, original name, alt, caption), `folder` (an id or `root`), `kind` (`image`, `video`, `audio`, `document`), `uploaded_by`. Sorts: `created_at`, `name`, `size` (default `-created_at`). Items are `MediaData` |
+| `GET /media/{id}` | `media.view` | `MediaData`: `url`, and `thumb_url`, `medium_url`, `large_url` (WebP) once the queued conversions exist, else null |
+| `POST /media` | `media.upload` | Multipart `file`, `folder_id?`, `alt?`, `caption?`. For files up to the host's single-request limit; larger files use the chunked endpoints. 201 |
+| `PATCH /media/{id}` | `media.update` (own) or `media.update_any` | `name`, `alt`, `caption`, `folder_id`; only the fields sent change |
+| `DELETE /media/{id}` | `media.delete` (own) or `media.delete_any` | Deletes the file and its conversions. 204 |
+| `POST /media/uploads` | `media.upload` | `{ name, size, folder_id? }` starts a chunked upload; the name is checked now. Answers `MediaUploadData` with `id` and `chunk_size`. At most 5 open uploads per user. 201 |
+| `POST /media/uploads/{id}/chunks` | `media.upload`, own upload | Multipart `index` (from 0) and `chunk`: exactly `chunk_size` bytes except the last, in order. A chunk already stored is acknowledged again; a gap answers 422 on `index` |
+| `POST /media/uploads/{id}/complete` | `media.upload`, own upload | `{ alt?, caption? }`. Every byte must have arrived; the file then goes through the upload checks. 201 with `MediaData`; a refused file deletes the upload |
+| `DELETE /media/uploads/{id}` | `media.upload`, own upload | Cancels and deletes the parts. 204. Unfinished uploads are deleted after 24 hours anyway |
+| `GET /media/folders` | `media.view` | Every folder (`MediaFolderData` with `parent_id` and `media_count`); the admin builds the tree |
+| `POST /media/folders` | `media.folders` | `{ name, parent_id? }`. 201 |
+| `PATCH /media/folders/{id}` | `media.folders` | Rename or move; moving into itself or a subfolder answers 422 on `parent_id` |
+| `DELETE /media/folders/{id}` | `media.folders` | Its files and subfolders move up to its parent. 204 |
+
+Every file has `abilities` (`update`, `delete`) for the signed-in user. Default roles: Admin and Editor hold every `media.*` permission; Author holds `media.view`, `media.upload`, `media.update` and `media.delete` (own files only).
+
 ## Tests required for every endpoint
 Happy path, validation errors, unauthenticated (401), permission denied (403), not found, and conflict (409) where it applies. Object-level checks get their own test (for example, an Author cannot update another author's entry). A route-walking permission-matrix test fails if any `/api/admin/v1` route has no permission-denied test.

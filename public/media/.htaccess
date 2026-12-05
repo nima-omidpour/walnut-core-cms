@@ -1,0 +1,26 @@
+# Walnut CMS: uploaded files are never run as code (docs/07). Rewritten automatically.
+Options -ExecCGI -Indexes
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+
+RemoveHandler .php .php3 .php4 .php5 .php7 .php8 .pht .phtml .phar .phps .shtml .cgi .pl .py .sh
+RemoveType .php .php3 .php4 .php5 .php7 .php8 .pht .phtml .phar .phps .shtml .cgi .pl .py .sh
+
+<FilesMatch "(?i)(\.(php\d*|pht|phtml|phar|phps|shtml?|cgi|pl|py|sh|exe|html?|xhtml|js|svgz?)(\.|$)|^\.)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>

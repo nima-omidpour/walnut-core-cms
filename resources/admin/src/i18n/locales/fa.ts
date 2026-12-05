@@ -42,7 +42,13 @@ export const fa = {
         languageNote: 'این انتخاب فقط در همین مرورگر ذخیره می‌شود.',
     },
     permissions: {
-        modules: { content: 'محتوا', users: 'کاربران', roles: 'نقش‌ها', system: 'سیستم' },
+        modules: {
+            content: 'محتوا',
+            media: 'رسانه',
+            users: 'کاربران',
+            roles: 'نقش‌ها',
+            system: 'سیستم',
+        },
     },
     users: {
         title: 'کاربران',

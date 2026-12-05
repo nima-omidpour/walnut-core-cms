@@ -150,6 +150,50 @@ to: number | null,
 };
 export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
 export type Locale = 'fa' | 'en';
+export type MediaAbilitiesData = {
+update: boolean,
+delete: boolean,
+};
+export type MediaData = {
+id: number,
+name: string,
+original_name: string,
+extension: string,
+mime_type: string | null,
+kind: MediaKind,
+size: number,
+width: number | null,
+height: number | null,
+alt: string | null,
+caption: string | null,
+folder_id: number | null,
+url: string,
+thumb_url: string | null,
+medium_url: string | null,
+large_url: string | null,
+uploader: MediaUploaderData | null,
+created_at: string | null,
+abilities: MediaAbilitiesData,
+};
+export type MediaFolderData = {
+id: number,
+name: string,
+parent_id: number | null,
+media_count: number,
+};
+export type MediaKind = 'image' | 'video' | 'audio' | 'document';
+export type MediaUploadData = {
+id: string,
+name: string,
+size: number,
+received: number,
+chunk_size: number,
+expires_at: string,
+};
+export type MediaUploaderData = {
+id: number,
+name: string,
+};
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
 export type RichTextMark = 'bold' | 'italic' | 'underline' | 'strike' | 'code' | 'link';
 export type RoleData = {

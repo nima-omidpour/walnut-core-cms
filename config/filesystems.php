@@ -47,6 +47,18 @@ return [
             'report' => false,
         ],
 
+        // The media library's public files (ADR 0008). A real folder inside public/, not a
+        // symlink, because some shared hosts disable symlink(). Its .htaccess stops scripts
+        // from running there (ProtectMediaFolder, docs/07).
+        'media' => [
+            'driver' => 'local',
+            'root' => public_path('media'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/media',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

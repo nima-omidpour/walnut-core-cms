@@ -134,4 +134,45 @@ return [
         explode(',', (string) env('TRUSTED_PROXIES', '')),
     ))),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Media library (docs/07 "Uploads and media", ADR 0008)
+    |--------------------------------------------------------------------------
+    |
+    | `allowed_extensions` maps each extension to the MIME types that `finfo` may detect in
+    | the file's content for it; both checks must agree. Extensions in MediaFileGuard's
+    | always-blocked list (scripts, HTML, SVG) are refused even when listed here.
+    | `max_upload_mb` limits a whole file, chunked or not. `chunk_size_kb` is lowered to the
+    | host's upload_max_filesize and post_max_size when those are smaller.
+    |
+    */
+
+    'media' => [
+        'disk' => env('MEDIA_DISK', 'media'),
+        'max_upload_mb' => (int) env('MEDIA_MAX_UPLOAD_MB', 64),
+        'max_pixels' => 40_000_000,
+        'chunk_size_kb' => (int) env('MEDIA_CHUNK_SIZE_KB', 2048),
+        'max_open_uploads' => 5,
+        'upload_ttl_hours' => 24,
+        'allowed_extensions' => [
+            'jpg' => ['image/jpeg'],
+            'jpeg' => ['image/jpeg'],
+            'png' => ['image/png'],
+            'gif' => ['image/gif'],
+            'webp' => ['image/webp'],
+            'avif' => ['image/avif'],
+            'pdf' => ['application/pdf'],
+            'mp4' => ['video/mp4'],
+            'webm' => ['video/webm', 'audio/webm'],
+            'mp3' => ['audio/mpeg', 'audio/mp3'],
+            'doc' => ['application/msword', 'application/vnd.ms-office', 'application/CDFV2'],
+            'xls' => ['application/vnd.ms-excel', 'application/vnd.ms-office', 'application/CDFV2'],
+            'ppt' => ['application/vnd.ms-powerpoint', 'application/vnd.ms-office', 'application/CDFV2'],
+            // Older libmagic reports Office Open XML files as plain zip archives.
+            'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip'],
+            'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'],
+            'pptx' => ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/zip'],
+        ],
+    ],
+
 ];

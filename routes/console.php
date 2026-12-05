@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Content\Jobs\PublishScheduledEntries;
+use App\Core\Media\Jobs\PruneMediaUploads;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -13,4 +14,10 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::job(new PublishScheduledEntries)
     ->name('publish-scheduled-entries')
     ->everyMinute()
+    ->withoutOverlapping();
+
+// Chunked uploads left unfinished for a day are deleted with their parts (docs/07).
+Schedule::job(new PruneMediaUploads)
+    ->name('prune-media-uploads')
+    ->hourly()
     ->withoutOverlapping();

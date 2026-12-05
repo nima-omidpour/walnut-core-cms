@@ -27,6 +27,12 @@ final class DefaultRoles
         'content.publish', 'content.delete', 'content.delete_any', 'content.terms',
     ];
 
+    /** The whole media library, anyone's files and the folders (Editor and Admin). */
+    private const EDITOR_MEDIA = [
+        'media.view', 'media.upload', 'media.update', 'media.update_any',
+        'media.delete', 'media.delete_any', 'media.folders',
+    ];
+
     /**
      * @return array<string, array{level: int, permissions: list<string>|null}> null means every permission
      */
@@ -40,11 +46,14 @@ final class DefaultRoles
                 ...self::EDITOR_CONTENT,
                 // Raw HTML is full site control: Admin only by default (docs/07).
                 'content.html',
+                ...self::EDITOR_MEDIA,
             ]],
-            self::EDITOR => ['level' => 50, 'permissions' => self::EDITOR_CONTENT],
-            // Authors write and manage their own entries and submit them for review.
+            self::EDITOR => ['level' => 50, 'permissions' => [...self::EDITOR_CONTENT, ...self::EDITOR_MEDIA]],
+            // Authors write and manage their own entries and submit them for review, and upload
+            // and manage their own files.
             self::AUTHOR => ['level' => 20, 'permissions' => [
                 'content.view', 'content.create', 'content.update', 'content.delete',
+                'media.view', 'media.upload', 'media.update', 'media.delete',
             ]],
         ];
     }

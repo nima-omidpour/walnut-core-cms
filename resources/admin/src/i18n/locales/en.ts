@@ -40,7 +40,13 @@ export const en = {
         languageNote: 'This choice is saved in this browser only.',
     },
     permissions: {
-        modules: { content: 'Content', users: 'Users', roles: 'Roles', system: 'System' },
+        modules: {
+            content: 'Content',
+            media: 'Media',
+            users: 'Users',
+            roles: 'Roles',
+            system: 'System',
+        },
     },
     users: {
         title: 'Users',
