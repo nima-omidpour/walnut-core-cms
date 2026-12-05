@@ -200,6 +200,43 @@ export type MediaUploaderData = {
 id: number,
 name: string,
 };
+export type MenuData = {
+id: number,
+name: string,
+location: string | null,
+items: MenuItemData[],
+};
+export type MenuEntryData = {
+id: number,
+title: string,
+type: EntryType,
+status: EntryStatus,
+published: boolean,
+trashed: boolean,
+path: string,
+};
+export type MenuItemData = {
+id: number,
+parent_id: number | null,
+position: number,
+label: string,
+type: MenuLinkType,
+entry: MenuEntryData | null,
+url: string | null,
+new_tab: boolean,
+};
+export type MenuLinkType = 'entry' | 'url';
+export type MenuLocationData = {
+key: string,
+label: string,
+menu_id: number | null,
+};
+export type MenuSummaryData = {
+id: number,
+name: string,
+location: string | null,
+items_count: number,
+};
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
 export type RichTextMark = 'bold' | 'italic' | 'underline' | 'strike' | 'code' | 'link';
 export type RoleData = {

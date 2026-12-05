@@ -70,8 +70,11 @@ export function flattenTerms(terms: TermLike[], hierarchical: boolean): FlatTerm
     return result;
 }
 
-/** Sets each term's parent from the depths: the nearest earlier term one level up. */
-function withParents(nodes: FlatTerm[]): FlatTerm[] {
+/** What the tree moves need of a row: its id, parent and depth. Terms and menu items use them. */
+export type TreeNode = { id: number; parent_id: number | null; depth: number };
+
+/** Sets each row's parent from the depths: the nearest earlier row one level up. */
+function withParents<T extends TreeNode>(nodes: T[]): T[] {
     const stack: number[] = [];
     return nodes.map((node) => {
         stack.length = node.depth;
@@ -82,7 +85,7 @@ function withParents(nodes: FlatTerm[]): FlatTerm[] {
 }
 
 /** The index just past a term's last descendant. */
-function subtreeEnd(nodes: FlatTerm[], index: number): number {
+function subtreeEnd(nodes: TreeNode[], index: number): number {
     const depth = nodes[index]?.depth ?? 0;
     let end = index + 1;
     while (end < nodes.length && (nodes[end]?.depth ?? 0) > depth) {
@@ -92,7 +95,7 @@ function subtreeEnd(nodes: FlatTerm[], index: number): number {
 }
 
 /** The ids of a term and everything under it. */
-export function subtreeIds(nodes: FlatTerm[], id: number): Set<number> {
+export function subtreeIds(nodes: TreeNode[], id: number): Set<number> {
     const index = nodes.findIndex((node) => node.id === id);
     if (index === -1) {
         return new Set();
@@ -101,7 +104,17 @@ export function subtreeIds(nodes: FlatTerm[], id: number): Set<number> {
 }
 
 /** The index of the sibling just before a term, or -1. */
-function previousSibling(nodes: FlatTerm[], index: number): number {
+/** How many levels a row's subtree reaches below the row itself (0 without children). */
+function subtreeHeight(nodes: TreeNode[], index: number): number {
+    const depth = nodes[index]?.depth ?? 0;
+    let height = 0;
+    for (let i = index + 1; i < subtreeEnd(nodes, index); i++) {
+        height = Math.max(height, (nodes[i]?.depth ?? 0) - depth);
+    }
+    return height;
+}
+
+function previousSibling(nodes: TreeNode[], index: number): number {
     const depth = nodes[index]?.depth ?? 0;
     for (let i = index - 1; i >= 0; i--) {
         const d = nodes[i]?.depth ?? 0;
@@ -117,35 +130,40 @@ function previousSibling(nodes: FlatTerm[], index: number): number {
 
 export type TermMove = 'up' | 'down' | 'indent' | 'outdent';
 
-/** What a move button can do for this term right now. */
+/**
+ * What a move button can do for this row right now. `maxDepth` is the deepest level allowed
+ * (0 is the top level); unlimited by default.
+ */
 export function availableMoves(
-    nodes: FlatTerm[],
+    nodes: TreeNode[],
     id: number,
     hierarchical: boolean,
+    maxDepth = Infinity,
 ): Record<TermMove, boolean> {
     return {
-        up: moveTerm(nodes, id, 'up', hierarchical) !== null,
-        down: moveTerm(nodes, id, 'down', hierarchical) !== null,
-        indent: moveTerm(nodes, id, 'indent', hierarchical) !== null,
-        outdent: moveTerm(nodes, id, 'outdent', hierarchical) !== null,
+        up: moveTerm(nodes, id, 'up', hierarchical, maxDepth) !== null,
+        down: moveTerm(nodes, id, 'down', hierarchical, maxDepth) !== null,
+        indent: moveTerm(nodes, id, 'indent', hierarchical, maxDepth) !== null,
+        outdent: moveTerm(nodes, id, 'outdent', hierarchical, maxDepth) !== null,
     };
 }
 
 /**
- * The keyboard moves (the buttons beside each term). A term always moves with its children.
+ * The keyboard moves (the buttons beside each row). A row always moves with its children.
  * Returns the new order, or null when the move is not possible.
  */
-export function moveTerm(
-    nodes: FlatTerm[],
+export function moveTerm<T extends TreeNode>(
+    nodes: T[],
     id: number,
     move: TermMove,
     hierarchical: boolean,
-): FlatTerm[] | null {
+    maxDepth = Infinity,
+): T[] | null {
     const index = nodes.findIndex((node) => node.id === id);
     if (index === -1) {
         return null;
     }
-    const node = nodes[index] as FlatTerm;
+    const node = nodes[index] as T;
     const end = subtreeEnd(nodes, index);
     const block = nodes.slice(index, end);
     const rest = [...nodes.slice(0, index), ...nodes.slice(end)];
@@ -170,7 +188,11 @@ export function moveTerm(
         }
         case 'indent': {
             // Becomes the last child of the sibling above; it already sits right after it.
-            if (!hierarchical || previousSibling(nodes, index) === -1) {
+            if (
+                !hierarchical ||
+                previousSibling(nodes, index) === -1 ||
+                node.depth + 1 + subtreeHeight(nodes, index) > maxDepth
+            ) {
                 return null;
             }
             return withParents([
@@ -200,18 +222,20 @@ export function moveTerm(
  * drag in indent steps, positive towards deeper) picks its level. The level is kept between what
  * the rows above and below allow, so the result is always a valid tree. Children move with it.
  */
-export function dropTerm(
-    nodes: FlatTerm[],
+export function dropTerm<T extends TreeNode>(
+    nodes: T[],
     activeId: number,
     overId: number,
     depthOffset: number,
     hierarchical: boolean,
-): FlatTerm[] | null {
+    maxDepth = Infinity,
+): T[] | null {
     const activeIndex = nodes.findIndex((node) => node.id === activeId);
     if (activeIndex === -1) {
         return null;
     }
-    const active = nodes[activeIndex] as FlatTerm;
+    const active = nodes[activeIndex] as T;
+    const height = subtreeHeight(nodes, activeIndex);
     const end = subtreeEnd(nodes, activeIndex);
     const block = nodes.slice(activeIndex, end);
     const descendants = new Set(block.slice(1).map((node) => node.id));
@@ -229,10 +253,17 @@ export function dropTerm(
 
     const above = reordered[to - 1];
     const below = reordered[to + 1];
-    const maxDepth = hierarchical && above !== undefined ? above.depth + 1 : 0;
+    // The deepest the row may go: under the row above, and its own children within maxDepth.
+    const deepest = Math.min(
+        hierarchical && above !== undefined ? above.depth + 1 : 0,
+        maxDepth - height,
+    );
     const minDepth = hierarchical && below !== undefined ? below.depth : 0;
+    if (deepest < minDepth || deepest < 0) {
+        return null;
+    }
     const wanted = active.depth + Math.round(depthOffset);
-    const depth = Math.max(minDepth, Math.min(maxDepth, wanted));
+    const depth = Math.max(minDepth, Math.min(deepest, wanted));
     const shift = depth - active.depth;
 
     const result = reordered.flatMap((node) =>

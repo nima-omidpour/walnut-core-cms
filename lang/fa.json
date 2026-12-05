@@ -112,5 +112,9 @@
     "The upload is not complete yet.": "بارگذاری هنوز کامل نشده است.",
     "Enter a name.": "نام را وارد کنید.",
     "This folder does not exist.": "این پوشه وجود ندارد.",
-    "A folder cannot be moved into itself or one of its own folders.": "یک پوشه را نمی‌توان به درون خودش یا زیرپوشه‌هایش برد."
+    "A folder cannot be moved into itself or one of its own folders.": "یک پوشه را نمی‌توان به درون خودش یا زیرپوشه‌هایش برد.",
+    "A menu item must come after the item it is nested under.": "هر مورد منو باید بعد از موردی بیاید که زیر آن قرار گرفته است.",
+    "Menu items can be nested at most :depth levels deep.": "موردهای منو حداکثر تا :depth سطح تودرتو می‌شوند.",
+    "Use a link starting with https://, http://, /, #, mailto: or tel:.": "نشانی باید با https://، http://، /، #، mailto: یا tel: شروع شود.",
+    "The linked page or post no longer exists.": "برگه یا نوشتهٔ پیوندشده دیگر وجود ندارد."
 }

@@ -15,7 +15,7 @@ One `entries` table holds pages, posts and custom types, so revisions, SEO, slug
 | `media_folders` | id, name, parent_id | Nested; deleting one moves its files and subfolders up to its parent |
 | `media_libraries` | id, key (unique) | The owner model the package needs; one row, `default` |
 | `media_uploads` | id (ULID), user_id, original_name, size, received, chunk_size, folder_id, timestamps | Chunked uploads in progress; parts in `storage/app/private/media-chunks`. Deleted with their user, and after 24 hours by `PruneMediaUploads` |
-| `menus` / `menu_items` | menu: id, name, location; item: id, menu_id, parent_id, label, linkable (morph) or url, order | Links to entries keep working when slugs change |
+| `menus` / `menu_items` | menu: id, name, location (unique, nullable); item: id, menu_id, parent_id, position, label, linkable (morph) or url, new_tab | Links to entries keep working when slugs change. One menu per theme location; items nest at most three levels. Entry links to unpublished or trashed entries are left out on the site |
 | `seo_meta` | morph (seoable), title, description, canonical, robots, og_image_id, schema (JSON) | One row per entry or term (unique on the morph). Terms use it since task 1.10 (`SaveSeoMeta`); a row with every field empty is deleted, and it is removed with its owner |
 | `redirects` | id, from_path, to_path, status_code, hits, last_hit_at | Unique from_path; checked before 404 |
 | `not_found_log` | path, hits, last_seen_at | Feeds redirect suggestions |

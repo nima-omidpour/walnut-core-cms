@@ -25,7 +25,7 @@ final class CoreHooks
     /** Action. Settings in a group changed. Arguments: string $group, list<string> $changedKeys (never the values). */
     public const SETTINGS_UPDATED = 'settings.updated';
 
-    /** Filter. The links in a theme menu location. Arguments: list<array{label: string, url: string}> $items, string $location. */
+    /** Filter. The links in a theme menu location. Arguments: list<array{label: string, url: string, new_tab?: bool, children?: list<array>}> $items, string $location. */
     public const THEME_MENU_ITEMS = 'theme.menu_items';
 
     /**

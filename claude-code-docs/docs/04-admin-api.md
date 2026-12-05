@@ -87,5 +87,19 @@ The media library (ADR 0008). Every upload, whether one request or chunked, goes
 
 Every file has `abilities` (`update`, `delete`) for the signed-in user. Default roles: Admin and Editor hold every `media.*` permission; Author holds `media.view`, `media.upload`, `media.update` and `media.delete` (own files only).
 
+## Menus
+
+Every route needs `menus.manage` (Admin and Editor by default).
+
+| Endpoint | Notes |
+| --- | --- |
+| `GET /menus` | Every menu (`MenuSummaryData`: `name`, `location`, `items_count`) |
+| `GET /menus/locations` | The active theme's `menu_locations` (`MenuLocationData`: `key`, `label`, `menu_id` of the menu that fills it or null) |
+| `POST /menus` | `{ name, location? }`. 201 with `MenuData` |
+| `GET /menus/{id}` | `MenuData`: `items` flat, siblings in order (`MenuItemData`: `parent_id`, `position`, `label`, `type` `entry` or `url`, `entry` with `title`, `type`, `status`, `published`, `trashed`, `path`, or `url`, `new_tab`) |
+| `PATCH /menus/{id}` | `name`, `location`; only the fields sent change. A location must be one the theme declares; taking a location another menu fills moves it to this menu |
+| `PUT /menus/{id}/items` | `{ items: [{ key, parent_key, label, type, entry_id?, url?, new_tab }] }`, every item in tree order (a parent before its children), replacing the saved list. At most 300 items and three levels; URLs pass the scheme allow-list (docs/07); entries must exist. Errors are 422 on `items.{index}.{field}`. Answers `MenuData` |
+| `DELETE /menus/{id}` | Deletes the menu and its items. 204 |
+
 ## Tests required for every endpoint
 Happy path, validation errors, unauthenticated (401), permission denied (403), not found, and conflict (409) where it applies. Object-level checks get their own test (for example, an Author cannot update another author's entry). A route-walking permission-matrix test fails if any `/api/admin/v1` route has no permission-denied test.

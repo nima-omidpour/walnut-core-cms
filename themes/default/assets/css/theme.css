@@ -105,6 +105,48 @@ a {
     list-style: none;
 }
 
+/* Nested menu links: a drop-down in the header that opens on hover or keyboard focus (no
+   JavaScript), and an indented list in the footer. */
+.site-nav li {
+    position: relative;
+}
+
+.site-nav ul ul {
+    display: none;
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    z-index: 10;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-inline-size: 12rem;
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--bg);
+}
+
+.site-nav li:hover > ul,
+.site-nav li:focus-within > ul {
+    display: flex;
+}
+
+.site-nav ul ul ul {
+    position: static;
+    display: flex;
+    min-inline-size: 0;
+    padding: 0;
+    padding-inline-start: 0.75rem;
+    border: 0;
+}
+
+.site-footer ul ul {
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-block-start: 0.25rem;
+    padding-inline-start: 0.75rem;
+}
+
 .site-main {
     min-block-size: 60vh;
     padding-block: 2rem;

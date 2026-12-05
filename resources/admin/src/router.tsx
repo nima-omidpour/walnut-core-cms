@@ -58,6 +58,7 @@ const LazyPosts = lazy(() => import('./pages/PostsPage'));
 const LazyPages = lazy(() => import('./pages/PagesPage'));
 const LazyTerms = lazy(() => import('./pages/TermsPage'));
 const LazyMedia = lazy(() => import('./pages/MediaPage'));
+const LazyMenus = lazy(() => import('./pages/MenusPage'));
 // The editor bundle (blocks, Tiptap, dnd-kit) loads only on edit screens (docs/05).
 const LazyEntryEditor = lazy(() => import('./pages/EntryEditorPage'));
 
@@ -85,6 +86,11 @@ const mediaRoute = createRoute({
     getParentRoute: () => layoutRoute,
     path: '/media',
     component: LazyMedia,
+});
+const menusRoute = createRoute({
+    getParentRoute: () => layoutRoute,
+    path: '/menus',
+    component: LazyMenus,
 });
 const usersRoute = createRoute({
     getParentRoute: () => layoutRoute,
@@ -125,6 +131,7 @@ export const routeTree = rootRoute.addChildren([
             pagesRoute,
             termsRoute,
             mediaRoute,
+            menusRoute,
             usersRoute,
             rolesRoute,
             profileRoute,

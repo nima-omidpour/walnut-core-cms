@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core\Navigation\Actions;
+
+use App\Core\Content\Blocks\SafeUrl;
+use App\Core\Content\Models\Entry;
+use App\Core\Navigation\Enums\MenuLinkType;
+use App\Core\Navigation\Models\Menu;
+use App\Core\Navigation\Models\MenuItem;
+use App\Core\Navigation\Support\MenuLinks;
+use Illuminate\Database\ConnectionInterface;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Saves a menu's items as the builder shows them: the whole list replaces what was there. Items
+ * come in tree order (a parent before its children), each with a key from the builder and its
+ * parent's key. Checked as a whole before anything is written: parents must come earlier, at
+ * most MAX_DEPTH levels, entries must exist, and URLs pass the scheme allow-list (docs/07).
+ * Errors are 422 on `items.{index}.{field}`.
+ */
+final class SaveMenuItems
+{
+    public const MAX_DEPTH = 3;
+
+    public const MAX_ITEMS = 300;
+
+    public function __construct(
+        private readonly ConnectionInterface $database,
+        private readonly MenuLinks $links,
+    ) {}
+
+    /**
+     * @param  list<array{key: string, parent_key: string|null, label: string, type: string, entry_id: int|null, url: string|null, new_tab: bool}>  $items  validated
+     *
+     * @throws ValidationException
+     */
+    public function handle(Menu $menu, array $items): Menu
+    {
+        $this->check($items);
+
+        $this->database->transaction(function () use ($menu, $items): void {
+            // Locked, so two people saving the same menu take turns.
+            Menu::query()->whereKey($menu->id)->lockForUpdate()->first();
+            MenuItem::query()->where('menu_id', $menu->id)->delete();
+
+            $ids = [];
+            $positions = [];
+            foreach ($items as $item) {
+                $parentId = $item['parent_key'] === null ? null : $ids[$item['parent_key']];
+                $slot = $parentId ?? 0;
+                $positions[$slot] = ($positions[$slot] ?? -1) + 1;
+                $isEntry = $item['type'] === MenuLinkType::Entry->value;
+
+                $created = MenuItem::query()->create([
+                    'menu_id' => $menu->id,
+                    'parent_id' => $parentId,
+                    'position' => $positions[$slot],
+                    'label' => trim($item['label']),
+                    'linkable_type' => $isEntry ? Entry::class : null,
+                    'linkable_id' => $isEntry ? $item['entry_id'] : null,
+                    'url' => $isEntry ? null : trim((string) $item['url']),
+                    'new_tab' => $item['new_tab'],
+                ]);
+                $ids[$item['key']] = (int) $created->id;
+            }
+
+            $menu->touch();
+        });
+
+        $this->links->forget();
+
+        return $menu->refresh();
+    }
+
+    /**
+     * @param  list<array{key: string, parent_key: string|null, label: string, type: string, entry_id: int|null, url: string|null, new_tab: bool}>  $items
+     *
+     * @throws ValidationException
+     */
+    private function check(array $items): void
+    {
+        $depths = [];
+        $entryIds = [];
+        foreach ($items as $index => $item) {
+            $parent = $item['parent_key'];
+            if ($parent !== null && ! array_key_exists($parent, $depths)) {
+                throw ValidationException::withMessages([
+                    "items.$index.parent_key" => __('A menu item must come after the item it is nested under.'),
+                ]);
+            }
+            $depth = $parent === null ? 1 : $depths[$parent] + 1;
+            if ($depth > self::MAX_DEPTH) {
+                throw ValidationException::withMessages([
+                    "items.$index.parent_key" => __('Menu items can be nested at most :depth levels deep.', ['depth' => self::MAX_DEPTH]),
+                ]);
+            }
+            $depths[$item['key']] = $depth;
+
+            if ($item['type'] === MenuLinkType::Entry->value) {
+                $entryIds[$index] = (int) $item['entry_id'];
+            } elseif (! SafeUrl::isAllowed(trim((string) $item['url']))) {
+                throw ValidationException::withMessages([
+                    "items.$index.url" => __('Use a link starting with https://, http://, /, #, mailto: or tel:.'),
+                ]);
+            }
+        }
+
+        if ($entryIds !== []) {
+            $known = Entry::withTrashed()->whereKey(array_values(array_unique($entryIds)))->pluck('id')
+                ->map(fn ($id): int => (int) $id)->all();
+            foreach ($entryIds as $index => $id) {
+                if (! in_array($id, $known, true)) {
+                    throw ValidationException::withMessages([
+                        "items.$index.entry_id" => __('The linked page or post no longer exists.'),
+                    ]);
+                }
+            }
+        }
+    }
+}

@@ -9,11 +9,7 @@
         @php($primary = $theme->menu('primary'))
         @if ($primary !== [])
             <nav class="site-nav" aria-label="{{ __('Main menu') }}">
-                <ul>
-                    @foreach ($primary as $item)
-                        <li><a href="{{ $item['url'] }}">{{ $item['label'] }}</a></li>
-                    @endforeach
-                </ul>
+                @include('theme::partials.menu-list', ['items' => $primary])
             </nav>
         @endif
     </div>

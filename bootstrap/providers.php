@@ -6,6 +6,7 @@ use App\Core\Content\ContentServiceProvider;
 use App\Core\Hooks\HookServiceProvider;
 use App\Core\Media\MediaServiceProvider;
 use App\Core\Modules\ModuleServiceProvider;
+use App\Core\Navigation\NavigationServiceProvider;
 use App\Core\Settings\SettingsServiceProvider;
 use App\Core\Themes\ThemeServiceProvider;
 use App\Core\Users\UsersServiceProvider;
@@ -22,6 +23,7 @@ return [
     UsersServiceProvider::class,
     ContentServiceProvider::class,
     MediaServiceProvider::class,
+    NavigationServiceProvider::class,
     ThemeServiceProvider::class,
     TypeScriptTransformerServiceProvider::class,
 ];

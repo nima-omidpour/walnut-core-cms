@@ -47,8 +47,11 @@ final class DefaultRoles
                 // Raw HTML is full site control: Admin only by default (docs/07).
                 'content.html',
                 ...self::EDITOR_MEDIA,
+                'menus.manage',
             ]],
-            self::EDITOR => ['level' => 50, 'permissions' => [...self::EDITOR_CONTENT, ...self::EDITOR_MEDIA]],
+            self::EDITOR => ['level' => 50, 'permissions' => [
+                ...self::EDITOR_CONTENT, ...self::EDITOR_MEDIA, 'menus.manage',
+            ]],
             // Authors write and manage their own entries and submit them for review, and upload
             // and manage their own files.
             self::AUTHOR => ['level' => 20, 'permissions' => [

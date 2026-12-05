@@ -3,6 +3,7 @@ import {
     FolderTree,
     Images,
     LayoutDashboard,
+    ListTree,
     Newspaper,
     Shield,
     Users,
@@ -11,7 +12,7 @@ import {
 import type { CurrentUserData } from '../../types/generated';
 
 export type NavTarget =
-    '/' | '/posts' | '/pages' | '/terms' | '/media' | '/users' | '/roles' | '/profile';
+    '/' | '/posts' | '/pages' | '/terms' | '/media' | '/menus' | '/users' | '/roles' | '/profile';
 
 export type NavItem = {
     to: NavTarget;
@@ -38,6 +39,12 @@ export const navGroups: NavGroup[] = [
             { to: '/pages', labelKey: 'nav.pages', icon: FileText, permission: 'content.view' },
             { to: '/terms', labelKey: 'nav.terms', icon: FolderTree, permission: 'content.terms' },
             { to: '/media', labelKey: 'nav.media', icon: Images, permission: 'media.view' },
+        ],
+    },
+    {
+        labelKey: 'nav.groups.appearance',
+        items: [
+            { to: '/menus', labelKey: 'nav.menus', icon: ListTree, permission: 'menus.manage' },
         ],
     },
     {

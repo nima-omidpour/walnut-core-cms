@@ -19,6 +19,8 @@ final readonly class ThemeView
 
     private const SAFE_URL = '#^(https?://|/|\#|mailto:|tel:)#i';
 
+    private const MAX_MENU_DEPTH = 3;
+
     public function __construct(
         private ThemeManager $manager,
         private MenuLocationRegistry $menuLocations,
@@ -45,9 +47,11 @@ final readonly class ThemeView
 
     /**
      * The links for a menu location. Modules provide them through the `theme.menu_items`
-     * filter; links with unsafe schemes (such as `javascript:`) or missing text are dropped.
+     * filter; links with unsafe schemes (such as `javascript:`) or missing text are dropped,
+     * with whatever is nested under them. `children` nests at most MAX_MENU_DEPTH levels;
+     * `new_tab` links are meant to get `target="_blank" rel="noopener noreferrer"`.
      *
-     * @return list<array{label: string, url: string}>
+     * @return list<array{label: string, url: string, new_tab: bool, children: list<array<string, mixed>>}>
      */
     public function menu(string $location): array
     {
@@ -55,8 +59,15 @@ final readonly class ThemeView
             return [];
         }
 
-        $items = $this->hooks->applyFilters(CoreHooks::THEME_MENU_ITEMS, [], $location);
-        if (! is_array($items)) {
+        return $this->links($this->hooks->applyFilters(CoreHooks::THEME_MENU_ITEMS, [], $location), 1);
+    }
+
+    /**
+     * @return list<array{label: string, url: string, new_tab: bool, children: list<array<string, mixed>>}>
+     */
+    private function links(mixed $items, int $depth): array
+    {
+        if (! is_array($items) || $depth > self::MAX_MENU_DEPTH) {
             return [];
         }
 
@@ -68,7 +79,12 @@ final readonly class ThemeView
             $label = $item['label'] ?? null;
             $url = $item['url'] ?? null;
             if (is_string($label) && trim($label) !== '' && is_string($url) && preg_match(self::SAFE_URL, $url) === 1) {
-                $links[] = ['label' => $label, 'url' => $url];
+                $links[] = [
+                    'label' => $label,
+                    'url' => $url,
+                    'new_tab' => ($item['new_tab'] ?? false) === true,
+                    'children' => $this->links($item['children'] ?? [], $depth + 1),
+                ];
             }
         }
 
