@@ -70,7 +70,8 @@ The media library (ADR 0008). Every upload, whether one request or chunked, goes
 
 | Endpoint | Permission | Notes |
 | --- | --- | --- |
-| `GET /media` | `media.view` | Filters: `search` (name, original name, alt, caption), `folder` (an id or `root`), `kind` (`image`, `video`, `audio`, `document`), `uploaded_by`. Sorts: `created_at`, `name`, `size` (default `-created_at`). Items are `MediaData` |
+| `GET /media` | `media.view` | Filters: `search` (name, original name, alt, caption), `folder` (an id or `root`), `kind` (`image`, `video`, `audio`, `document`), `uploaded_by`, `month` (a Jalali month, `1405-09`, in Tehran time). Sorts: `created_at`, `name`, `size` (default `-created_at`). Items are `MediaData` |
+| `GET /media/summary` | `media.view` | `MediaSummaryData`: `files` and `bytes` (count and storage used), `max_upload_bytes` and `extensions` (the allowed types), for the library header and drop zone |
 | `GET /media/{id}` | `media.view` | `MediaData`: `url`, and `thumb_url`, `medium_url`, `large_url` (WebP) once the queued conversions exist, else null |
 | `POST /media` | `media.upload` | Multipart `file`, `folder_id?`, `alt?`, `caption?`. For files up to the host's single-request limit; larger files use the chunked endpoints. 201 |
 | `PATCH /media/{id}` | `media.update` (own) or `media.update_any` | `name`, `alt`, `caption`, `folder_id`; only the fields sent change |

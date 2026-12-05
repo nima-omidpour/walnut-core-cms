@@ -6,8 +6,8 @@ import type { BlockRegistry } from './registry';
 export type MediaItem = { id: number; url: string; alt: string };
 
 /**
- * How blocks reach the media library. The MediaPicker dialog (task 1.12) provides it; until
- * then image blocks say the library is not available.
+ * How blocks reach the media library. The MediaPicker dialog provides it; without one (no
+ * `media.view` permission) image blocks say the library is not available.
  */
 export type MediaSource = {
     pick: (options: { multiple: boolean }) => Promise<MediaItem[]>;

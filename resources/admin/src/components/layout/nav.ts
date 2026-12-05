@@ -1,6 +1,7 @@
 import {
     FileText,
     FolderTree,
+    Images,
     LayoutDashboard,
     Newspaper,
     Shield,
@@ -9,7 +10,8 @@ import {
 } from 'lucide-react';
 import type { CurrentUserData } from '../../types/generated';
 
-export type NavTarget = '/' | '/posts' | '/pages' | '/terms' | '/users' | '/roles' | '/profile';
+export type NavTarget =
+    '/' | '/posts' | '/pages' | '/terms' | '/media' | '/users' | '/roles' | '/profile';
 
 export type NavItem = {
     to: NavTarget;
@@ -35,6 +37,7 @@ export const navGroups: NavGroup[] = [
             { to: '/posts', labelKey: 'nav.posts', icon: Newspaper, permission: 'content.view' },
             { to: '/pages', labelKey: 'nav.pages', icon: FileText, permission: 'content.view' },
             { to: '/terms', labelKey: 'nav.terms', icon: FolderTree, permission: 'content.terms' },
+            { to: '/media', labelKey: 'nav.media', icon: Images, permission: 'media.view' },
         ],
     },
     {

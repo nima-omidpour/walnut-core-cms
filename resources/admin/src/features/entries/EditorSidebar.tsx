@@ -290,7 +290,7 @@ function TermPicker({ taxonomy, readOnly }: { taxonomy: TaxonomyData; readOnly: 
 
 /**
  * The featured image, kept as a media id in the entry's `fields.featured_image`. Choosing one
- * needs the media library (task 1.12); until then the button says it is not available.
+ * needs the media library; without access to it the button says it is not available.
  */
 function FeaturedImageField({ media, readOnly }: { media: MediaSource | null; readOnly: boolean }) {
     const { t, i18n } = useTranslation();

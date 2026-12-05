@@ -204,7 +204,7 @@ export function DataTable<T extends RowData>({
                         />
                     ))}
                     {hasFilters && (
-                        <Button variant="ghost" size="sm" onClick={actions.clearFilters}>
+                        <Button variant="ghost" size="sm" onClick={() => actions.clearFilters()}>
                             {t('table.clearFilters')}
                         </Button>
                     )}
@@ -422,7 +422,7 @@ function FilterControl({
 const DEBOUNCE_MS = 300;
 
 /** A search box that waits for a pause in typing before it changes the URL (and fetches). */
-function TextFilter({
+export function TextFilter({
     label,
     value,
     onChange,
@@ -465,7 +465,7 @@ function TextFilter({
     );
 }
 
-function Pagination({
+export function Pagination({
     page,
     lastPage,
     total,

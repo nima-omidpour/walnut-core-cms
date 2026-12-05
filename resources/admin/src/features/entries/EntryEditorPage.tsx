@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { EntryType } from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
 import { blockTypesQuery } from '../blocks/api';
+import { useMediaPicker } from '../media/MediaPicker';
 import { autosaveQuery, entryQuery, taxonomiesQuery } from './api';
 import { EntryEditor } from './EntryEditor';
 
@@ -17,6 +18,7 @@ export function EntryEditorPage({ entryId, type }: { entryId: string; type?: Ent
     const { t } = useTranslation();
     const user = useCurrentUser();
     const [created, setCreated] = useState<number | null>(null);
+    const picker = useMediaPicker();
 
     const id = entryId === 'new' ? null : Number(entryId);
     const validId = id === null || (Number.isInteger(id) && id > 0);
@@ -70,16 +72,20 @@ export function EntryEditorPage({ entryId, type }: { entryId: string; type?: Ent
     }
 
     return (
-        <EntryEditor
-            key={newSession ? 'new' : entryId}
-            entry={newSession ? null : (entry.data ?? null)}
-            type={type ?? 'post'}
-            autosave={newSession ? null : (autosave.data ?? null)}
-            definitions={blockTypes.data}
-            taxonomies={taxonomies.data}
-            user={user}
-            onCreated={(saved) => setCreated(saved.id)}
-        />
+        <>
+            <EntryEditor
+                key={newSession ? 'new' : entryId}
+                entry={newSession ? null : (entry.data ?? null)}
+                type={type ?? 'post'}
+                autosave={newSession ? null : (autosave.data ?? null)}
+                definitions={blockTypes.data}
+                taxonomies={taxonomies.data}
+                user={user}
+                media={picker.source}
+                onCreated={(saved) => setCreated(saved.id)}
+            />
+            {picker.dialog}
+        </>
     );
 }
 

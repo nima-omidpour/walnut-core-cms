@@ -35,6 +35,9 @@ AdminApi::routes(function (): void {
     Route::delete('media/uploads/{upload}', [MediaUploadController::class, 'destroy'])
         ->middleware('can:delete,upload')->whereUlid('upload')->name('media.uploads.destroy');
 
+    Route::get('media/summary', [MediaController::class, 'summary'])
+        ->middleware('can:viewAny,'.Media::class)->name('media.summary');
+
     Route::get('media', [MediaController::class, 'index'])
         ->middleware('can:viewAny,'.Media::class)->name('media.index');
     Route::post('media', [MediaController::class, 'store'])

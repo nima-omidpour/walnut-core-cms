@@ -6,8 +6,8 @@ import { displayDigits } from '../../../lib/digits';
 import { useMediaSource, type MediaItem } from '../context';
 
 /**
- * The empty state of an image or gallery block: a button that opens the media library. Until
- * the library exists (task 1.12) the button is disabled and says so.
+ * The empty state of an image or gallery block: a button that opens the media library. Without
+ * a media source the button is disabled and says so.
  */
 export function MediaChooser({
     multiple,

@@ -9,9 +9,20 @@ export type TableActions = {
     setPage: (page: number) => void;
     setSize: (size: number) => void;
     toggleSort: (key: string) => void;
+    /** Sets the sort expression directly (`name`, `-size`); null is the default order. */
+    setSort: (sort: string | null) => void;
     setFilter: (key: string, value: string) => void;
-    clearFilters: () => void;
+    /** Removes every filter except those named in `keep`. */
+    clearFilters: (keep?: readonly string[]) => void;
 };
+
+/** The filters left after clearing all but `keep`. */
+export function keepFilters(
+    filters: Record<string, string>,
+    keep: readonly string[] = [],
+): Record<string, string> {
+    return Object.fromEntries(Object.entries(filters).filter(([key]) => keep.includes(key)));
+}
 
 /** Reads and writes the table state in the URL (page, size, sort, filter.*). */
 export function useUrlTableState(filterKeys: readonly string[]): {
@@ -48,6 +59,7 @@ export function useUrlTableState(filterKeys: readonly string[]): {
             setPage: (page) => update({ ...state, page }),
             setSize: (size) => update({ ...state, size, page: 1 }),
             toggleSort: (key) => update({ ...state, sort: nextSort(state.sort, key), page: 1 }),
+            setSort: (sort) => update({ ...state, sort, page: 1 }),
             // Typing in a filter replaces history entries instead of filling the back button.
             setFilter: (key, value) => {
                 const filters = { ...state.filters };
@@ -58,7 +70,8 @@ export function useUrlTableState(filterKeys: readonly string[]): {
                 }
                 update({ ...state, filters, page: 1 }, true);
             },
-            clearFilters: () => update({ ...state, filters: {}, page: 1 }, true),
+            clearFilters: (keep) =>
+                update({ ...state, filters: keepFilters(state.filters, keep), page: 1 }, true),
         }),
         [state, update],
     );

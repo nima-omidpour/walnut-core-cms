@@ -182,6 +182,12 @@ parent_id: number | null,
 media_count: number,
 };
 export type MediaKind = 'image' | 'video' | 'audio' | 'document';
+export type MediaSummaryData = {
+files: number,
+bytes: number,
+max_upload_bytes: number,
+extensions: string[],
+};
 export type MediaUploadData = {
 id: string,
 name: string,

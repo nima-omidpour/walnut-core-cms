@@ -22,6 +22,7 @@ final class ListMediaRequest extends ListRequest
             'filter.folder' => ['sometimes', 'nullable', 'string', 'regex:/^(root|\d+)$/'],
             'filter.kind' => ['sometimes', 'nullable', Rule::enum(MediaKind::class)],
             'filter.uploaded_by' => ['sometimes', 'nullable', 'integer'],
+            'filter.month' => ['sometimes', 'nullable', 'string', 'regex:/^1[2-5]\d\d-(0?[1-9]|1[0-2])$/'],
         ];
     }
 }

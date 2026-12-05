@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Core\Media\Http\Controllers;
 
 use App\Core\Api\Support\Pagination;
+use App\Core\I18n\JalaliDate;
 use App\Core\Media\Actions\DeleteMedia;
 use App\Core\Media\Actions\UpdateMedia;
 use App\Core\Media\Actions\UploadMedia;
 use App\Core\Media\Data\MediaData;
+use App\Core\Media\Data\MediaSummaryData;
 use App\Core\Media\Enums\MediaKind;
 use App\Core\Media\Http\Requests\ListMediaRequest;
 use App\Core\Media\Http\Requests\UpdateMediaRequest;
@@ -16,6 +18,8 @@ use App\Core\Media\Http\Requests\UploadMediaRequest;
 use App\Core\Media\Http\Resources\MediaResource;
 use App\Core\Media\Models\Media;
 use App\Core\Media\Models\MediaLibrary;
+use App\Core\Media\Support\MediaFileGuard;
+use App\Core\Media\Support\UploadLimits;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -69,6 +73,16 @@ final class MediaController
                             ->where('mime_type', 'not like', 'audio/%')));
                 }),
                 AllowedFilter::callback('uploaded_by', fn (Builder $query, mixed $value) => $query->where('uploaded_by', (int) $value)),
+                // A Jalali month, `1405-09`, in the display timezone.
+                AllowedFilter::callback('month', function (Builder $query, mixed $value): void {
+                    [$year, $month] = array_map('intval', explode('-', (string) $value));
+                    $start = JalaliDate::toGregorian($year, $month, 1);
+                    $end = $month === 12
+                        ? JalaliDate::toGregorian($year + 1, 1, 1)
+                        : JalaliDate::toGregorian($year, $month + 1, 1);
+                    // Timestamps are stored in UTC; the bounds are Tehran midnights.
+                    $query->where('created_at', '>=', $start->utc())->where('created_at', '<', $end->utc());
+                }),
             )
             ->allowedSorts('created_at', 'name', 'size')
             ->defaultSort('-created_at')
@@ -78,6 +92,23 @@ final class MediaController
         $query->getEloquentBuilder()->orderBy('id');
 
         return MediaResource::collection(Pagination::paginate($query, $request));
+    }
+
+    /** File count, storage used, and what may be uploaded: for the library header and drop zone. */
+    public function summary(MediaFileGuard $guard): JsonResponse
+    {
+        $totals = Media::query()
+            ->where('collection_name', MediaLibrary::COLLECTION)
+            ->selectRaw('count(*) as files, coalesce(sum(size), 0) as bytes')
+            ->toBase()
+            ->first();
+
+        return new JsonResponse(['data' => (new MediaSummaryData(
+            files: (int) ($totals->files ?? 0),
+            bytes: (int) ($totals->bytes ?? 0),
+            max_upload_bytes: UploadLimits::maxFileBytes(),
+            extensions: array_keys($guard->allowed()),
+        ))->toArray()]);
     }
 
     public function show(Request $request, Media $media): JsonResponse
