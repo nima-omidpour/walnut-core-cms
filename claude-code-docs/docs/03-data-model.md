@@ -4,9 +4,10 @@ One `entries` table holds pages, posts and custom types, so revisions, SEO, slug
 
 | Table | Key columns | Notes |
 | --- | --- | --- |
-| `entries` | id, type (page/post/custom), title, slug (190), status (draft/pending/scheduled/published), content (JSON list of blocks `{ id, type, v, attrs, children? }`, ADR 0007), fields (JSON), excerpt, author_id, parent_id, template, published_at, locale, timestamps, soft deletes | Unique (type, locale, slug); index (type, status, published_at); author and parent set to null when deleted. Trash is the soft delete, not a status |
+| `entries` | id, type (page/post/custom), title, slug (190), status (draft/pending/scheduled/published), content (JSON list of blocks `{ id, type, v, attrs, children? }`, ADR 0007), fields (JSON; `featured_image` holds a media id), excerpt, author_id, parent_id, template, published_at, locale, timestamps, soft deletes | Unique (type, locale, slug); index (type, status, published_at); author and parent set to null when deleted. Trash is the soft delete, not a status |
 | `entry_fields` (v1: the JSON `fields` column on entries) | entry_id, key, value (JSON) | Custom-type fields |
 | `revisions` | id, entry_id, user_id, snapshot (JSON), created_at | Keep last N per entry (configurable) |
+| `entry_autosaves` | id, entry_id, user_id, title, slug, excerpt, content (JSON), fields (JSON), terms (JSON term ids), timestamps | The editor's autosave of a published or scheduled entry (`AutosaveEntry`), one per entry and user (unique); the live entry stays as it is until the user saves, and that save deletes the saver's copy. Drafts and pending entries autosave into the entry itself. Deleted with the entry or the user |
 | `taxonomies` | id, key (category/tag/custom, unique), name, hierarchical | Built-in category and tag are seeded |
 | `terms` | id, taxonomy_id, parent_id, name, slug, description | Unique (taxonomy_id, slug); nested categories via parent_id; deleted with their taxonomy |
 | `entry_term` | entry_id, term_id | Pivot; primary key (entry_id, term_id), index term_id; rows go with either side |

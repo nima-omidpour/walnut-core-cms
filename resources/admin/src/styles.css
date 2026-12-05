@@ -38,6 +38,11 @@
     --border: #e4e4e7;
     --input: #e4e4e7;
     --ring: #0f766e;
+    /* Status badges (docs/05): waiting for review amber, scheduled blue. */
+    --warning: #fef3c7;
+    --warning-foreground: #92400e;
+    --info: #dbeafe;
+    --info-foreground: #1e40af;
     --radius: 0.625rem;
 }
 
@@ -63,6 +68,10 @@
     --border: #2c2c31;
     --input: #2c2c31;
     --ring: #2dd4bf;
+    --warning: #3a2a0a;
+    --warning-foreground: #fcd34d;
+    --info: #172554;
+    --info-foreground: #93c5fd;
 }
 
 @theme inline {
@@ -84,6 +93,10 @@
     --color-highlight: var(--highlight);
     --color-highlight-foreground: var(--highlight-foreground);
     --color-destructive: var(--destructive);
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
     --color-destructive-foreground: var(--destructive-foreground);
     --color-border: var(--border);
     --color-input: var(--input);

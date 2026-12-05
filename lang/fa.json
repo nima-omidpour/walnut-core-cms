@@ -85,5 +85,7 @@
     "Divider": "جداکننده",
     "This is not a valid video for the chosen provider.": "این ویدیو برای سرویس انتخاب‌شده معتبر نیست.",
     "This layout needs :count columns.": "این چیدمان به :count ستون نیاز دارد.",
-    "You may not add or change this kind of block.": "اجازه افزودن یا تغییر این نوع بلوک را ندارید."
+    "You may not add or change this kind of block.": "اجازه افزودن یا تغییر این نوع بلوک را ندارید.",
+    "Preview of your unsaved changes. Visitors do not see this yet.": "پیش‌نمایش تغییرات ذخیره‌نشده شما. بازدیدکنندگان هنوز این را نمی‌بینند.",
+    "Preview. Visitors see this page only once it is published.": "پیش‌نمایش. بازدیدکنندگان این صفحه را فقط پس از انتشار می‌بینند."
 }

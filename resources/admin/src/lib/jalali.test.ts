@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
+    atTimeOfDay,
     daysInJalaliMonth,
     formatDate,
     formatJalali,
@@ -8,6 +9,7 @@ import {
     jalaliToInstant,
     parseJalaliText,
     shiftJalaliMonth,
+    timeOfDay,
     withTimeOfDay,
 } from './jalali';
 
@@ -164,5 +166,25 @@ describe('keeping the time of day', () => {
         const newDay = jalaliToInstant({ year: 1404, month: 1, day: 5 }) as Date;
 
         expect(withTimeOfDay(newDay, null).toISOString()).toBe('2025-03-24T20:30:00.000Z');
+    });
+});
+
+describe('time of day in Tehran', () => {
+    it('shows the Tehran time of a UTC instant', () => {
+        expect(timeOfDay('2025-08-01T06:00:00Z')).toBe('09:30');
+        expect(timeOfDay('2025-08-01T20:45:00Z')).toBe('00:15');
+    });
+
+    it('sets a typed time (any digits) on the same Tehran day, as UTC', () => {
+        const day = new Date('2025-08-01T06:00:00Z');
+        expect(atTimeOfDay(day, '۱۸:۰۵')?.toISOString()).toBe('2025-08-01T14:35:00.000Z');
+        expect(atTimeOfDay(day, '00:00')?.toISOString()).toBe('2025-07-31T20:30:00.000Z');
+    });
+
+    it('refuses text that is not a time', () => {
+        const day = new Date('2025-08-01T06:00:00Z');
+        expect(atTimeOfDay(day, '24:00')).toBeNull();
+        expect(atTimeOfDay(day, '09:60')).toBeNull();
+        expect(atTimeOfDay(day, 'nine')).toBeNull();
     });
 });

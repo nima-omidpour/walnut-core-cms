@@ -174,4 +174,27 @@ export function withTimeOfDay(day: Date, previous: Date | null, options: ZoneOpt
         : new Date(day.getTime() + (previous.getTime() - startOfPreviousDay.getTime()));
 }
 
+/** The time of day of an instant in the display timezone, as `HH:mm` with Latin digits. */
+export function timeOfDay(value: Date | string | number, options: ZoneOptions = {}): string {
+    return formatJalali(value, { pattern: 'HH:mm', timeZone: options.timeZone });
+}
+
+/**
+ * The instant on the same day as `day` (in the display timezone) at the typed time `HH:mm`
+ * (any digit set). Null when the text is not a time of day.
+ */
+export function atTimeOfDay(day: Date, time: string, options: ZoneOptions = {}): Date | null {
+    const match = /^(\d{1,2}):(\d{2})$/.exec(toLatinDigits(time).trim());
+    if (match === null) {
+        return null;
+    }
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    if (hours > 23 || minutes > 59) {
+        return null;
+    }
+    const start = jalaliToInstant(jalaliParts(day, options), options);
+    return start === null ? null : new Date(start.getTime() + (hours * 60 + minutes) * 60_000);
+}
+
 export { displayDigits };

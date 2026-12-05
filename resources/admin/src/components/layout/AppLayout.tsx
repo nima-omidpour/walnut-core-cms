@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Outlet } from '@tanstack/react-router';
-import { setLanguage } from '../../i18n';
 import type { CurrentUserData } from '../../types/generated';
 import { CommandPalette } from './CommandPalette';
 import { Sidebar } from './Sidebar';
@@ -8,11 +7,6 @@ import { TopBar } from './TopBar';
 
 export function AppLayout({ user }: { user: CurrentUserData }) {
     const [paletteOpen, setPaletteOpen] = useState(false);
-
-    // The account's language wins once signed in; unsupported locales are ignored.
-    useEffect(() => {
-        void setLanguage(user.locale);
-    }, [user.locale]);
 
     // Ctrl+K (Cmd+K on a Mac) opens the command search. `code` is the physical key, so it also
     // works with the Persian keyboard layout, where the K key types «ن».

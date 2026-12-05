@@ -10,6 +10,7 @@ use App\Core\Content\Events\EntryUpdated;
 use App\Core\Content\Exceptions\InvalidEntryTransition;
 use App\Core\Content\Exceptions\RestrictedBlocksDenied;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Models\EntryAutosave;
 use App\Core\Content\Support\ContentActivity;
 use App\Core\Content\Support\EntryHierarchy;
 use App\Core\Content\Support\EntryLock;
@@ -109,6 +110,11 @@ final class UpdateEntry
         if (array_key_exists('terms', $data)) {
             $result = $entry->terms()->sync($data['terms'] ?? []);
             $termsChanged = $result['attached'] !== [] || $result['detached'] !== [];
+        }
+
+        // A real save supersedes the saver's autosaved copy (AutosaveEntry); others keep theirs.
+        if ($actor !== null) {
+            EntryAutosave::query()->where('entry_id', $entry->id)->where('user_id', $actor->id)->delete();
         }
 
         if (! $entry->isDirty() && ! $termsChanged) {

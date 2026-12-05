@@ -55,6 +55,11 @@ final class PermissionMatrix
             'admin.api.entries.publish' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/publish', 'permission' => 'content.publish', 'body' => []],
             'admin.api.entries.schedule' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/schedule', 'permission' => 'content.publish', 'body' => []],
             'admin.api.entries.unpublish' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/unpublish', 'permission' => 'content.publish', 'body' => []],
+            'admin.api.entries.autosave.show' => ['method' => 'GET', 'uri' => '/api/admin/v1/entries/{entry}/autosave', 'permission' => 'content.update', 'body' => []],
+            'admin.api.entries.autosave.update' => ['method' => 'PUT', 'uri' => '/api/admin/v1/entries/{entry}/autosave', 'permission' => 'content.update', 'body' => []],
+            'admin.api.entries.autosave.destroy' => ['method' => 'DELETE', 'uri' => '/api/admin/v1/entries/{entry}/autosave', 'permission' => 'content.update', 'body' => []],
+            'admin.api.entries.preview' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/preview', 'permission' => 'content.view', 'body' => []],
+            'admin.api.taxonomies.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/taxonomies', 'permission' => 'content.view', 'body' => []],
         ];
     }
 }

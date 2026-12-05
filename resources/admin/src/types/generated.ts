@@ -1,3 +1,9 @@
+export type AutosaveResultData = {
+target: AutosaveTarget,
+saved_at: string,
+entry: EntryData,
+};
+export type AutosaveTarget = 'entry' | 'copy';
 export type BlockChildrenData = {
 allowed: string[] | null,
 except: string[],
@@ -63,6 +69,15 @@ export type EntryAuthorData = {
 id: number,
 name: string,
 };
+export type EntryAutosaveData = {
+title: string,
+slug: string | null,
+excerpt: string | null,
+content: any[],
+fields: Record<string, any> | null,
+terms: number[],
+saved_at: string | null,
+};
 export type EntryData = {
 id: number,
 type: EntryType,
@@ -82,6 +97,10 @@ created_at: string | null,
 updated_at: string | null,
 deleted_at: string | null,
 abilities: EntryAbilitiesData,
+};
+export type EntryPreviewLinkData = {
+url: string,
+expires_at: string,
 };
 export type EntryStatus = 'draft' | 'pending' | 'scheduled' | 'published';
 export type EntrySummaryData = {
@@ -149,6 +168,19 @@ name: string,
 level: number,
 };
 export type SettingType = 'string' | 'integer' | 'float' | 'boolean' | 'array';
+export type TaxonomyData = {
+id: number,
+key: string,
+name: string,
+hierarchical: boolean,
+terms: TaxonomyTermData[],
+};
+export type TaxonomyTermData = {
+id: number,
+name: string,
+slug: string,
+parent_id: number | null,
+};
 export type UserData = {
 id: number,
 name: string,

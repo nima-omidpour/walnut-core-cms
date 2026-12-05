@@ -23,6 +23,7 @@ beforeAll(async () => {
         import('./pages/UsersPage'),
         import('./pages/RolesPage'),
         import('./pages/ProfilePage'),
+        import('./pages/EntryEditorPage'),
     ]);
 }, 60_000);
 
@@ -54,6 +55,34 @@ function renderAt(path: string) {
 }
 
 describe('admin shell', () => {
+    it('opens the entry editor without the admin sidebar', async () => {
+        fakeApi(http, (config) =>
+            config.url?.endsWith('/me')
+                ? { status: 200, data: { data: userWith(['content.view', 'content.create']) } }
+                : { status: 200, data: { data: [] } },
+        );
+
+        renderAt('/admin/entries/new?type=page');
+
+        expect(await screen.findByLabelText('عنوان')).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'پیش‌نمایش' })).toBeTruthy();
+        expect(screen.queryByRole('link', { name: 'داشبورد' })).toBeNull();
+    });
+
+    it('refuses a new entry to a user without content.create', async () => {
+        fakeApi(http, (config) =>
+            config.url?.endsWith('/me')
+                ? { status: 200, data: { data: userWith(['content.view']) } }
+                : { status: 200, data: { data: [] } },
+        );
+
+        renderAt('/admin/entries/new');
+
+        expect((await screen.findByRole('alert')).textContent).toBe(
+            'شما اجازه دیدن این صفحه را ندارید.',
+        );
+    });
+
     it('sends a guest who opens a deep link to the login screen', async () => {
         fakeApi(http, () => ({ status: 401, data: { code: 'unauthenticated' } }));
 

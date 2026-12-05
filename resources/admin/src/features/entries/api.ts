@@ -1,0 +1,108 @@
+import { queryOptions } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
+import { API_BASE, http } from '../../lib/http';
+import type { ApiError, ApiItem } from '../../types/api';
+import type {
+    AutosaveResultData,
+    EntryAutosaveData,
+    EntryData,
+    EntryPreviewLinkData,
+    EntryType,
+    TaxonomyData,
+} from '../../types/generated';
+
+/** What the editor sends on save and autosave (PATCH and PUT .../autosave take the same body). */
+export type EntryInput = {
+    title: string;
+    slug: string | null;
+    excerpt: string | null;
+    content: unknown[];
+    fields: Record<string, unknown> | null;
+    terms: number[];
+    /** The updated_at the editor loaded; the server answers 409 if someone saved since. */
+    updated_at?: string | null;
+};
+
+const entries = `${API_BASE}/entries`;
+
+export const entryKeys = {
+    entry: (id: number) => ['entries', id] as const,
+    autosave: (id: number) => ['entries', id, 'autosave'] as const,
+};
+
+export const entryQuery = (id: number) =>
+    queryOptions({
+        queryKey: entryKeys.entry(id),
+        queryFn: async (): Promise<EntryData> =>
+            (await http.get<ApiItem<EntryData>>(`${entries}/${id}`)).data.data,
+        // The editor owns this data while it is open: never refetch it under the user's feet.
+        staleTime: Infinity,
+        refetchOnWindowFocus: false,
+    });
+
+/** The signed-in user's autosaved copy of a published or scheduled entry, or null. */
+export const autosaveQuery = (id: number) =>
+    queryOptions({
+        queryKey: entryKeys.autosave(id),
+        queryFn: async (): Promise<EntryAutosaveData | null> =>
+            (await http.get<ApiItem<EntryAutosaveData | null>>(`${entries}/${id}/autosave`)).data
+                .data,
+        staleTime: Infinity,
+        refetchOnWindowFocus: false,
+    });
+
+/** Categories, tags and their terms, for the sidebar pickers. */
+export const taxonomiesQuery = queryOptions({
+    queryKey: ['taxonomies'],
+    queryFn: async (): Promise<TaxonomyData[]> =>
+        (await http.get<ApiItem<TaxonomyData[]>>(`${API_BASE}/taxonomies`)).data.data,
+    staleTime: 5 * 60_000,
+});
+
+export async function createEntry(type: EntryType, input: EntryInput): Promise<EntryData> {
+    // A new entry has no updated_at to check.
+    const body: EntryInput = { ...input };
+    delete body.updated_at;
+    return (await http.post<ApiItem<EntryData>>(entries, { type, ...body })).data.data;
+}
+
+export async function updateEntry(id: number, input: EntryInput): Promise<EntryData> {
+    return (await http.patch<ApiItem<EntryData>>(`${entries}/${id}`, input)).data.data;
+}
+
+export async function autosaveEntry(id: number, input: EntryInput): Promise<AutosaveResultData> {
+    return (await http.put<ApiItem<AutosaveResultData>>(`${entries}/${id}/autosave`, input)).data
+        .data;
+}
+
+export async function discardAutosave(id: number): Promise<void> {
+    await http.delete(`${entries}/${id}/autosave`);
+}
+
+export type EntryAction = 'publish' | 'unpublish' | 'submit' | 'restore';
+
+export async function runEntryAction(id: number, action: EntryAction): Promise<EntryData> {
+    return (await http.post<ApiItem<EntryData>>(`${entries}/${id}/${action}`)).data.data;
+}
+
+/** `publishedAt` is an ISO 8601 UTC time in the future. */
+export async function scheduleEntry(id: number, publishedAt: string): Promise<EntryData> {
+    return (
+        await http.post<ApiItem<EntryData>>(`${entries}/${id}/schedule`, {
+            published_at: publishedAt,
+        })
+    ).data.data;
+}
+
+export async function trashEntry(id: number): Promise<EntryData> {
+    return (await http.delete<ApiItem<EntryData>>(`${entries}/${id}`)).data.data;
+}
+
+export async function createPreviewLink(id: number): Promise<EntryPreviewLinkData> {
+    return (await http.post<ApiItem<EntryPreviewLinkData>>(`${entries}/${id}/preview`)).data.data;
+}
+
+/** A 409 `edit_conflict`: someone else saved the entry after it was loaded. */
+export function isEditConflict(error: unknown): boolean {
+    return isAxiosError<ApiError>(error) && error.response?.status === 409;
+}

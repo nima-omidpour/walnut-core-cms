@@ -22,6 +22,8 @@ final class EntryRules
             'content' => ['nullable', 'list', 'max:2000'],
             'content.*' => ['array'],
             'fields' => ['nullable', 'array', 'max:200'],
+            // The featured image: a media id, picked in the editor (the media library, task 1.11).
+            'fields.featured_image' => ['nullable', 'integer', 'min:1'],
             'excerpt' => ['nullable', 'string', 'max:1000'],
             'parent_id' => ['nullable', 'integer'],
             'template' => ['nullable', 'string', 'max:100', 'regex:/^[a-z0-9][a-z0-9_-]*(\.[a-z0-9][a-z0-9_-]*)*$/'],

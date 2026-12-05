@@ -1,4 +1,4 @@
-import { lazy } from 'react';
+import { lazy, useEffect } from 'react';
 import { type QueryClient } from '@tanstack/react-query';
 import {
     createRootRouteWithContext,
@@ -9,7 +9,8 @@ import {
 } from '@tanstack/react-router';
 import { AppLayout } from './components/layout/AppLayout';
 import { requireAuth, requireGuest } from './features/auth/api';
-import type { CurrentUserData } from './types/generated';
+import { setLanguage } from './i18n';
+import type { CurrentUserData, EntryType } from './types/generated';
 
 export type RouterContext = { queryClient: QueryClient };
 
@@ -31,6 +32,20 @@ const authedRoute = createRoute({
     }),
     component: function Authed() {
         const { user } = authedRoute.useRouteContext();
+        // The account's language wins once signed in; unsupported locales are ignored.
+        useEffect(() => {
+            void setLanguage(user.locale);
+        }, [user.locale]);
+        return <Outlet />;
+    },
+});
+
+// Screens with the admin sidebar and top bar. The editor has its own layout (docs/05).
+const layoutRoute = createRoute({
+    getParentRoute: () => authedRoute,
+    id: 'layout',
+    component: function Layout() {
+        const { user } = layoutRoute.useRouteContext();
         return <AppLayout user={user} />;
     },
 });
@@ -39,32 +54,50 @@ const LazyDashboard = lazy(() => import('./pages/DashboardPage'));
 const LazyUsers = lazy(() => import('./pages/UsersPage'));
 const LazyRoles = lazy(() => import('./pages/RolesPage'));
 const LazyProfile = lazy(() => import('./pages/ProfilePage'));
+// The editor bundle (blocks, Tiptap, dnd-kit) loads only on edit screens (docs/05).
+const LazyEntryEditor = lazy(() => import('./pages/EntryEditorPage'));
 
 const dashboardRoute = createRoute({
-    getParentRoute: () => authedRoute,
+    getParentRoute: () => layoutRoute,
     path: '/',
     component: LazyDashboard,
 });
 const usersRoute = createRoute({
-    getParentRoute: () => authedRoute,
+    getParentRoute: () => layoutRoute,
     path: '/users',
     component: LazyUsers,
 });
 const rolesRoute = createRoute({
-    getParentRoute: () => authedRoute,
+    getParentRoute: () => layoutRoute,
     path: '/roles',
     component: LazyRoles,
 });
 
 const profileRoute = createRoute({
-    getParentRoute: () => authedRoute,
+    getParentRoute: () => layoutRoute,
     path: '/profile',
     component: LazyProfile,
 });
 
+const entryEditorRoute = createRoute({
+    getParentRoute: () => authedRoute,
+    path: '/entries/$entryId',
+    // `type` is only read for a new entry (/entries/new?type=page).
+    validateSearch: (search: Record<string, unknown>): { type?: EntryType } =>
+        search.type === 'page' || search.type === 'post' ? { type: search.type } : {},
+    component: function EntryEditorRoute() {
+        const { entryId } = entryEditorRoute.useParams();
+        const { type } = entryEditorRoute.useSearch();
+        return <LazyEntryEditor entryId={entryId} type={type} />;
+    },
+});
+
 export const routeTree = rootRoute.addChildren([
     loginRoute,
-    authedRoute.addChildren([dashboardRoute, usersRoute, rolesRoute, profileRoute]),
+    authedRoute.addChildren([
+        layoutRoute.addChildren([dashboardRoute, usersRoute, rolesRoute, profileRoute]),
+        entryEditorRoute,
+    ]),
 ]);
 
 export function createAppRouter(

@@ -7,6 +7,7 @@ namespace App\Core\Content\Http\Controllers;
 use App\Core\Api\Support\Pagination;
 use App\Core\Content\Actions\ApplyBulkEntryAction;
 use App\Core\Content\Actions\CreateEntry;
+use App\Core\Content\Actions\CreateEntryPreviewLink;
 use App\Core\Content\Actions\PublishEntry;
 use App\Core\Content\Actions\RestoreEntry;
 use App\Core\Content\Actions\ScheduleEntry;
@@ -14,6 +15,7 @@ use App\Core\Content\Actions\SubmitEntryForReview;
 use App\Core\Content\Actions\TrashEntry;
 use App\Core\Content\Actions\UnpublishEntry;
 use App\Core\Content\Actions\UpdateEntry;
+use App\Core\Content\Data\EntryPreviewLinkData;
 use App\Core\Content\Http\Requests\BulkEntriesRequest;
 use App\Core\Content\Http\Requests\ListEntriesRequest;
 use App\Core\Content\Http\Requests\ScheduleEntryRequest;
@@ -126,6 +128,14 @@ final class EntryController
     public function unpublish(Entry $entry, UnpublishEntry $unpublishEntry): EntryResource
     {
         return new EntryResource($unpublishEntry->handle($entry));
+    }
+
+    public function preview(Request $request, Entry $entry, CreateEntryPreviewLink $link): JsonResponse
+    {
+        $preview = $link->handle($entry, $this->actor($request));
+        $data = new EntryPreviewLinkData(url: $preview['url'], expires_at: $preview['expires_at']->toIso8601String());
+
+        return new JsonResponse(['data' => $data->toArray()], 201);
     }
 
     public function bulk(BulkEntriesRequest $request, ApplyBulkEntryAction $bulk): JsonResponse

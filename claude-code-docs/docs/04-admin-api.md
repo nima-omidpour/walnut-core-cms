@@ -45,6 +45,11 @@ Every controller action calls a Policy. Permissions are named `module.action` (`
 | `POST /entries/{id}/submit` | as update | Draft → pending (for authors who cannot publish) |
 | `POST /entries/{id}/publish`, `/schedule`, `/unpublish` | `content.publish`, on own entries or with `content.update_any` | `schedule` takes `published_at` (future, ISO 8601) |
 | `POST /entries/bulk` | `content.view`, then each entry's own permission | `{ action: publish\|unpublish\|submit\|trash\|restore, ids: [≤100] }`; answers `{ data: { succeeded: [ids], failed: [{ id, code, message }] } }` with codes `forbidden`, `not_found`, `invalid_transition` |
+| `GET /entries/{id}/autosave` | as update | The signed-in user's autosaved copy (`EntryAutosaveData`) or `null` |
+| `PUT /entries/{id}/autosave` | as update | The editor's autosave, every 30 s; same body as `PATCH` (with `updated_at` for 409). Drafts and pending entries are saved directly; published and scheduled entries go to the user's own copy (`entry_autosaves`), never live. Answers `{ data: { target: entry|copy, saved_at, entry } }` |
+| `DELETE /entries/{id}/autosave` | as update | Discards the user's copy (204) |
+| `POST /entries/{id}/preview` | `content.view` | `{ data: { url, expires_at } }`: a relative signed link to `GET /preview/entries/{id}`, valid 30 minutes and tied to the user. The page needs that user's session and permission to view the entry, shows their autosaved copy if there is one, is rendered fresh (never from the render cache) and sends `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store, private` and `Referrer-Policy: no-referrer`. An expired or altered link, or someone else's, answers 403 |
+| `GET /taxonomies` | `content.view` | Every taxonomy with all its terms (`TaxonomyData`), for the editor's category and tag pickers. Read-only; task 1.10 adds managing them |
 
 `GET /blocks` (`content.view`) lists the registered block types (core and enabled modules) with their version, fields, allowed children (`allowed`, `except`, `max`) and allowed containers (`parents`) and the permission needed to add or change one (`permission`), for the editor (ADR 0007). Adding or changing an HTML block needs `content.html`; without it the save answers 422 on `content.<n>.type` and the attempt is logged.
 

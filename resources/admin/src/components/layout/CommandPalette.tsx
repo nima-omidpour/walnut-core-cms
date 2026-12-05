@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { LogOut, Moon, Search, Sun, UserRound, type LucideIcon } from 'lucide-react';
+import { FilePlus2, LogOut, Moon, Search, Sun, UserRound, type LucideIcon } from 'lucide-react';
 import { useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logout } from '../../features/auth/api';
@@ -76,6 +76,20 @@ function PaletteBody({ user, close }: { user: CurrentUserData; close: () => void
             icon: UserRound,
             run: () => navigate({ to: '/profile' }),
         },
+        ...(user.permissions.includes('content.create')
+            ? (['post', 'page'] as const).map<Command>((type) => ({
+                  id: `action:new-${type}`,
+                  group: 'actions',
+                  label: t(`entries.new.${type}`),
+                  icon: FilePlus2,
+                  run: () =>
+                      navigate({
+                          to: '/entries/$entryId',
+                          params: { entryId: 'new' },
+                          search: { type },
+                      }),
+              }))
+            : []),
         {
             id: 'action:theme',
             group: 'actions',

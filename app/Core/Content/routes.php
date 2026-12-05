@@ -1,8 +1,12 @@
 <?php
 
 use App\Core\Api\AdminApi;
+use App\Core\Content\Actions\CreateEntryPreviewLink;
 use App\Core\Content\Http\Controllers\BlockTypeController;
+use App\Core\Content\Http\Controllers\EntryAutosaveController;
 use App\Core\Content\Http\Controllers\EntryController;
+use App\Core\Content\Http\Controllers\EntryPreviewController;
+use App\Core\Content\Http\Controllers\TaxonomyController;
 use App\Core\Content\Models\Entry;
 use Illuminate\Support\Facades\Route;
 
@@ -44,4 +48,28 @@ AdminApi::routes(function (): void {
         ->middleware('can:publish,entry')->withTrashed()->name('entries.schedule');
     Route::post('entries/{entry}/unpublish', [EntryController::class, 'unpublish'])
         ->middleware('can:publish,entry')->withTrashed()->name('entries.unpublish');
+
+    // The editor (task 1.8): autosave, and a signed preview link for the signed-in user.
+    Route::get('entries/{entry}/autosave', [EntryAutosaveController::class, 'show'])
+        ->middleware('can:update,entry')->withTrashed()->name('entries.autosave.show');
+    Route::put('entries/{entry}/autosave', [EntryAutosaveController::class, 'update'])
+        ->middleware('can:update,entry')->withTrashed()->name('entries.autosave.update');
+    Route::delete('entries/{entry}/autosave', [EntryAutosaveController::class, 'destroy'])
+        ->middleware('can:update,entry')->withTrashed()->name('entries.autosave.destroy');
+    Route::post('entries/{entry}/preview', [EntryController::class, 'preview'])
+        ->middleware('can:view,entry')->withTrashed()->name('entries.preview');
+
+    // Categories, tags and their terms for the editor's pickers (managing them: task 1.10).
+    Route::get('taxonomies', [TaxonomyController::class, 'index'])
+        ->middleware('can:viewAny,'.Entry::class)->name('taxonomies.index');
 });
+
+/*
+| The preview page (docs/07): a web route, so the admin's session cookie signs the user in.
+| `signed:relative` refuses an expired or altered link with 403; the controller then checks
+| that the link was made for this user and that they may still view the entry.
+*/
+Route::middleware(['web', 'auth', 'signed:relative'])
+    ->get('preview/entries/{entry}', EntryPreviewController::class)
+    ->withTrashed()
+    ->name(CreateEntryPreviewLink::ROUTE);

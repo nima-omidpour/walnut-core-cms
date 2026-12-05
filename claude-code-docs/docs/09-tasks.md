@@ -33,7 +33,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
 | [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 17/17 |
-| [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 7/21 |
+| [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 8/21 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
 | [M4 Platform](#m4-platform-months-6-12-after-v10) | months 6-12, after v1.0 | 5 | 1 / 1 / 3 | 0/5 |
@@ -229,7 +229,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - **Backend tests:** Unit: snapshot of each renderer's HTML; XSS cases (script tags, event handlers, `javascript:`/`data:`/`vbscript:` URLs in any case or encoding, `</script>` in titles inside JSON-LD); HTML block rejected without permission and logged; render cache hit, and cleared on save
   - **Frontend tests:** n/a
 
-- [ ] **1.8 Entry editor screen** · 🟣 _Opus 5.5_ · Effort **H**
+- [x] **1.8 Entry editor screen** · 🟣 _Opus 5.5_ · Effort **H**
   - Editor layout with sidebar (status, Jalali publish date, slug, terms, featured image, SEO panel), autosave every 30 s, unsaved-changes guard, preview in a new tab via a signed 30-minute URL (noindex, never cached)
   - **Backend tests:** Feature: signed preview URL works for 30 minutes; expired or tampered URL rejected; preview response is `noindex` and never cached; autosave saves a draft
   - **Frontend tests:** Vitest: autosave every 30 s with fake timers, skipped when nothing changed; unsaved-changes guard blocks navigation; 409 shows a conflict message; Jalali publish date is sent as UTC; sidebar fields bind to the form
