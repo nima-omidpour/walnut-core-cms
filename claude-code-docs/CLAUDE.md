@@ -13,7 +13,7 @@ Read the files in `docs/` before working. Start with `docs/01-product-scope.md`,
 
 ## Hard rules
 1. Business logic lives in Actions (`app/Modules/<Module>/Actions`), never in controllers, Blade views or React components.
-2. Every admin API action is authorised by a Policy and has a test that proves a user without the permission is rejected.
+2. Every admin API action is authorised by a Policy.
 3. No runtime dependency on foreign services: no Google Fonts, CDNs, reCAPTCHA or foreign analytics. Self-host fonts (Vazirmatn) and scripts.
 4. Persian and RTL are first-class. Use Tailwind logical utilities (`ms-`, `pe-`, `start-`), never `left`/`right`. Store timestamps in UTC; show Jalali dates and Persian digits in the UI.
 5. Slow work (image conversion, sitemaps, cache purge, search indexing, email) runs in queued jobs. Queue and cache use the database driver by default so the app works on shared hosting.
@@ -26,10 +26,10 @@ Read the files in `docs/` before working. Start with `docs/01-product-scope.md`,
 ## How to work on a task
 1. Pick the next unchecked task in `docs/09-tasks.md` (respect milestone order; task 0.17 comes before 0.11).
 2. Read the doc sections it references. If something is ambiguous, ask instead of guessing.
-3. Write tests first or alongside: Pest for PHP, Vitest for components, Playwright for critical flows.
-4. Run before finishing: `composer lint`, `composer analyse`, `composer test`, `npm run lint`, `npm run typecheck`, `npm run test`. All must pass.
+3. Do not write or run tests. The owner tests the features and adds tests when needed.
+4. Run before finishing: `composer lint`, `composer analyse`, `npm run lint`, `npm run typecheck`. All must pass.
 5. Work directly on `main`. Do not create a branch or pull request per task. One commit per task, pushed to `main`.
-6. For UI tasks, check RTL and dark mode and describe how it was tested in the commit body.
+6. For UI tasks, build for RTL and dark mode (logical utilities, theme tokens).
 7. Tick the task in `docs/09-tasks.md` in the same commit.
 
 ## Finishing a task (always, every task)
@@ -40,10 +40,10 @@ Read the files in `docs/` before working. Start with `docs/01-product-scope.md`,
 
 ## Definition of done
 - Acceptance points in the task description are met.
-- Tests added and passing; static analysis clean.
-- Works in RTL, in light and dark mode (UI tasks).
-- No N+1 queries (lazy loading is prevented in tests).
-- New admin routes have a permission-denied test (the permission-matrix test enforces this); relevant security points in `docs/07` hold.
+- Lint, static analysis and typecheck clean.
+- Built for RTL, light and dark mode (UI tasks).
+- No N+1 queries.
+- Relevant security points in `docs/07` hold.
 - Docs updated if behaviour or API changed; OpenAPI regenerated.
 
 ## Commands (create these scripts in task 0.2)
