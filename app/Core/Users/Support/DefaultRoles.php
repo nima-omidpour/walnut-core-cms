@@ -48,6 +48,8 @@ final class DefaultRoles
                 'content.html',
                 ...self::EDITOR_MEDIA,
                 'menus.manage',
+                // Site settings; header and footer scripts are Admin-only (docs/07).
+                'settings.view', 'settings.update', 'settings.scripts',
             ]],
             self::EDITOR => ['level' => 50, 'permissions' => [
                 ...self::EDITOR_CONTENT, ...self::EDITOR_MEDIA, 'menus.manage',

@@ -260,7 +260,18 @@ description: string | null,
 canonical: string | null,
 robots: string | null,
 };
+export type SettingFieldData = {
+key: string,
+type: SettingType,
+widget: string,
+secret: boolean,
+};
 export type SettingType = 'string' | 'integer' | 'float' | 'boolean' | 'array';
+export type SettingsGroupData = {
+name: string,
+fields: SettingFieldData[],
+values: Record<string, any>,
+};
 export type TaxonomyData = {
 id: number,
 key: string,

@@ -5,6 +5,7 @@ import {
     LayoutDashboard,
     ListTree,
     Newspaper,
+    Settings,
     Shield,
     Users,
     type LucideIcon,
@@ -12,7 +13,16 @@ import {
 import type { CurrentUserData } from '../../types/generated';
 
 export type NavTarget =
-    '/' | '/posts' | '/pages' | '/terms' | '/media' | '/menus' | '/users' | '/roles' | '/profile';
+    | '/'
+    | '/posts'
+    | '/pages'
+    | '/terms'
+    | '/media'
+    | '/menus'
+    | '/settings'
+    | '/users'
+    | '/roles'
+    | '/profile';
 
 export type NavItem = {
     to: NavTarget;
@@ -52,6 +62,12 @@ export const navGroups: NavGroup[] = [
         items: [
             { to: '/users', labelKey: 'nav.users', icon: Users, permission: 'users.view' },
             { to: '/roles', labelKey: 'nav.roles', icon: Shield, permission: 'roles.view' },
+            {
+                to: '/settings',
+                labelKey: 'nav.settings',
+                icon: Settings,
+                permission: 'settings.view',
+            },
         ],
     },
 ];

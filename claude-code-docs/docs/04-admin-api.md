@@ -87,6 +87,18 @@ The media library (ADR 0008). Every upload, whether one request or chunked, goes
 
 Every file has `abilities` (`update`, `delete`) for the signed-in user. Default roles: Admin and Editor hold every `media.*` permission; Author holds `media.view`, `media.upload`, `media.update` and `media.delete` (own files only).
 
+## Settings
+
+Groups come from the settings registry; a group is listed only when the user may view it.
+
+| Endpoint | Permission | Notes |
+| --- | --- | --- |
+| `GET /settings` | `settings.view` (per group) | Every visible group as `SettingsGroupData`: `name`, `fields` (`key`, `type`, `widget`, `secret`) and `values`. Secret values are masked, never returned |
+| `PATCH /settings/{group}` | `settings.update` | `{ values: { key: value } }`: only the keys sent change; keys outside the group answer 422 on `values`. Values follow each definition's rules. Answers the group |
+| `PATCH /settings/scripts` | `settings.scripts`, password confirmation | The header and footer script group. Same body. Each changed key is logged with before and after values (log name `settings`) |
+
+Groups: `general` (site name, tagline, logo and favicon as media ids, contact details, social links), `maintenance` (`mode`, `message`), `scripts` (`header_script`, `footer_script`). `settings.view` and `settings.update` cover all but `scripts`. Admin holds all three by default; Editor holds none.
+
 ## Menus
 
 Every route needs `menus.manage` (Admin and Editor by default).

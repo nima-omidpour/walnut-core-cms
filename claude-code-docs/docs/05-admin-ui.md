@@ -66,6 +66,8 @@ Status badges: published teal, draft neutral, waiting for review amber, schedule
 
 **Settings.** A section menu (General, Reading, Writing, URLs, Media, Email and SMS, Security, Backups) beside the form. Each section is a card with a title and a one-line explanation. Calendar and digit choices show a live example. A save bar ("unsaved changes", discard, save) appears only when something changed.
 
+**General settings** (`/admin/settings`, "Management"; built in task 1.14). The sections come from the groups the user may view (General, Maintenance mode, Header and footer scripts, which only Admin sees). The fields come from the server's settings registry: each field's type and its widget (text, email, phone, URL, textarea, code, switch, media) decide how it is drawn. The logo and favicon use the media picker. Secret fields are write-only: an empty box keeps the stored value. Header and footer scripts save only after password confirmation, and every change is logged. Maintenance mode is stored here; the public site enforces it from task 1.15.
+
 **Dashboard.** Greeting with today's Jalali date and how many things are waiting; quick actions (new post, new page, upload media); cards for continuing drafts, items that need the user, scheduled posts, site health, and a quick draft. No traffic charts. Modules add cards through the dashboard widget registry (task 1.21).
 
 The mockups load Vazirmatn from Google Fonts only to render; the admin itself self-hosts it.

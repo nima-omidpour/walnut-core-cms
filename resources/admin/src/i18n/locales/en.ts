@@ -27,6 +27,7 @@ export const en = {
     nav: {
         label: 'Main menu',
         groups: { daily: 'Daily work', appearance: 'Site appearance', manage: 'Manage' },
+        settings: 'Settings',
         dashboard: 'Dashboard',
         users: 'Users',
         roles: 'Roles',
@@ -46,6 +47,7 @@ export const en = {
             content: 'Content',
             media: 'Media',
             navigation: 'Menus',
+            settings: 'Settings',
             users: 'Users',
             roles: 'Roles',
             system: 'System',
@@ -696,6 +698,78 @@ export const en = {
             editTitle: 'Edit link',
             remove: 'Remove {{name}} and its sub-links',
             apply: 'Apply',
+        },
+    },
+    settings: {
+        title: 'General settings',
+        pageDescription:
+            'Site details, contact, social profiles, maintenance mode and site scripts.',
+        sectionsLabel: 'Settings sections',
+        noneVisible: 'You do not have access to any settings section.',
+        saved: 'Settings saved.',
+        unsaved: 'Unsaved changes',
+        discard: 'Discard changes',
+        save: 'Save settings',
+        sections: {
+            general: {
+                title: 'General',
+                description: 'Name, tagline, logo, favicon, contact details and social profiles.',
+            },
+            maintenance: {
+                title: 'Maintenance mode',
+                description:
+                    'While on, the public site shows the maintenance message. The admin keeps working.',
+            },
+            scripts: {
+                title: 'Header and footer scripts',
+                description:
+                    'Code that runs on every page of the site, such as an analytics tool. Admins only.',
+            },
+        },
+        fields: {
+            general: {
+                site_name: 'Site name',
+                tagline: 'Tagline',
+                logo_media_id: 'Logo',
+                favicon_media_id: 'Favicon',
+                contact_email: 'Contact email',
+                contact_phone: 'Contact phone',
+                contact_address: 'Address',
+                social_instagram: 'Instagram',
+                social_telegram: 'Telegram',
+                social_linkedin: 'LinkedIn',
+                social_x: 'X',
+                social_youtube: 'YouTube',
+            },
+            maintenance: {
+                mode: 'Maintenance mode is on',
+                message: 'Maintenance message',
+            },
+            scripts: {
+                header_script: 'Header code (inside head)',
+                footer_script: 'Footer code (before the end of body)',
+            },
+        },
+        hints: {
+            general: {
+                logo_media_id: 'Choose from the media library.',
+                favicon_media_id: 'A square image, ideally 512 by 512 pixels.',
+                social_instagram: 'The full address starting with https://, or empty.',
+            },
+            maintenance: {
+                message: 'The public site shows this text.',
+            },
+        },
+        media: {
+            none: 'No logo',
+            choose: 'Choose',
+            replace: 'Replace',
+            remove: 'Remove',
+            unavailable: 'Choosing from the media library needs permission to view media.',
+        },
+        scripts: {
+            warning:
+                'This code runs unchanged on the site’s pages; only add code you trust. Every change is logged with its values before and after.',
         },
     },
 };

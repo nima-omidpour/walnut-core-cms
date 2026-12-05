@@ -29,6 +29,7 @@ export const fa = {
     nav: {
         label: 'منوی اصلی',
         groups: { daily: 'کار روزانه', appearance: 'ظاهر سایت', manage: 'مدیریت' },
+        settings: 'تنظیمات',
         dashboard: 'داشبورد',
         users: 'کاربران',
         roles: 'نقش‌ها',
@@ -48,6 +49,7 @@ export const fa = {
             content: 'محتوا',
             media: 'رسانه',
             navigation: 'منوها',
+            settings: 'تنظیمات',
             users: 'کاربران',
             roles: 'نقش‌ها',
             system: 'سیستم',
@@ -702,6 +704,77 @@ export const fa = {
             editTitle: 'ویرایش پیوند',
             remove: 'برداشتن {{name}} و زیرمجموعه‌هایش',
             apply: 'اعمال',
+        },
+    },
+    settings: {
+        title: 'تنظیمات عمومی',
+        pageDescription: 'اطلاعات سایت، تماس، شبکه‌های اجتماعی، حالت نگهداری و کدهای سایت.',
+        sectionsLabel: 'بخش‌های تنظیمات',
+        noneVisible: 'به هیچ بخشی از تنظیمات دسترسی ندارید.',
+        saved: 'تنظیمات ذخیره شد.',
+        unsaved: 'تغییرات ذخیره نشده',
+        discard: 'دور ریختن تغییرات',
+        save: 'ذخیرهٔ تنظیمات',
+        sections: {
+            general: {
+                title: 'عمومی',
+                description: 'نام، شعار، آرم، نمادک، اطلاعات تماس و شبکه‌های اجتماعی سایت.',
+            },
+            maintenance: {
+                title: 'حالت نگهداری',
+                description:
+                    'وقتی روشن باشد، سایت عمومی پیام نگهداری را نشان می‌دهد. پنل مدیریت همچنان کار می‌کند.',
+            },
+            scripts: {
+                title: 'کدهای سرصفحه و پایین صفحه',
+                description:
+                    'کدهایی که در همهٔ صفحه‌های سایت اجرا می‌شوند، مانند ابزار آمار. فقط مدیر.',
+            },
+        },
+        fields: {
+            general: {
+                site_name: 'نام سایت',
+                tagline: 'شعار',
+                logo_media_id: 'آرم',
+                favicon_media_id: 'نمادک (فاوآیکن)',
+                contact_email: 'ایمیل تماس',
+                contact_phone: 'تلفن تماس',
+                contact_address: 'نشانی',
+                social_instagram: 'اینستاگرام',
+                social_telegram: 'تلگرام',
+                social_linkedin: 'لینکدین',
+                social_x: 'ایکس',
+                social_youtube: 'یوتیوب',
+            },
+            maintenance: {
+                mode: 'حالت نگهداری روشن باشد',
+                message: 'پیام نگهداری',
+            },
+            scripts: {
+                header_script: 'کد سرصفحه (داخل head)',
+                footer_script: 'کد پایین صفحه (پیش از پایان body)',
+            },
+        },
+        hints: {
+            general: {
+                logo_media_id: 'از کتابخانهٔ رسانه انتخاب کنید.',
+                favicon_media_id: 'تصویری مربعی، ترجیحاً ۵۱۲ در ۵۱۲ پیکسل.',
+                social_instagram: 'نشانی کامل با https:// یا خالی.',
+            },
+            maintenance: {
+                message: 'این متن در سایت عمومی نشان داده می‌شود.',
+            },
+        },
+        media: {
+            none: 'بدون آرم',
+            choose: 'انتخاب',
+            replace: 'تعویض',
+            remove: 'برداشتن',
+            unavailable: 'برای انتخاب از کتابخانهٔ رسانه، دسترسی مشاهدهٔ رسانه لازم است.',
+        },
+        scripts: {
+            warning:
+                'این کدها عیناً در صفحه‌های سایت اجرا می‌شوند؛ فقط کدی بگذارید که به آن اعتماد دارید. هر تغییر با مقدار قبل و بعد ثبت می‌شود.',
         },
     },
 } as const;

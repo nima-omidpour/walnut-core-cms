@@ -22,6 +22,8 @@ final readonly class SettingDefinition
         public mixed $default = null,
         public array $rules = [],
         public bool $secret = false,
+        /** How the admin draws the field (text, textarea, email, tel, url, code, media, switch); null means text or switch by type. */
+        public ?string $widget = null,
     ) {
         if ($secret && $type !== SettingType::String) {
             throw new InvalidArgumentException('Only string settings can be secrets.');
@@ -31,17 +33,17 @@ final readonly class SettingDefinition
     /**
      * @param  list<string|Rule|ValidationRule|\Closure>  $rules
      */
-    public static function string(?string $default = null, array $rules = [], bool $secret = false): self
+    public static function string(?string $default = null, array $rules = [], bool $secret = false, ?string $widget = null): self
     {
-        return new self(SettingType::String, $default, $rules, $secret);
+        return new self(SettingType::String, $default, $rules, $secret, $widget);
     }
 
     /**
      * @param  list<string|Rule|ValidationRule|\Closure>  $rules
      */
-    public static function integer(?int $default = null, array $rules = []): self
+    public static function integer(?int $default = null, array $rules = [], ?string $widget = null): self
     {
-        return new self(SettingType::Integer, $default, $rules);
+        return new self(SettingType::Integer, $default, $rules, false, $widget);
     }
 
     /**
@@ -54,7 +56,7 @@ final readonly class SettingDefinition
 
     public static function boolean(bool $default = false): self
     {
-        return new self(SettingType::Boolean, $default);
+        return new self(SettingType::Boolean, $default, [], false, 'switch');
     }
 
     /**
