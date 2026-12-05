@@ -7,7 +7,10 @@ use App\Core\Content\Http\Controllers\EntryAutosaveController;
 use App\Core\Content\Http\Controllers\EntryController;
 use App\Core\Content\Http\Controllers\EntryPreviewController;
 use App\Core\Content\Http\Controllers\TaxonomyController;
+use App\Core\Content\Http\Controllers\TermController;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Models\Taxonomy;
+use App\Core\Content\Models\Term;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -59,9 +62,27 @@ AdminApi::routes(function (): void {
     Route::post('entries/{entry}/preview', [EntryController::class, 'preview'])
         ->middleware('can:view,entry')->withTrashed()->name('entries.preview');
 
-    // Categories, tags and their terms for the editor's pickers (managing them: task 1.10).
+    // Categories, tags and custom taxonomies with their terms (task 1.10). Reading needs
+    // content.view (the editor's pickers); every change needs content.terms.
     Route::get('taxonomies', [TaxonomyController::class, 'index'])
-        ->middleware('can:viewAny,'.Entry::class)->name('taxonomies.index');
+        ->middleware('can:viewAny,'.Taxonomy::class)->name('taxonomies.index');
+    Route::post('taxonomies', [TaxonomyController::class, 'store'])
+        ->middleware('can:create,'.Taxonomy::class)->name('taxonomies.store');
+    Route::patch('taxonomies/{taxonomy}', [TaxonomyController::class, 'update'])
+        ->middleware('can:update,taxonomy')->name('taxonomies.update');
+    Route::delete('taxonomies/{taxonomy}', [TaxonomyController::class, 'destroy'])
+        ->middleware('can:delete,taxonomy')->name('taxonomies.destroy');
+
+    Route::post('taxonomies/{taxonomy}/terms', [TermController::class, 'store'])
+        ->middleware('can:create,'.Term::class)->name('terms.store');
+    Route::put('taxonomies/{taxonomy}/terms/order', [TermController::class, 'reorder'])
+        ->middleware('can:update,taxonomy')->name('terms.reorder');
+    Route::get('terms/{term}', [TermController::class, 'show'])
+        ->middleware('can:view,term')->name('terms.show');
+    Route::patch('terms/{term}', [TermController::class, 'update'])
+        ->middleware('can:update,term')->name('terms.update');
+    Route::delete('terms/{term}', [TermController::class, 'destroy'])
+        ->middleware('can:delete,term')->name('terms.destroy');
 });
 
 /*

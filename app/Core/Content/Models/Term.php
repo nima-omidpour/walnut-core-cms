@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Models;
 
+use App\Core\Seo\HasSeoMeta;
+use App\Core\Seo\Models\SeoMeta;
 use Database\Factories\TermFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -12,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -24,15 +27,34 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $slug unique within its taxonomy
  * @property string|null $description
+ * @property int $position order among its siblings (0 first)
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['taxonomy_id', 'parent_id', 'name', 'slug', 'description'])]
+#[Fillable(['taxonomy_id', 'parent_id', 'name', 'slug', 'description', 'position'])]
 #[UseFactory(TermFactory::class)]
-final class Term extends Model
+final class Term extends Model implements HasSeoMeta
 {
     /** @use HasFactory<TermFactory> */
     use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['position' => 'integer', 'parent_id' => 'integer'];
+    }
+
+    /**
+     * Search engine settings (seo_meta); none until an editor sets one.
+     *
+     * @return MorphOne<SeoMeta, $this>
+     */
+    public function seo(): MorphOne
+    {
+        return $this->morphOne(SeoMeta::class, 'seoable');
+    }
 
     /**
      * @return BelongsTo<Taxonomy, $this>

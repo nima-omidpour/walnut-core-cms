@@ -24,7 +24,7 @@ final class DefaultRoles
     /** Everything about entries, anyone's (Editor and Admin). */
     private const EDITOR_CONTENT = [
         'content.view', 'content.create', 'content.update', 'content.update_any',
-        'content.publish', 'content.delete', 'content.delete_any',
+        'content.publish', 'content.delete', 'content.delete_any', 'content.terms',
     ];
 
     /**

@@ -21,6 +21,8 @@ final class TaxonomyData extends Data
         public string $key,
         public string $name,
         public bool $hierarchical,
+        /** Categories and tags: they can be renamed but not deleted. */
+        public bool $built_in,
         public array $terms,
     ) {}
 
@@ -34,6 +36,7 @@ final class TaxonomyData extends Data
             key: $taxonomy->key,
             name: $taxonomy->name,
             hierarchical: $taxonomy->hierarchical,
+            built_in: $taxonomy->isBuiltIn(),
             terms: array_values($taxonomy->terms->map(fn (Term $term): TaxonomyTermData => TaxonomyTermData::fromModel($term))->all()),
         );
     }

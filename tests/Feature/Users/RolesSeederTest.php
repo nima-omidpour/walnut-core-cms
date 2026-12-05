@@ -36,7 +36,7 @@ it('gives Admin user and role management, and Editor and Author none of it', fun
         ->permissions->pluck('name')->sort()->values()->all();
     $allContent = [
         'content.create', 'content.delete', 'content.delete_any', 'content.publish',
-        'content.update', 'content.update_any', 'content.view',
+        'content.terms', 'content.update', 'content.update_any', 'content.view',
     ];
 
     expect($permissionsOf('Admin'))->toBe([

@@ -8,13 +8,13 @@ One `entries` table holds pages, posts and custom types, so revisions, SEO, slug
 | `entry_fields` (v1: the JSON `fields` column on entries) | entry_id, key, value (JSON) | Custom-type fields |
 | `revisions` | id, entry_id, user_id, snapshot (JSON), created_at | Keep last N per entry (configurable) |
 | `entry_autosaves` | id, entry_id, user_id, title, slug, excerpt, content (JSON), fields (JSON), terms (JSON term ids), timestamps | The editor's autosave of a published or scheduled entry (`AutosaveEntry`), one per entry and user (unique); the live entry stays as it is until the user saves, and that save deletes the saver's copy. Drafts and pending entries autosave into the entry itself. Deleted with the entry or the user |
-| `taxonomies` | id, key (category/tag/custom, unique), name, hierarchical | Built-in category and tag are seeded |
-| `terms` | id, taxonomy_id, parent_id, name, slug, description | Unique (taxonomy_id, slug); nested categories via parent_id; deleted with their taxonomy |
+| `taxonomies` | id, key (category/tag/custom, unique), name, hierarchical | Built-in category and tag are seeded; they can be renamed but not deleted. Custom taxonomies can be created and deleted |
+| `terms` | id, taxonomy_id, parent_id, name, slug, description, position | Unique (taxonomy_id, slug); nested categories via parent_id (only in hierarchical taxonomies; never under itself or its own descendant); `position` orders siblings from 0. Deleting a term moves its children up to its parent; deleted with their taxonomy |
 | `entry_term` | entry_id, term_id | Pivot; primary key (entry_id, term_id), index term_id; rows go with either side |
 | `media` | spatie/medialibrary schema + folder_id, alt, caption | Conversions: thumb, md, lg, WebP |
 | `media_folders` | id, name, parent_id | |
 | `menus` / `menu_items` | menu: id, name, location; item: id, menu_id, parent_id, label, linkable (morph) or url, order | Links to entries keep working when slugs change |
-| `seo_meta` | morph (seoable), title, description, canonical, robots, og_image_id, schema (JSON) | One row per entry or term |
+| `seo_meta` | morph (seoable), title, description, canonical, robots, og_image_id, schema (JSON) | One row per entry or term (unique on the morph). Terms use it since task 1.10 (`SaveSeoMeta`); a row with every field empty is deleted, and it is removed with its owner |
 | `redirects` | id, from_path, to_path, status_code, hits, last_hit_at | Unique from_path; checked before 404 |
 | `not_found_log` | path, hits, last_seen_at | Feeds redirect suggestions |
 | `forms` / `form_submissions` | form: id, name, fields (JSON), settings; submission: form_id, data (JSON), ip, user_agent | |

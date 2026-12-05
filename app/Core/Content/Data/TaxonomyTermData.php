@@ -17,6 +17,8 @@ final class TaxonomyTermData extends Data
         public string $name,
         public string $slug,
         public ?int $parent_id,
+        /** Order among its siblings, 0 first. */
+        public int $position,
     ) {}
 
     public static function fromModel(Term $term): self
@@ -26,6 +28,7 @@ final class TaxonomyTermData extends Data
             name: $term->name,
             slug: $term->slug,
             parent_id: $term->parent_id === null ? null : (int) $term->parent_id,
+            position: (int) $term->position,
         );
     }
 }

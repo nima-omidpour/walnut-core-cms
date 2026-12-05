@@ -26,7 +26,11 @@ use App\Core\Content\Events\EntryRestored;
 use App\Core\Content\Events\EntryTrashed;
 use App\Core\Content\Events\EntryUpdated;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Models\Taxonomy;
+use App\Core\Content\Models\Term;
 use App\Core\Content\Policies\EntryPolicy;
+use App\Core\Content\Policies\TaxonomyPolicy;
+use App\Core\Content\Policies\TermPolicy;
 use App\Core\Content\Support\ContentHtmlSanitizer;
 use App\Core\Modules\PermissionRegistry;
 use Illuminate\Support\Facades\Event;
@@ -77,6 +81,8 @@ final class ContentServiceProvider extends ServiceProvider
         $this->app->make(PermissionRegistry::class)->register('Content', EntryPolicy::PERMISSIONS);
 
         Gate::policy(Entry::class, EntryPolicy::class);
+        Gate::policy(Taxonomy::class, TaxonomyPolicy::class);
+        Gate::policy(Term::class, TermPolicy::class);
 
         // A save, trash or restore clears the entry's rendered HTML (RenderEntryContent).
         Event::listen(

@@ -167,12 +167,19 @@ id: number,
 name: string,
 level: number,
 };
+export type SeoMetaData = {
+title: string | null,
+description: string | null,
+canonical: string | null,
+robots: string | null,
+};
 export type SettingType = 'string' | 'integer' | 'float' | 'boolean' | 'array';
 export type TaxonomyData = {
 id: number,
 key: string,
 name: string,
 hierarchical: boolean,
+built_in: boolean,
 terms: TaxonomyTermData[],
 };
 export type TaxonomyTermData = {
@@ -180,6 +187,17 @@ id: number,
 name: string,
 slug: string,
 parent_id: number | null,
+position: number,
+};
+export type TermData = {
+id: number,
+taxonomy_id: number,
+parent_id: number | null,
+name: string,
+slug: string,
+description: string | null,
+position: number,
+seo: SeoMetaData,
 };
 export type UserData = {
 id: number,

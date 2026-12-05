@@ -1,6 +1,8 @@
 <?php
 
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Models\Taxonomy;
+use App\Core\Content\Models\Term;
 use App\Core\Users\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -79,9 +81,13 @@ it('requires authentication on every route', function () {
  */
 function matrixUri(array $entry, User $subject, Role $role, Entry $content): string
 {
+    // A custom taxonomy, so deleting it is allowed (built-in ones answer 422).
+    $taxonomy = Taxonomy::factory()->hierarchical()->create();
+    $term = Term::factory()->create(['taxonomy_id' => $taxonomy->id]);
+
     return str_replace(
-        ['{user}', '{role}', '{entry}'],
-        [(string) $subject->id, (string) $role->id, (string) $content->id],
+        ['{user}', '{role}', '{entry}', '{taxonomy}', '{term}'],
+        [(string) $subject->id, (string) $role->id, (string) $content->id, (string) $taxonomy->id, (string) $term->id],
         $entry['uri'],
     );
 }

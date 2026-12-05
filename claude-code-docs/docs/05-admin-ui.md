@@ -22,6 +22,7 @@ resources/admin/src/
 2. **Collapsible sidebar** grouped by job (Daily work: dashboard, posts, pages, media; Site appearance: menus, theme; Management: users, roles, settings), plus a Ctrl+K command search to jump anywhere.
 3. **The same layout on every list screen:** filters on top, table, bulk actions, status tabs (Published, Draft, Scheduled).
 4. **Distraction-free editor:** content in the centre; status, publish date, slug, terms, featured image and SEO in a side panel; autosave every 30 seconds with a clear "Saved" indicator.
+4a. **Categories and tags** (`/terms`, needs `content.terms` in the menu; read-only with `content.view`): one tab per taxonomy; terms as a nested list. Rows move by dragging the handle (sideways drag nests or un-nests, kept to what the rows around allow) or with the up, down, indent and outdent buttons, which work from the keyboard; every move saves the whole order at once. A term dialog edits name, slug, description, parent and SEO (title, description, canonical, robots). Built-in taxonomies can only be renamed.
 5. **Action-focused dashboard:** recent drafts, scheduled posts, 404s to fix, site health warnings. No vanity charts.
 6. **RTL and Jalali dates everywhere**, dark mode, full keyboard use.
 

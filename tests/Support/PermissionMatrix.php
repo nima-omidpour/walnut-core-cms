@@ -60,6 +60,14 @@ final class PermissionMatrix
             'admin.api.entries.autosave.destroy' => ['method' => 'DELETE', 'uri' => '/api/admin/v1/entries/{entry}/autosave', 'permission' => 'content.update', 'body' => []],
             'admin.api.entries.preview' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/preview', 'permission' => 'content.view', 'body' => []],
             'admin.api.taxonomies.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/taxonomies', 'permission' => 'content.view', 'body' => []],
+            'admin.api.taxonomies.store' => ['method' => 'POST', 'uri' => '/api/admin/v1/taxonomies', 'permission' => 'content.terms', 'body' => []],
+            'admin.api.taxonomies.update' => ['method' => 'PATCH', 'uri' => '/api/admin/v1/taxonomies/{taxonomy}', 'permission' => 'content.terms', 'body' => []],
+            'admin.api.taxonomies.destroy' => ['method' => 'DELETE', 'uri' => '/api/admin/v1/taxonomies/{taxonomy}', 'permission' => 'content.terms', 'body' => []],
+            'admin.api.terms.store' => ['method' => 'POST', 'uri' => '/api/admin/v1/taxonomies/{taxonomy}/terms', 'permission' => 'content.terms', 'body' => []],
+            'admin.api.terms.reorder' => ['method' => 'PUT', 'uri' => '/api/admin/v1/taxonomies/{taxonomy}/terms/order', 'permission' => 'content.terms', 'body' => []],
+            'admin.api.terms.show' => ['method' => 'GET', 'uri' => '/api/admin/v1/terms/{term}', 'permission' => 'content.view', 'body' => []],
+            'admin.api.terms.update' => ['method' => 'PATCH', 'uri' => '/api/admin/v1/terms/{term}', 'permission' => 'content.terms', 'body' => []],
+            'admin.api.terms.destroy' => ['method' => 'DELETE', 'uri' => '/api/admin/v1/terms/{term}', 'permission' => 'content.terms', 'body' => []],
         ];
     }
 }

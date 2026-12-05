@@ -56,9 +56,10 @@ const taxonomies: TaxonomyData[] = [
         key: 'category',
         name: 'Categories',
         hierarchical: true,
+        built_in: true,
         terms: [
-            { id: 3, name: 'خبر', slug: 'news', parent_id: null },
-            { id: 4, name: 'اقتصاد', slug: 'economy', parent_id: 3 },
+            { id: 3, name: 'خبر', slug: 'news', parent_id: null, position: 0 },
+            { id: 4, name: 'اقتصاد', slug: 'economy', parent_id: 3, position: 0 },
         ],
     },
     {
@@ -66,7 +67,8 @@ const taxonomies: TaxonomyData[] = [
         key: 'tag',
         name: 'Tags',
         hierarchical: false,
-        terms: [{ id: 9, name: 'بیمه', slug: 'insurance', parent_id: null }],
+        built_in: true,
+        terms: [{ id: 9, name: 'بیمه', slug: 'insurance', parent_id: null, position: 0 }],
     },
 ];
 

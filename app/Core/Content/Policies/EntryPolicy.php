@@ -17,6 +17,7 @@ use App\Models\User;
  * - content.delete: trash and restore one's own entries; content.delete_any: anyone's.
  * - content.html: add or change raw HTML blocks (full site control, docs/07; checked by
  *   PrepareEntryContent for each block, not by this policy).
+ * - content.terms: manage taxonomies and their terms (TaxonomyPolicy, TermPolicy).
  *
  * Every check also runs for each entry in a bulk action.
  */
@@ -31,6 +32,7 @@ final class EntryPolicy
         'content.delete',
         'content.delete_any',
         'content.html',
+        'content.terms',
     ];
 
     public function viewAny(User $actor): bool

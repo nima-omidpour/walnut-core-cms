@@ -1,7 +1,15 @@
-import { FileText, LayoutDashboard, Newspaper, Shield, Users, type LucideIcon } from 'lucide-react';
+import {
+    FileText,
+    FolderTree,
+    LayoutDashboard,
+    Newspaper,
+    Shield,
+    Users,
+    type LucideIcon,
+} from 'lucide-react';
 import type { CurrentUserData } from '../../types/generated';
 
-export type NavTarget = '/' | '/posts' | '/pages' | '/users' | '/roles' | '/profile';
+export type NavTarget = '/' | '/posts' | '/pages' | '/terms' | '/users' | '/roles' | '/profile';
 
 export type NavItem = {
     to: NavTarget;
@@ -26,6 +34,7 @@ export const navGroups: NavGroup[] = [
             { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard },
             { to: '/posts', labelKey: 'nav.posts', icon: Newspaper, permission: 'content.view' },
             { to: '/pages', labelKey: 'nav.pages', icon: FileText, permission: 'content.view' },
+            { to: '/terms', labelKey: 'nav.terms', icon: FolderTree, permission: 'content.terms' },
         ],
     },
     {

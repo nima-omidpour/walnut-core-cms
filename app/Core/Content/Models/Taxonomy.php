@@ -34,12 +34,20 @@ final class Taxonomy extends Model
 
     public const TAG = 'tag';
 
+    /** Built-in taxonomies: they can be renamed but never deleted. */
+    public const BUILT_IN = [self::CATEGORY, self::TAG];
+
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return ['hierarchical' => 'boolean'];
+    }
+
+    public function isBuiltIn(): bool
+    {
+        return in_array($this->key, self::BUILT_IN, true);
     }
 
     /**
