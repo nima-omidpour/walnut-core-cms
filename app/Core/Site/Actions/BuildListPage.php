@@ -9,6 +9,8 @@ use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
 use App\Core\Content\Support\EntryUrl;
 use App\Core\I18n\JalaliDate;
+use App\Core\PageCache\PageCache;
+use App\Core\PageCache\PageCacheTags;
 use App\Core\Seo\Actions\BuildSeoPage;
 use App\Core\Seo\SeoPage;
 use App\Core\Site\Support\Breadcrumbs;
@@ -44,6 +46,7 @@ final class BuildListPage
         private readonly SearchPublishedEntries $search,
         private readonly MakeEntryCards $cards,
         private readonly BuildSeoPage $seo,
+        private readonly PageCacheTags $tags,
     ) {}
 
     /**
@@ -190,6 +193,12 @@ final class BuildListPage
      */
     private function page(LengthAwarePaginator $paginator, string $heading, ?string $description, array $breadcrumbs, string $kind = self::LIST, ?Term $term = null): array
     {
+        // The guest page cache keeps a list until an entry or term the public can see changes.
+        $this->tags->add(PageCache::LISTS);
+        if ($term !== null) {
+            $this->tags->add(PageCache::term((int) $term->id));
+        }
+
         $current = $paginator->currentPage();
         // For <title>: later pages say which page they are, so each has its own title.
         $title = $current > 1

@@ -7,6 +7,7 @@ use App\Core\Hooks\HookServiceProvider;
 use App\Core\Media\MediaServiceProvider;
 use App\Core\Modules\ModuleServiceProvider;
 use App\Core\Navigation\NavigationServiceProvider;
+use App\Core\PageCache\PageCacheServiceProvider;
 use App\Core\Redirects\RedirectsServiceProvider;
 use App\Core\Seo\SeoServiceProvider;
 use App\Core\Settings\SettingsServiceProvider;
@@ -26,6 +27,7 @@ return [
     ContentServiceProvider::class,
     MediaServiceProvider::class,
     NavigationServiceProvider::class,
+    PageCacheServiceProvider::class,
     SeoServiceProvider::class,
     RedirectsServiceProvider::class,
     ThemeServiceProvider::class,

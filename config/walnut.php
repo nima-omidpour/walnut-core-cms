@@ -147,6 +147,26 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Guest page cache (task 1.19, docs/07 "Guest page cache")
+    |--------------------------------------------------------------------------
+    |
+    | Whole public pages for visitors who are not signed in. `store` is a cache store from
+    | config/cache.php: the `pages` file store on shared hosting, `redis` on a VPS (with a
+    | noeviction or volatile-* policy, so invalidation times are never evicted). `query` lists
+    | the query parameters that make a different page; all others are ignored. Off by default
+    | in local development, so view changes show at once.
+    |
+    */
+
+    'page_cache' => [
+        'enabled' => (bool) env('PAGE_CACHE_ENABLED', env('APP_ENV', 'production') !== 'local'),
+        'store' => env('PAGE_CACHE_STORE', 'pages'),
+        'ttl' => (int) env('PAGE_CACHE_TTL', 86400),
+        'query' => ['page'],
+    ],
+
     'media' => [
         'disk' => env('MEDIA_DISK', 'media'),
         'max_upload_mb' => (int) env('MEDIA_MAX_UPLOAD_MB', 64),

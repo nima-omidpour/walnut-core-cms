@@ -1,6 +1,8 @@
 <?php
 
+use App\Core\PageCache\Http\Middleware\StartSessionIfResumed;
 use App\Core\Site\Http\Controllers\SiteController;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
 // The React admin is a single-page app: /admin and every deep link under it (/admin/users, ...)
@@ -12,16 +14,27 @@ Route::view('/admin/{path?}', 'admin.shell')->where('path', '.*')->name('admin.s
 // /blog/{slug}; archives use English prefixes and Jalali dates (docs/07). Pages past the end of a
 // list, and anything not published, are 404s. The page route catches every other single segment,
 // so it stays last; EntryUrl::RESERVED_PAGE_SLUGS keeps pages off the prefixes used here.
-Route::middleware('site.maintenance')->controller(SiteController::class)->group(function (): void {
-    Route::get('/', 'home')->name('home');
-    Route::get('/blog', 'blog')->name('site.blog');
-    Route::get('/blog/{slug}', 'post')->name('site.post');
-    Route::get('/category/{slug}', 'category')->name('site.category');
-    Route::get('/tag/{slug}', 'tag')->name('site.tag');
-    Route::get('/author/{id}', 'author')->whereNumber('id')->name('site.author');
-    Route::get('/archive/{year}/{month?}', 'archive')
-        ->where(['year' => '1[3-4][0-9]{2}', 'month' => '0[1-9]|1[0-2]'])
-        ->name('site.archive');
-    Route::get('/search', 'search')->name('site.search');
-    Route::get('/{slug}', 'page')->name('site.page');
-});
+//
+// Guest page cache (task 1.19, docs/07): these GET-only routes start a session only for a
+// visitor who already has one (site.session), so guests get pages without cookies, which
+// site.cache can store. They have no forms that post, so the CSRF middleware is not needed.
+// Search results are never cached.
+Route::middleware(['site.session', 'site.maintenance'])
+    ->withoutMiddleware([...StartSessionIfResumed::SESSION_MIDDLEWARE, PreventRequestForgery::class])
+    ->controller(SiteController::class)
+    ->group(function (): void {
+        Route::get('/search', 'search')->name('site.search');
+
+        Route::middleware('site.cache')->group(function (): void {
+            Route::get('/', 'home')->name('home');
+            Route::get('/blog', 'blog')->name('site.blog');
+            Route::get('/blog/{slug}', 'post')->name('site.post');
+            Route::get('/category/{slug}', 'category')->name('site.category');
+            Route::get('/tag/{slug}', 'tag')->name('site.tag');
+            Route::get('/author/{id}', 'author')->whereNumber('id')->name('site.author');
+            Route::get('/archive/{year}/{month?}', 'archive')
+                ->where(['year' => '1[3-4][0-9]{2}', 'month' => '0[1-9]|1[0-2]'])
+                ->name('site.archive');
+            Route::get('/{slug}', 'page')->name('site.page');
+        });
+    });

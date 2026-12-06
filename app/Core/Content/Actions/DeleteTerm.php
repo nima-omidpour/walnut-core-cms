@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Actions;
 
+use App\Core\Content\Events\TermDeleted;
 use App\Core\Content\Models\Term;
 use App\Core\Content\Support\TermTree;
 use App\Core\Seo\Actions\SaveSeoMeta;
@@ -42,6 +43,8 @@ final class DeleteTerm
 
             $this->seo->forget($term);
             $term->delete();
+
+            TermDeleted::dispatch($term);
         });
     }
 }

@@ -8,6 +8,8 @@ use App\Core\Content\Models\Entry;
 use App\Core\Content\Support\EntryUrl;
 use App\Core\Navigation\Models\Menu;
 use App\Core\Navigation\Models\MenuItem;
+use App\Core\PageCache\PageCache;
+use Illuminate\Database\DatabaseManager;
 
 /**
  * The links of the menu in a theme location, for the `theme.menu_items` filter: nested, in
@@ -53,9 +55,16 @@ final class MenuLinks
         return $this->read[$location] ?? null;
     }
 
+    public function __construct(
+        private readonly PageCache $pages,
+        private readonly DatabaseManager $database,
+    ) {}
+
+    /** A menu changed: forget what was read, and (once saved) every cached page, as all show menus. */
     public function forget(): void
     {
         $this->read = null;
+        $this->database->connection()->afterCommit(fn () => $this->pages->flush());
     }
 
     /**

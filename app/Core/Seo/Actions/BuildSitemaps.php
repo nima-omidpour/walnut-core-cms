@@ -153,6 +153,7 @@ final class BuildSitemaps
 
     /**
      * @param  resource|null  $handle
+     *
      * @param-out null  $handle
      */
     private function close(&$handle): void

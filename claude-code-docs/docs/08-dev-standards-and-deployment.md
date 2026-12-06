@@ -29,7 +29,9 @@ Local (Laravel Sail or Herd), staging (a VPS that mirrors a typical cPanel setup
 | Target | How |
 | --- | --- |
 | cPanel shared hosting | Upload the release zip or use the web installer; document root points to `public/`; cron `* * * * * php artisan schedule:run`; the scheduler runs `queue:work --stop-when-empty --max-time=50` every minute; updates through the in-app updater |
-| VPS | Scripted provisioning (Nginx, PHP-FPM, MySQL, Redis, Supervisor); zero-downtime deploys (Deployer); Redis for cache, queue and sessions; Horizon |
+| VPS | Scripted provisioning (Nginx, PHP-FPM, MySQL, Redis, Supervisor); zero-downtime deploys (Deployer); Redis for cache, queue and sessions (and `PAGE_CACHE_STORE=redis`); Horizon |
+
+Every deploy or theme change ends with `php artisan page-cache:clear` (guest page cache, docs/07).
 
 ## Compatibility matrix tested in CI
 PHP 8.3 and 8.4; MySQL 8 and MariaDB 10.6 / 10.11; GD and Imagick image drivers.

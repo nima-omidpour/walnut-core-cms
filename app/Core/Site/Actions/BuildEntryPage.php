@@ -12,6 +12,8 @@ use App\Core\Content\Models\Entry;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
 use App\Core\Content\Support\EntryUrl;
+use App\Core\PageCache\PageCache;
+use App\Core\PageCache\PageCacheTags;
 use App\Core\Seo\Actions\BuildSeoPage;
 use App\Core\Seo\SeoPage;
 use App\Core\Site\Support\Breadcrumbs;
@@ -33,6 +35,7 @@ final class BuildEntryPage
         private readonly RenderEntryContent $render,
         private readonly MediaResolver $media,
         private readonly BuildSeoPage $seo,
+        private readonly PageCacheTags $tags,
     ) {}
 
     /**
@@ -51,6 +54,9 @@ final class BuildEntryPage
      */
     public function handle(Entry $entry, bool $isFrontPage = false): array
     {
+        // The guest page cache keeps this page until the entry, a parent page or a term it shows changes.
+        $this->tags->add(PageCache::entry((int) $entry->id));
+
         $imageId = MakeEntryCards::featuredImageId($entry);
         $image = $imageId !== null ? ($this->media->images([$imageId])[$imageId] ?? null) : null;
 
@@ -88,6 +94,7 @@ final class BuildEntryPage
             if ($parent === null) {
                 break;
             }
+            $this->tags->add(PageCache::entry((int) $parent->id));
             if ($parent->isPublished()) {
                 $ancestors[] = $parent;
             }
@@ -121,6 +128,7 @@ final class BuildEntryPage
         $tags = [];
         foreach ($terms as $term) {
             /** @var Term $term */
+            $this->tags->add(PageCache::term((int) $term->id));
             $key = $term->getAttribute('taxonomy_key');
             if ($key === Taxonomy::CATEGORY) {
                 $categories[] = ['name' => $term->name, 'url' => TermTrail::url($term, Taxonomy::CATEGORY)];
