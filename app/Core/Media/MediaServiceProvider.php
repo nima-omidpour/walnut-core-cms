@@ -24,8 +24,9 @@ final class MediaServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // Replaces the content module's NullMediaResolver.
-        $this->app->bind(MediaResolver::class, LibraryMediaResolver::class);
+        // Replaces the content module's NullMediaResolver. Scoped: it remembers the images it
+        // looked up for one request or queued job.
+        $this->app->scoped(MediaResolver::class, LibraryMediaResolver::class);
     }
 
     public function boot(): void

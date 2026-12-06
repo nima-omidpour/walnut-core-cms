@@ -33,6 +33,24 @@ final class Pagination
     }
 
     /**
+     * A stable order for equal values, so pages never overlap: the id last, in the same
+     * direction as the first sort. Mixed directions (`updated_at desc, id asc`) stop MySQL from
+     * reading the order from an index on the sort column (whose entries end with the id), and
+     * every page then sorts the whole table (task 2.4).
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  QueryBuilder<TModel>  $query
+     */
+    public static function orderByIdLikeSort(QueryBuilder $query, Request $request, string $defaultSort): void
+    {
+        $sort = $request->query('sort');
+        $first = is_string($sort) && $sort !== '' ? explode(',', $sort)[0] : $defaultSort;
+
+        $query->getEloquentBuilder()->orderBy('id', str_starts_with($first, '-') ? 'desc' : 'asc');
+    }
+
+    /**
      * @template TModel of \Illuminate\Database\Eloquent\Model
      *
      * @param  Builder|QueryBuilder<TModel>  $query

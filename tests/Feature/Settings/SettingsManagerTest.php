@@ -135,11 +135,11 @@ it('caches a group and reads it with a single query', function () {
 it('clears the cache when settings are updated', function () {
     settings()->update('mail', ['port' => 587]);
     expect(settings()->get('mail', 'port'))->toBe(587)
-        ->and(Cache::has('walnut.settings.mail'))->toBeTrue();
+        ->and(Cache::has(SettingsManager::CACHE_KEY))->toBeTrue();
 
     settings()->update('mail', ['port' => 2525]);
 
-    expect(Cache::has('walnut.settings.mail'))->toBeFalse()
+    expect(Cache::has(SettingsManager::CACHE_KEY))->toBeFalse()
         ->and(settings()->get('mail', 'port'))->toBe(2525);
 });
 
@@ -149,7 +149,7 @@ it('keeps the cache when an update changes nothing', function () {
 
     settings()->update('mail', ['port' => 587]);
 
-    expect(Cache::has('walnut.settings.mail'))->toBeTrue();
+    expect(Cache::has(SettingsManager::CACHE_KEY))->toBeTrue();
 });
 
 it('stores secrets encrypted and never shows them publicly', function () {

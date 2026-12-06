@@ -23,6 +23,20 @@
 
 How: guest full-page cache invalidated by events, `php artisan optimize` in deploy, OPcache, indexed queries, queued image conversions.
 
+**Measured (task 2.4)** with `scripts/perf/run.sh` against 10,000 posts, 300 pages, 250 terms and 500 images (SQLite, OPcache, no `php artisan optimize`, a development machine; a shared host is a few times slower):
+
+| Metric | Result |
+| --- | --- |
+| Queries per public page | 10–14 with an empty cache, 7–10 warm; no query repeated per item. A guest page-cache hit costs 1 |
+| Uncached page TTFB (HTTP) | about 20–28 ms median |
+| Cached page TTFB (HTTP, `X-Page-Cache: HIT`) | about 10 ms median |
+| Admin list API, 10,000 entries | 25–55 ms (9–13 queries) |
+| Lighthouse mobile, default theme | performance 100 on home, post, page and category; accessibility and best practices 100 |
+
+What the pass changed: settings are cached as one entry for all groups (one cache read per request, one query when empty; before, one read, query and write per group); an entry's content images are loaded in one query before rendering, and the media resolver remembers images for the request (before, one query per image block); new indexes on `entries` (public lists, the scheduler, the admin list) and `media`; list tie-breaks follow the sort direction so MySQL can read the order from the index; the first card image on list pages is not lazy-loaded (it is usually the largest element on screen). Models are strict outside production, so lazy loading (N+1) throws in development and in every test.
+
+Re-run: `scripts/perf/run.sh seed`, then `measure`, `measure --cold`, `PAGE_CACHE=true scripts/perf/run.sh measure`, `dump <uri>` or `ttfb`. It uses its own SQLite file and storage folder and refuses to run against any other database.
+
 ## Security
 
 Every point below is an acceptance criterion. A task that touches one of these areas is not done until its points hold and are covered by tests.

@@ -13,24 +13,42 @@ use App\Core\Media\Models\MediaLibrary;
  * Finds images for image and gallery blocks (one query for all ids). The default source is the
  * large WebP copy once it exists, otherwise the re-encoded original; the srcset lists the WebP
  * copies made so far, so a page works before the queue has run and improves after.
+ *
+ * Bound per request or queued job (scoped) and remembers what it looked up, found or not, so
+ * blocks that each ask for their own image after RenderEntryContent asked for all of them cost
+ * no further queries (task 2.4).
  */
 final class LibraryMediaResolver implements MediaResolver
 {
+    /** @var array<int, MediaImage|null> */
+    private array $resolved = [];
+
     public function images(array $ids): array
     {
-        if ($ids === []) {
-            return [];
+        $ids = array_values(array_unique($ids));
+        $missing = array_values(array_filter($ids, fn (int $id): bool => ! array_key_exists($id, $this->resolved)));
+
+        if ($missing !== []) {
+            foreach ($missing as $id) {
+                $this->resolved[$id] = null;
+            }
+
+            $found = Media::query()
+                ->where('collection_name', MediaLibrary::COLLECTION)
+                ->whereIn('id', $missing)
+                ->where('mime_type', 'like', 'image/%')
+                ->get();
+
+            foreach ($found as $media) {
+                $this->resolved[(int) $media->id] = $this->image($media);
+            }
         }
 
-        $found = Media::query()
-            ->where('collection_name', MediaLibrary::COLLECTION)
-            ->whereIn('id', array_values(array_unique($ids)))
-            ->where('mime_type', 'like', 'image/%')
-            ->get();
-
         $images = [];
-        foreach ($found as $media) {
-            $images[(int) $media->id] = $this->image($media);
+        foreach ($ids as $id) {
+            if ($this->resolved[$id] !== null) {
+                $images[$id] = $this->resolved[$id];
+            }
         }
 
         return $images;

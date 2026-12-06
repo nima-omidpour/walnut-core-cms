@@ -20,8 +20,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Outside production: no lazy loading (N+1), no silently discarded attributes,
-        // no access to attributes that were not loaded (docs/07 "Mass assignment").
+        // Outside production, so also in every test (APP_ENV=testing): no lazy loading (an N+1
+        // query throws instead of passing unnoticed, task 2.4), no silently discarded
+        // attributes, no access to attributes that were not loaded (docs/07 "Mass assignment").
         Model::shouldBeStrict(! $this->app->isProduction());
     }
 }

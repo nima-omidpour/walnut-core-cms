@@ -7,6 +7,7 @@ namespace App\Core\Content\Actions;
 use App\Core\Content\Blocks\BlockRegistry;
 use App\Core\Content\Blocks\BlockRenderer;
 use App\Core\Content\Blocks\BlockType;
+use App\Core\Content\Blocks\Media\MediaResolver;
 use App\Core\Content\Models\Entry;
 use App\Core\Themes\ThemeManager;
 use App\Core\Themes\ThemeManifest;
@@ -33,6 +34,7 @@ final class RenderEntryContent
         private readonly Cache $cache,
         private readonly ThemeManager $themes,
         private readonly BlockRegistry $registry,
+        private readonly MediaResolver $media,
     ) {}
 
     public function handle(Entry $entry): HtmlString
@@ -45,7 +47,13 @@ final class RenderEntryContent
             return new HtmlString($cached['html']);
         }
 
-        $html = $this->renderer->render($entry->content ?? [])->toHtml();
+        $content = $entry->content ?? [];
+
+        // Every image of every block in one query; the blocks then find theirs in the
+        // resolver's memory instead of each asking the database (task 2.4).
+        $this->media->images(self::mediaIds($content));
+
+        $html = $this->renderer->render($content)->toHtml();
         $this->cache->put($key, ['fingerprint' => $fingerprint, 'html' => $html], (int) config('walnut.render_cache_ttl', 86400));
 
         return new HtmlString($html);
@@ -59,6 +67,31 @@ final class RenderEntryContent
     public static function key(int $entryId): string
     {
         return self::KEY_PREFIX.$entryId;
+    }
+
+    /**
+     * Every `media_id` in the blocks' attributes, at any depth (an image block's own id, the
+     * items of a gallery, blocks nested in columns). Blocks that hold a media library image use
+     * this field name.
+     *
+     * @return list<int>
+     */
+    public static function mediaIds(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $ids = [];
+        foreach ($value as $key => $item) {
+            if ($key === 'media_id' && is_int($item) && $item > 0) {
+                $ids[] = $item;
+            } elseif (is_array($item)) {
+                array_push($ids, ...self::mediaIds($item));
+            }
+        }
+
+        return array_values(array_unique($ids));
     }
 
     private function fingerprint(Entry $entry): string

@@ -88,8 +88,7 @@ final class MediaController
             ->defaultSort('-created_at')
             ->allowedIncludes();
 
-        // A stable order for equal values, so pages never overlap.
-        $query->getEloquentBuilder()->orderBy('id');
+        Pagination::orderByIdLikeSort($query, $request, '-created_at');
 
         return MediaResource::collection(Pagination::paginate($query, $request));
     }

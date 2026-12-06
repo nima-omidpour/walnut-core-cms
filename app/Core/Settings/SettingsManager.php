@@ -20,7 +20,8 @@ use JsonException;
  *
  * - Values are validated and cast according to the group's definitions; unset settings return
  *   their default.
- * - Each group is cached as a whole and the cache entry is cleared whenever the group changes.
+ * - All groups are cached together in one entry (the table is small and most pages read several
+ *   groups), which is cleared whenever any group changes.
  * - Secret settings are stored encrypted and never returned by {@see publicValues()}. Updating a
  *   secret with null keeps the stored value; updating it with an empty string clears it.
  */
@@ -28,15 +29,16 @@ final class SettingsManager
 {
     public const MASK = '••••';
 
-    private const CACHE_PREFIX = 'walnut.settings.';
+    /** Every group's stored rows, in one cache entry (one cache read per request). */
+    public const CACHE_KEY = 'walnut.settings';
 
     /**
-     * Groups already read in this request or job (the manager is scoped), so a page that reads
-     * many settings asks the cache store once per group.
+     * The stored rows of every group, once read in this request or job (the manager is scoped),
+     * so a page that reads many settings asks the cache store once. Null until first read.
      *
-     * @var array<string, array<string, array{value: string|null, is_secret: bool}>>
+     * @var array<string, array<string, array{value: string|null, is_secret: bool}>>|null
      */
-    private array $loaded = [];
+    private ?array $loaded = null;
 
     public function __construct(
         private readonly SettingsRegistry $registry,
@@ -177,12 +179,13 @@ final class SettingsManager
     }
 
     /**
-     * Clears the cached copy of a group.
+     * Clears the cached settings after a group changed. All groups share one cache entry, so
+     * the next read loads every group again (one small query).
      */
     public function forget(string $group): void
     {
-        unset($this->loaded[$group]);
-        $this->cache->forget(self::CACHE_PREFIX.$group);
+        $this->loaded = null;
+        $this->cache->forget(self::CACHE_KEY);
     }
 
     /**
@@ -192,23 +195,24 @@ final class SettingsManager
      */
     private function storedRows(string $group): array
     {
-        if (isset($this->loaded[$group])) {
-            return $this->loaded[$group];
+        if ($this->loaded === null) {
+            /** @var array<string, array<string, array{value: string|null, is_secret: bool}>> $all */
+            $all = $this->cache->rememberForever(self::CACHE_KEY, function (): array {
+                $groups = [];
+                foreach (SettingRecord::query()->get() as $record) {
+                    $groups[$record->group][$record->key] = [
+                        'value' => $record->getRawOriginal('value'),
+                        'is_secret' => $record->is_secret,
+                    ];
+                }
+
+                return $groups;
+            });
+
+            $this->loaded = $all;
         }
 
-        /** @var array<string, array{value: string|null, is_secret: bool}> $rows */
-        $rows = $this->cache->rememberForever(
-            self::CACHE_PREFIX.$group,
-            fn (): array => SettingRecord::query()
-                ->where('group', $group)
-                ->get()
-                ->mapWithKeys(fn (SettingRecord $record): array => [
-                    $record->key => ['value' => $record->getRawOriginal('value'), 'is_secret' => $record->is_secret],
-                ])
-                ->all(),
-        );
-
-        return $this->loaded[$group] = $rows;
+        return $this->loaded[$group] ?? [];
     }
 
     private function encode(SettingDefinition $definition, mixed $value): string

@@ -77,8 +77,7 @@ final class EntryController
             // Author and terms are always included; any `include` is unknown and rejected.
             ->allowedIncludes();
 
-        // A stable order for equal values, so pages never overlap.
-        $query->getEloquentBuilder()->orderBy('id');
+        Pagination::orderByIdLikeSort($query, $request, '-updated_at');
 
         return EntrySummaryResource::collection(Pagination::paginate($query, $request));
     }

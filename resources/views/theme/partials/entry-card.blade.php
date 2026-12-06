@@ -2,7 +2,7 @@
 <article class="entry-card">
     @if ($card->image !== null)
         <a class="entry-card__image" href="{{ $card->url }}" tabindex="-1" aria-hidden="true">
-            <img src="{{ $card->image->url }}"@if ($card->image->srcset) srcset="{{ $card->image->srcset }}" sizes="(min-width: 48rem) 16rem, 100vw"@endif @if ($card->image->width && $card->image->height) width="{{ $card->image->width }}" height="{{ $card->image->height }}"@endif alt="" loading="lazy" decoding="async">
+            <img src="{{ $card->image->url }}"@if ($card->image->srcset) srcset="{{ $card->image->srcset }}" sizes="(min-width: 48rem) 16rem, 100vw"@endif @if ($card->image->width && $card->image->height) width="{{ $card->image->width }}" height="{{ $card->image->height }}"@endif alt=""@if ($eager ?? false) fetchpriority="high"@else loading="lazy"@endif decoding="async">
         </a>
     @endif
     <div class="entry-card__body">
