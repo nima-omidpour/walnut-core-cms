@@ -33,6 +33,8 @@ Local (Laravel Sail or Herd), staging (a VPS that mirrors a typical cPanel setup
 
 Every deploy or theme change ends with `php artisan page-cache:clear` (guest page cache, docs/07).
 
+**Web installer (ADR 0009):** after uploading, open the site; it redirects to `/install`. Copy the setup token from `storage/app/install-token.txt` (cPanel File Manager), then follow the steps. Afterwards `/install` answers 404. A site set up by hand (development, SSH) runs `php artisan installer:lock` once instead; `composer setup` already does.
+
 ## Compatibility matrix tested in CI
 PHP 8.3 and 8.4; MySQL 8 and MariaDB 10.6 / 10.11; GD and Imagick image drivers.
 

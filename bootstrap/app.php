@@ -4,6 +4,7 @@ use App\Core\Api\Exceptions\ApiExceptionRenderer;
 use App\Core\Auth\Http\Middleware\EnforceSessionTimeouts;
 use App\Core\Auth\Http\Middleware\RequirePasswordConfirmation;
 use App\Core\Auth\Http\Middleware\TrustConfiguredProxies;
+use App\Core\Installer\Http\Middleware\RedirectToInstaller;
 use App\Core\Site\Http\Middleware\ShowMaintenancePage;
 use App\Core\Site\Http\NotFoundPage;
 use Illuminate\Foundation\Application;
@@ -20,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Until the site is installed, pages go to /install and the API answers 503 (task 2.1).
+        $middleware->prepend(RedirectToInstaller::class);
+
         // Sanctum SPA cookie auth for /api routes called from the site's own host.
         $middleware->statefulApi();
 

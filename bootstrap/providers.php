@@ -5,6 +5,7 @@ use App\Core\Auth\AuthServiceProvider;
 use App\Core\Content\ContentServiceProvider;
 use App\Core\Dashboard\DashboardServiceProvider;
 use App\Core\Hooks\HookServiceProvider;
+use App\Core\Installer\InstallerServiceProvider;
 use App\Core\Media\MediaServiceProvider;
 use App\Core\Modules\ModuleServiceProvider;
 use App\Core\Navigation\NavigationServiceProvider;
@@ -18,6 +19,8 @@ use App\Providers\AppServiceProvider;
 use App\Providers\TypeScriptTransformerServiceProvider;
 
 return [
+    // First: until the site is installed it supplies the settings a fresh upload lacks.
+    InstallerServiceProvider::class,
     AppServiceProvider::class,
     HookServiceProvider::class,
     SettingsServiceProvider::class,

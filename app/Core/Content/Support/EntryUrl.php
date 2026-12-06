@@ -27,7 +27,7 @@ final class EntryUrl
      */
     public const RESERVED_PAGE_SLUGS = [
         'admin', 'api', 'archive', 'author', 'blog', 'build', 'category', 'docs', 'favicon',
-        'feed', 'login', 'logout', 'media', 'page', 'preview', 'robots', 'sanctum', 'search',
+        'feed', 'install', 'login', 'logout', 'media', 'page', 'preview', 'robots', 'sanctum', 'search',
         'sitemap', 'storage', 'tag', 'themes', 'up', 'vendor',
     ];
 
