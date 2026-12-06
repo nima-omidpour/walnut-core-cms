@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { typeLabel } from '../content-types/api';
 import { useDirection } from '../../components/direction-provider';
 import { Button } from '../../components/ui/button';
 import { displayDigits } from '../../lib/digits';
@@ -209,7 +210,7 @@ function MenuRow({
             ? item.url
             : item.entry === null
               ? t('menus.item.entryDeleted')
-              : `${t(`menus.item.types.${item.entry.type}`)}: ${item.entry.title}`;
+              : `${t(`menus.item.types.${item.entry.type}`, { defaultValue: typeLabel(item.entry.type) })}: ${item.entry.title}`;
 
     return (
         <li

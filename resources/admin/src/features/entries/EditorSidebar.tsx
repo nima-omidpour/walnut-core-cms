@@ -15,11 +15,19 @@ import {
     SelectValue,
 } from '../../components/ui/select';
 import { displayDigits, formatNumber } from '../../lib/digits';
-import { atTimeOfDay, formatDate, timeOfDay } from '../../lib/jalali';
+import { NumberInput } from '../../components/ui/number-input';
+import { atTimeOfDay, DISPLAY_TIME_ZONE, formatDate, timeOfDay } from '../../lib/jalali';
 import { isHttpUrl } from '../../lib/safe-url';
 import { siteName } from '../../lib/site';
-import type { EntryData, EntryType, TaxonomyData, TaxonomyTermData } from '../../types/generated';
+import type {
+    ContentFieldData,
+    ContentTypeData,
+    EntryData,
+    TaxonomyData,
+    TaxonomyTermData,
+} from '../../types/generated';
 import type { MediaSource } from '../blocks/context';
+import { allowsTaxonomy, type EntryType } from '../content-types/api';
 import { EntryStatusBadge } from './EntryStatusBadge';
 import { DEFAULT_ROBOTS, ROBOTS, type EntryFormValues } from './form';
 import { publicPath } from './public-path';
@@ -38,12 +46,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 /**
  * The editor's side panel (docs/05): publish (status and the Jalali date and time in Tehran),
- * URL slug with the full address, categories and tags, featured image, search engines and sharing
- * (Google preview and SEO fields), and "move to trash". Every field is bound to the editor form.
+ * URL slug with the full address, the content type's own fields and template (task 3.2), the
+ * taxonomies the type uses, featured image, search engines and sharing (Google preview and SEO
+ * fields), and "move to trash". Every field is bound to the editor form.
  */
 export function EditorSidebar({
     entry,
-    type,
+    contentType,
     taxonomies,
     canPublish,
     readOnly,
@@ -52,7 +61,7 @@ export function EditorSidebar({
     onTrash,
 }: {
     entry: EntryData | null;
-    type: EntryType;
+    contentType: ContentTypeData;
     taxonomies: TaxonomyData[];
     canPublish: boolean;
     readOnly: boolean;
@@ -63,6 +72,7 @@ export function EditorSidebar({
     const { t } = useTranslation();
     const status = entry?.status ?? 'new';
     const dateEditable = canPublish && !readOnly && status !== 'published';
+    const type = contentType.name;
 
     return (
         <div className="divide-y-0">
@@ -86,24 +96,52 @@ export function EditorSidebar({
                 <SlugField type={type} readOnly={readOnly} />
             </Section>
 
-            {taxonomies.map((taxonomy) => (
-                <Section key={taxonomy.id} title={taxonomyLabel(taxonomy, t)}>
-                    <TermPicker taxonomy={taxonomy} readOnly={readOnly} />
+            {contentType.fields.length > 0 && (
+                <Section title={t('editor.sidebar.details')}>
+                    {contentType.fields.map((field) => (
+                        <CustomField
+                            key={field.name}
+                            field={field}
+                            media={media}
+                            readOnly={readOnly}
+                        />
+                    ))}
                 </Section>
-            ))}
+            )}
 
-            <Section title={t('editor.sidebar.featuredImage')}>
-                <ImageIdField
-                    name="featured_image"
-                    media={media}
-                    readOnly={readOnly}
-                    chooseLabel={t('editor.sidebar.chooseImage')}
-                    removeLabel={t('editor.sidebar.removeImage')}
-                />
-            </Section>
+            {contentType.templates.length > 0 && (
+                <Section title={t('editor.sidebar.template')}>
+                    <TemplateField templates={contentType.templates} readOnly={readOnly} />
+                </Section>
+            )}
+
+            {taxonomies
+                .filter((taxonomy) => allowsTaxonomy(contentType, taxonomy.key))
+                .map((taxonomy) => (
+                    <Section key={taxonomy.id} title={taxonomyLabel(taxonomy, t)}>
+                        <TermPicker taxonomy={taxonomy} readOnly={readOnly} />
+                    </Section>
+                ))}
+
+            {contentType.featured_image && (
+                <Section title={t('editor.sidebar.featuredImage')}>
+                    <ImageIdField
+                        name="featured_image"
+                        media={media}
+                        readOnly={readOnly}
+                        chooseLabel={t('editor.sidebar.chooseImage')}
+                        removeLabel={t('editor.sidebar.removeImage')}
+                    />
+                </Section>
+            )}
 
             <Section title={t('editor.sidebar.search')}>
-                <SeoPanel type={type} media={media} readOnly={readOnly} />
+                <SeoPanel
+                    type={type}
+                    showExcerpt={contentType.excerpt}
+                    media={media}
+                    readOnly={readOnly}
+                />
             </Section>
 
             {entry !== null && entry.abilities.delete && entry.deleted_at === null && (
@@ -299,9 +337,236 @@ function TermPicker({ taxonomy, readOnly }: { taxonomy: TaxonomyData; readOnly: 
     );
 }
 
+/** The select's value for "none"; Radix selects cannot hold an empty string. */
+const NONE = '__none';
+
+/** `Y-m-d` (how date fields are stored) as an instant inside that day in Tehran. */
+function dayToInstant(value: unknown): string | null {
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ? `${value}T12:00:00Z`
+        : null;
+}
+
+const dayFormat = new Intl.DateTimeFormat('en-CA', {
+    timeZone: DISPLAY_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+});
+
+/** The Tehran day of an instant, as `Y-m-d`. */
+function instantToDay(value: string | null): string | null {
+    return value === null ? null : dayFormat.format(new Date(value));
+}
+
 /**
- * An image kept as a media id: the featured image (`fields.featured_image`) or the social
- * sharing image (`seo.og_image_id`). Choosing one needs the media library; without access to it
+ * One field the content type declares (task 3.2), bound to `fields.<name>`. The server checks
+ * every value and requires the required ones when the entry is published or scheduled.
+ */
+function CustomField({
+    field,
+    media,
+    readOnly,
+}: {
+    field: ContentFieldData;
+    media: MediaSource | null;
+    readOnly: boolean;
+}) {
+    const { t } = useTranslation();
+    const name = `fields.${field.name}` as const;
+    const common = {
+        name,
+        label: field.label,
+        required: field.required,
+        description: field.help ?? undefined,
+    };
+
+    switch (field.type) {
+        case 'textarea':
+            return (
+                <FormField {...common}>
+                    {({ value, ...rest }) => (
+                        <textarea
+                            {...rest}
+                            rows={4}
+                            dir="auto"
+                            maxLength={field.max ?? undefined}
+                            disabled={readOnly}
+                            className={textareaClass}
+                            value={typeof value === 'string' ? value : ''}
+                        />
+                    )}
+                </FormField>
+            );
+        case 'number':
+            return (
+                <FormField {...common}>
+                    {({ value, onChange, onBlur, id, ...aria }) => (
+                        <NumberInput
+                            id={id}
+                            onBlur={onBlur}
+                            allowDecimal={field.decimals}
+                            disabled={readOnly}
+                            value={
+                                typeof value === 'number'
+                                    ? String(value)
+                                    : typeof value === 'string'
+                                      ? value
+                                      : ''
+                            }
+                            onValueChange={onChange}
+                            aria-invalid={aria['aria-invalid']}
+                            aria-describedby={aria['aria-describedby']}
+                        />
+                    )}
+                </FormField>
+            );
+        case 'boolean':
+            return (
+                <FormField {...common}>
+                    {({ value, onChange, onBlur, name: inputName, id, ...aria }) => (
+                        <Checkbox
+                            id={id}
+                            name={inputName}
+                            onBlur={onBlur}
+                            disabled={readOnly}
+                            checked={value === true}
+                            onChange={(event) => onChange(event.target.checked)}
+                            aria-invalid={aria['aria-invalid']}
+                            aria-describedby={aria['aria-describedby']}
+                        />
+                    )}
+                </FormField>
+            );
+        case 'select':
+            return (
+                <FormField {...common}>
+                    {({ value, onChange, onBlur, name: inputName, id, ...aria }) => (
+                        <Select
+                            name={inputName}
+                            disabled={readOnly}
+                            value={typeof value === 'string' && value !== '' ? value : NONE}
+                            onValueChange={(next) => onChange(next === NONE ? null : next)}
+                        >
+                            <SelectTrigger
+                                id={id}
+                                onBlur={onBlur}
+                                aria-invalid={aria['aria-invalid']}
+                                aria-describedby={aria['aria-describedby']}
+                            >
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value={NONE}>{t('editor.sidebar.noValue')}</SelectItem>
+                                {(field.options ?? []).map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    )}
+                </FormField>
+            );
+        case 'date':
+            return (
+                <FormField {...common}>
+                    {({ value, onChange, id }) => (
+                        <JalaliDatePicker
+                            id={id}
+                            aria-label={field.label}
+                            value={dayToInstant(value)}
+                            onChange={(next) => onChange(instantToDay(next))}
+                        />
+                    )}
+                </FormField>
+            );
+        case 'media':
+            return (
+                <div className="space-y-2">
+                    <span className="block text-sm font-medium">
+                        {field.label}
+                        {field.required && (
+                            <span aria-hidden="true" className="ms-1 text-destructive">
+                                *
+                            </span>
+                        )}
+                    </span>
+                    <ImageIdField
+                        name={name}
+                        media={media}
+                        readOnly={readOnly}
+                        chooseLabel={t('editor.sidebar.chooseImage')}
+                        removeLabel={t('editor.sidebar.removeImage')}
+                    />
+                    {field.help !== null && (
+                        <p className="text-xs text-muted-foreground">{field.help}</p>
+                    )}
+                </div>
+            );
+        default:
+            // text and url
+            return (
+                <FormField {...common}>
+                    {({ value, ...rest }) => (
+                        <Input
+                            {...rest}
+                            dir={field.type === 'url' ? 'ltr' : 'auto'}
+                            inputMode={field.type === 'url' ? 'url' : undefined}
+                            placeholder={field.type === 'url' ? 'https://' : undefined}
+                            maxLength={field.max ?? undefined}
+                            disabled={readOnly}
+                            value={typeof value === 'string' ? value : ''}
+                        />
+                    )}
+                </FormField>
+            );
+    }
+}
+
+/** The theme template, from the ones the content type offers; "default" stores none. */
+function TemplateField({
+    templates,
+    readOnly,
+}: {
+    templates: ContentTypeData['templates'];
+    readOnly: boolean;
+}) {
+    const { t } = useTranslation();
+    return (
+        <FormField name="template" label={t('editor.sidebar.templateLabel')}>
+            {({ value, onChange, onBlur, name, id, ...aria }) => (
+                <Select
+                    name={name}
+                    disabled={readOnly}
+                    value={typeof value === 'string' && value !== '' ? value : NONE}
+                    onValueChange={(next) => onChange(next === NONE ? '' : next)}
+                >
+                    <SelectTrigger
+                        id={id}
+                        onBlur={onBlur}
+                        aria-invalid={aria['aria-invalid']}
+                        aria-describedby={aria['aria-describedby']}
+                    >
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value={NONE}>{t('editor.sidebar.defaultTemplate')}</SelectItem>
+                        {templates.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                                {option.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            )}
+        </FormField>
+    );
+}
+
+/**
+ * An image kept as a media id: the featured image (`fields.featured_image`), an image field of
+ * the content type (`fields.<name>`) or the social sharing image (`seo.og_image_id`). Choosing one needs the media library; without access to it
  * the button says it is not available.
  */
 function ImageIdField({
@@ -311,7 +576,7 @@ function ImageIdField({
     chooseLabel,
     removeLabel,
 }: {
-    name: 'featured_image' | 'seo.og_image_id';
+    name: 'featured_image' | 'seo.og_image_id' | `fields.${string}`;
     media: MediaSource | null;
     readOnly: boolean;
     chooseLabel: string;
@@ -325,7 +590,8 @@ function ImageIdField({
             control={control}
             name={name}
             render={({ field }) => {
-                const id = field.value ?? null;
+                const raw: unknown = field.value;
+                const id = typeof raw === 'number' && Number.isInteger(raw) && raw > 0 ? raw : null;
                 const thumbnail = id === null ? null : (media?.thumbnail?.(id) ?? null);
                 const choose = async () => {
                     if (media === null) {
@@ -400,10 +666,13 @@ const DESCRIPTION_LIMIT = 160;
  */
 function SeoPanel({
     type,
+    showExcerpt,
     media,
     readOnly,
 }: {
     type: EntryType;
+    /** Whether the content type has a summary (task 3.2). */
+    showExcerpt: boolean;
     media: MediaSource | null;
     readOnly: boolean;
 }) {
@@ -459,23 +728,25 @@ function SeoPanel({
                     {t('editor.seo.noindexNote')}
                 </p>
             )}
-            <FormField
-                name="excerpt"
-                label={t('editor.sidebar.excerpt')}
-                description={t('editor.sidebar.excerptHint', {
-                    shown: formatNumber(excerpt.length, i18n.language),
-                })}
-            >
-                {({ value, ...field }) => (
-                    <textarea
-                        {...field}
-                        rows={3}
-                        disabled={readOnly}
-                        className={textareaClass}
-                        value={typeof value === 'string' ? value : ''}
-                    />
-                )}
-            </FormField>
+            {showExcerpt && (
+                <FormField
+                    name="excerpt"
+                    label={t('editor.sidebar.excerpt')}
+                    description={t('editor.sidebar.excerptHint', {
+                        shown: formatNumber(excerpt.length, i18n.language),
+                    })}
+                >
+                    {({ value, ...field }) => (
+                        <textarea
+                            {...field}
+                            rows={3}
+                            disabled={readOnly}
+                            className={textareaClass}
+                            value={typeof value === 'string' ? value : ''}
+                        />
+                    )}
+                </FormField>
+            )}
             <FormField
                 name="seo.title"
                 label={t('editor.seo.title')}

@@ -17,5 +17,5 @@ Task 1.1 creates the tables every later content task builds on: entries (pages, 
 
 ## Consequences
 - The TypeScript types now include `EntryType`, `EntryStatus` and `Locale` (generated from the enums).
-- A custom type registry will change how `type` is cast; the column already accepts any string up to 50 characters.
+- A custom type registry will change how `type` is cast; the column already accepts any string up to 50 characters. (Done in task 3.2: ADR 0012 replaces the `EntryType` enum with `ContentTypeRegistry`.)
 - Revisions, SEO metadata and menus add their own tables later and point at `entries`.

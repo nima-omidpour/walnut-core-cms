@@ -32,6 +32,7 @@ use App\Core\Content\Policies\EntryPolicy;
 use App\Core\Content\Policies\TaxonomyPolicy;
 use App\Core\Content\Policies\TermPolicy;
 use App\Core\Content\Support\ContentHtmlSanitizer;
+use App\Core\Content\Types\ContentTypeRegistry;
 use App\Core\Modules\PermissionRegistry;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -70,6 +71,9 @@ final class ContentServiceProvider extends ServiceProvider
 
             return $registry;
         });
+
+        // Page and post, plus the types modules register in their own providers (task 3.2).
+        $this->app->singleton(ContentTypeRegistry::class);
 
         // Images are found through the media library once it exists (task 1.11 binds its own).
         $this->app->bindIf(MediaResolver::class, NullMediaResolver::class);

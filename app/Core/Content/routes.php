@@ -3,6 +3,7 @@
 use App\Core\Api\AdminApi;
 use App\Core\Content\Actions\CreateEntryPreviewLink;
 use App\Core\Content\Http\Controllers\BlockTypeController;
+use App\Core\Content\Http\Controllers\ContentTypeController;
 use App\Core\Content\Http\Controllers\EntryAutosaveController;
 use App\Core\Content\Http\Controllers\EntryController;
 use App\Core\Content\Http\Controllers\EntryPreviewController;
@@ -26,6 +27,10 @@ AdminApi::routes(function (): void {
     // The block types the editor can use (ADR 0007); anyone who can read entries may list them.
     Route::get('blocks', BlockTypeController::class)
         ->middleware('can:viewAny,'.Entry::class)->name('blocks.index');
+
+    // The content types (task 3.2): page, post and the ones enabled modules declare.
+    Route::get('content-types', ContentTypeController::class)
+        ->middleware('can:viewAny,'.Entry::class)->name('content-types.index');
 
     Route::get('entries', [EntryController::class, 'index'])
         ->middleware('can:viewAny,'.Entry::class)->name('entries.index');

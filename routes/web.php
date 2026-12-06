@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Route;
 Route::view('/admin/{path?}', 'admin.shell')->where('path', '.*')->name('admin.shell');
 
 // The public site (task 1.15), rendered by the active theme. Pages are flat at /{slug}, posts at
-// /blog/{slug}; archives use English prefixes and Jalali dates (docs/07). Pages past the end of a
+// /blog/{slug}, custom content types at /{prefix}/{slug}; archives use English prefixes and
+// Jalali dates (docs/07). Pages past the end of a
 // list, and anything not published, are 404s. The page route catches every other single segment,
 // so it stays last; EntryUrl::RESERVED_PAGE_SLUGS keeps pages off the prefixes used here.
 //
@@ -35,6 +36,11 @@ Route::middleware(['site.session', 'site.maintenance'])
             Route::get('/archive/{year}/{month?}', 'archive')
                 ->where(['year' => '1[3-4][0-9]{2}', 'month' => '0[1-9]|1[0-2]'])
                 ->name('site.archive');
+            // Custom content types (task 3.2): entries at /{prefix}/{slug}; the type's archive at
+            // /{prefix} is answered by the page route, which checks the prefixes first.
+            Route::get('/{prefix}/{slug}', 'typeEntry')
+                ->where('prefix', '[a-z0-9]+(?:-[a-z0-9]+)*')
+                ->name('site.type.entry');
             Route::get('/{slug}', 'page')->name('site.page');
         });
     });

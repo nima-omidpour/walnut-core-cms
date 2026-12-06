@@ -14,6 +14,7 @@ use App\Core\Content\Models\EntryAutosave;
 use App\Core\Content\Support\ContentActivity;
 use App\Core\Content\Support\EntryHierarchy;
 use App\Core\Content\Support\EntryLock;
+use App\Core\Content\Support\EntryTerms;
 use App\Core\Seo\Actions\SaveSeoMeta;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -40,6 +41,8 @@ final class UpdateEntry
         private readonly PrepareEntryContent $content,
         private readonly SaveSeoMeta $seo,
         private readonly RecordRevision $revisions,
+        private readonly PrepareEntryFields $fields,
+        private readonly EntryTerms $terms,
     ) {}
 
     /**
@@ -47,7 +50,7 @@ final class UpdateEntry
      *
      * @throws InvalidEntryTransition when the entry is in the trash
      * @throws EditConflict when updated_at is given and someone saved since
-     * @throws ValidationException when the parent is not allowed or the blocks are not valid
+     * @throws ValidationException when the parent, a field, a term, the template or the blocks are not valid
      */
     public function handle(Entry $entry, array $data, ?User $actor = null, bool $revision = true): Entry
     {
@@ -79,10 +82,14 @@ final class UpdateEntry
         }
 
         OptimisticLock::check($entry, $data['updated_at'] ?? null);
+        $type = $entry->contentType();
 
         if (array_key_exists('parent_id', $data)) {
-            $this->hierarchy->assertValidParent($data['parent_id'], $entry->type, $entry->locale, $entry);
+            $this->hierarchy->assertValidParent($data['parent_id'], $type, $entry->locale, $entry);
             $entry->parent_id = $data['parent_id'];
+        }
+        if (array_key_exists('template', $data)) {
+            $type->assertTemplate($data['template']);
         }
 
         foreach (['title', 'excerpt', 'template'] as $field) {
@@ -99,7 +106,11 @@ final class UpdateEntry
             $restrictedChanges = $content->restrictedChanges;
         }
         if (array_key_exists('fields', $data)) {
-            $entry->fields = $data['fields'];
+            $entry->fields = $this->fields->handle($type, $data['fields']);
+        }
+        // A published or scheduled entry must keep its required fields filled (task 3.2).
+        if (PrepareEntryFields::mustBeComplete($entry->status)) {
+            $this->fields->assertComplete($type, $entry);
         }
 
         $previousSlug = $entry->slug;
@@ -107,7 +118,7 @@ final class UpdateEntry
             $wanted = trim((string) $data['slug']);
             $entry->slug = $this->slugs->handle(
                 $wanted !== '' ? $wanted : $entry->title,
-                $entry->type,
+                $type,
                 $entry->locale,
                 $entry->id,
             );
@@ -115,6 +126,7 @@ final class UpdateEntry
 
         $termsChanged = false;
         if (array_key_exists('terms', $data)) {
+            $this->terms->assertAllowed($type, $data['terms'] ?? []);
             $result = $entry->terms()->sync($data['terms'] ?? []);
             $termsChanged = $result['attached'] !== [] || $result['detached'] !== [];
         }

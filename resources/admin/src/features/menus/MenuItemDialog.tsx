@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { typeLabel } from '../content-types/api';
 import { Button } from '../../components/ui/button';
 import { Checkbox } from '../../components/ui/checkbox';
 import {
@@ -130,7 +131,10 @@ function ItemForm({
                         <p className="text-destructive">{t('menus.item.entryDeleted')}</p>
                     ) : (
                         <p>
-                            {t(`menus.item.types.${item.entry.type}`)}: {item.entry.title}{' '}
+                            {t(`menus.item.types.${item.entry.type}`, {
+                                defaultValue: typeLabel(item.entry.type),
+                            })}
+                            : {item.entry.title}{' '}
                             <span dir="ltr" className="text-muted-foreground">
                                 ({item.entry.path})
                             </span>

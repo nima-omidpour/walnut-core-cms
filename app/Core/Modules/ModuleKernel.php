@@ -14,6 +14,7 @@ use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Foundation\Application;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -86,7 +87,9 @@ final class ModuleKernel
         foreach ($this->resolveSkippingBroken($enabled) as $module) {
             try {
                 $this->load($module);
-            } catch (ModuleStateException $e) {
+            } catch (ModuleStateException|InvalidArgumentException $e) {
+                // InvalidArgumentException: the module declared something invalid while it was
+                // registered, such as a content type whose name or URL prefix is taken (task 3.2).
                 $this->logger->error($e->getMessage().' The module was skipped.');
             }
         }
@@ -98,6 +101,7 @@ final class ModuleKernel
      * Registers one module in the running application. Safe to call more than once.
      *
      * @throws ModuleStateException when the module's provider is not a service provider class
+     * @throws InvalidArgumentException when the provider registers something invalid (such as a content type whose name or prefix is taken)
      */
     public function load(ModuleManifest $module): void
     {

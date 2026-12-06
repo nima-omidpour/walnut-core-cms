@@ -9,8 +9,9 @@ import {
 } from '@tanstack/react-router';
 import { AppLayout } from './components/layout/AppLayout';
 import { requireAuth, requireGuest } from './features/auth/api';
+import { contentTypesQuery, TYPE_NAME, type EntryType } from './features/content-types/api';
 import { setLanguage } from './i18n';
-import type { CurrentUserData, EntryType } from './types/generated';
+import type { CurrentUserData } from './types/generated';
 
 export type RouterContext = { queryClient: QueryClient };
 
@@ -27,9 +28,15 @@ const loginRoute = createRoute({
 const authedRoute = createRoute({
     getParentRoute: () => rootRoute,
     id: 'authed',
-    beforeLoad: async ({ context }): Promise<{ user: CurrentUserData }> => ({
-        user: await requireAuth(context.queryClient),
-    }),
+    beforeLoad: async ({ context }): Promise<{ user: CurrentUserData }> => {
+        const user = await requireAuth(context.queryClient);
+        // The menu, the lists and the editor are built from the registered content types
+        // (task 3.2). Without them the built-in two stand in, so a failure here is not fatal.
+        if (user.permissions.includes('content.view')) {
+            await context.queryClient.ensureQueryData(contentTypesQuery).catch(() => undefined);
+        }
+        return { user };
+    },
     component: function Authed() {
         const { user } = authedRoute.useRouteContext();
         // The account's language wins once signed in; unsupported locales are ignored.
@@ -56,6 +63,7 @@ const LazyRoles = lazy(() => import('./pages/RolesPage'));
 const LazyProfile = lazy(() => import('./pages/ProfilePage'));
 const LazyPosts = lazy(() => import('./pages/PostsPage'));
 const LazyPages = lazy(() => import('./pages/PagesPage'));
+const LazyContentType = lazy(() => import('./pages/ContentTypePage'));
 const LazyTerms = lazy(() => import('./pages/TermsPage'));
 const LazyMedia = lazy(() => import('./pages/MediaPage'));
 const LazyMenus = lazy(() => import('./pages/MenusPage'));
@@ -81,6 +89,15 @@ const pagesRoute = createRoute({
     getParentRoute: () => layoutRoute,
     path: '/pages',
     component: LazyPages,
+});
+// The list of a module's content type (task 3.2); pages and posts keep their own paths.
+const contentTypeRoute = createRoute({
+    getParentRoute: () => layoutRoute,
+    path: '/content/$type',
+    component: function ContentTypeRoute() {
+        const { type } = contentTypeRoute.useParams();
+        return <LazyContentType key={type} type={type} />;
+    },
 });
 const termsRoute = createRoute({
     getParentRoute: () => layoutRoute,
@@ -142,9 +159,10 @@ const profileRoute = createRoute({
 const entryEditorRoute = createRoute({
     getParentRoute: () => authedRoute,
     path: '/entries/$entryId',
-    // `type` is only read for a new entry (/entries/new?type=page).
+    // `type` is only read for a new entry (/entries/new?type=page). The server checks that the
+    // type is registered.
     validateSearch: (search: Record<string, unknown>): { type?: EntryType } =>
-        search.type === 'page' || search.type === 'post' ? { type: search.type } : {},
+        typeof search.type === 'string' && TYPE_NAME.test(search.type) ? { type: search.type } : {},
     component: function EntryEditorRoute() {
         const { entryId } = entryEditorRoute.useParams();
         const { type } = entryEditorRoute.useSearch();
@@ -159,6 +177,7 @@ export const routeTree = rootRoute.addChildren([
             dashboardRoute,
             postsRoute,
             pagesRoute,
+            contentTypeRoute,
             termsRoute,
             mediaRoute,
             menusRoute,

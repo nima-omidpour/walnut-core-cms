@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Core\Redirects\Listeners;
 
 use App\Core\Content\Enums\EntryStatus;
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Events\EntryUpdated;
 use App\Core\Content\Events\TermUpdated;
 use App\Core\Content\Models\Taxonomy;
@@ -28,9 +27,8 @@ final class RedirectChangedSlugs
             return;
         }
 
-        $old = $entry->type === EntryType::Post
-            ? '/'.EntryUrl::BLOG_PREFIX.'/'.$event->previousSlug
-            : '/'.$event->previousSlug;
+        // Redirect paths are stored decoded (docs/03).
+        $old = $entry->contentType()->decodedPath($event->previousSlug);
 
         $this->redirects->handle($old, EntryUrl::path($entry));
     }

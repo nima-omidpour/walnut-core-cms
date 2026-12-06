@@ -63,6 +63,38 @@ children: BlockChildrenData | null,
 parents: string[] | null,
 permission: string | null,
 };
+export type ContentFieldData = {
+name: string,
+type: ContentFieldType,
+label: string,
+required: boolean,
+help: string | null,
+options: ContentOptionData[] | null,
+min: number | null,
+max: number | null,
+decimals: boolean,
+};
+export type ContentFieldType = 'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'url' | 'date' | 'media';
+export type ContentOptionData = {
+value: string,
+label: string,
+};
+export type ContentTypeData = {
+name: string,
+label: string,
+singular_label: string,
+built_in: boolean,
+prefix: string | null,
+hierarchical: boolean,
+archive: boolean,
+dated: boolean,
+excerpt: boolean,
+featured_image: boolean,
+icon: string,
+fields: ContentFieldData[],
+taxonomies: string[],
+templates: ContentOptionData[],
+};
 export type CurrentUserData = {
 id: number,
 name: string,
@@ -96,7 +128,7 @@ widgets: DashboardWidgetData[],
 };
 export type DashboardEntryData = {
 id: number,
-type: EntryType,
+type: string,
 title: string,
 at: string | null,
 };
@@ -131,7 +163,7 @@ saved_at: string | null,
 };
 export type EntryData = {
 id: number,
-type: EntryType,
+type: string,
 locale: Locale,
 title: string,
 slug: string,
@@ -157,7 +189,7 @@ expires_at: string,
 export type EntryStatus = 'draft' | 'pending' | 'scheduled' | 'published';
 export type EntrySummaryData = {
 id: number,
-type: EntryType,
+type: string,
 locale: Locale,
 title: string,
 slug: string,
@@ -178,7 +210,6 @@ name: string,
 slug: string,
 taxonomy: string,
 };
-export type EntryType = 'page' | 'post';
 export type HealthCardData = {
 checks: HealthCheckData[],
 };
@@ -270,7 +301,7 @@ items: MenuItemData[],
 export type MenuEntryData = {
 id: number,
 title: string,
-type: EntryType,
+type: string,
 status: EntryStatus,
 published: boolean,
 trashed: boolean,
@@ -304,6 +335,8 @@ items: NeedsActionItemData[],
 export type NeedsActionItemData = {
 kind: string,
 count: number,
+type: string | null,
+label: string | null,
 };
 export type NotFoundLogData = {
 id: number,

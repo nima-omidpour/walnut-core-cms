@@ -7,12 +7,12 @@ import type {
     EntryAutosaveData,
     EntryData,
     EntryPreviewLinkData,
-    EntryType,
     RevisionData,
     RevisionDetailData,
     SeoMetaData,
     TaxonomyData,
 } from '../../types/generated';
+import type { EntryType } from '../content-types/api';
 
 /** What the editor sends on save and autosave (PATCH and PUT .../autosave take the same body). */
 export type EntryInput = {
@@ -21,6 +21,8 @@ export type EntryInput = {
     excerpt: string | null;
     content: unknown[];
     fields: Record<string, unknown> | null;
+    /** The theme template, null for the default; sent only for types that offer templates. */
+    template?: string | null;
     terms: number[];
     /** Search engine overrides; null fields use the defaults (task 1.16). */
     seo: SeoMetaData;

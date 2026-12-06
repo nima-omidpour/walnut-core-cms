@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Core\Dashboard\Data;
 
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,7 +14,8 @@ final class DashboardEntryData extends Data
 {
     public function __construct(
         public int $id,
-        public EntryType $type,
+        /** The content type's name. */
+        public string $type,
         public string $title,
         /** Last edit (drafts) or publish time (scheduled), ISO 8601 in UTC. */
         public ?string $at,

@@ -8,6 +8,7 @@ use App\Core\Content\Models\Entry;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
 use App\Core\Content\Support\EntryUrl;
+use App\Core\Content\Types\ContentType;
 use App\Core\I18n\JalaliDate;
 use App\Core\PageCache\PageCache;
 use App\Core\PageCache\PageCacheTags;
@@ -26,7 +27,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The data of every public list page (`theme::archive`, `theme::home`, `theme::search`): the
- * blog, category and tag archives, an author's posts, the Jalali year and month archives, the
+ * blog, the archives of custom content types, category and tag archives, an author's posts, the Jalali year and month archives, the
  * home page's latest posts and search results. Each one is a heading, an optional description,
  * entry cards, page links and breadcrumbs.
  *
@@ -68,6 +69,22 @@ final class BuildListPage
             null,
             Breadcrumbs::start()->add(__('Blog'))->items(),
         );
+    }
+
+    /**
+     * The archive of a custom content type at `/{prefix}` (task 3.2): its published entries,
+     * newest first. The view also gets the type as `$type`.
+     *
+     * @return array<string, mixed>
+     */
+    public function type(ContentType $type, int $page): array
+    {
+        $label = __($type->label);
+
+        return [
+            ...$this->page($this->posts->handle($page, null, $type), $label, null, Breadcrumbs::start()->add($label)->items()),
+            'type' => $type,
+        ];
     }
 
     /**

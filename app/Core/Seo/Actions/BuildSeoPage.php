@@ -6,7 +6,6 @@ namespace App\Core\Seo\Actions;
 
 use App\Core\Content\Blocks\Media\MediaImage;
 use App\Core\Content\Blocks\Media\MediaResolver;
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Models\Term;
 use App\Core\Content\Support\EntryUrl;
@@ -54,7 +53,7 @@ final class BuildSeoPage
     ) {}
 
     /**
-     * A page or post (also the page chosen as the front page).
+     * An entry of any content type (also the page chosen as the front page).
      *
      * @param  list<array{label: string, url: string|null}>  $breadcrumbs
      */
@@ -63,7 +62,8 @@ final class BuildSeoPage
         $entry->loadMissing('seo');
         /** @var SeoMeta|null $meta */
         $meta = $entry->seo;
-        $isPost = $entry->type === EntryType::Post;
+        // Posts and other dated types are articles; pages and undated types are web pages.
+        $isPost = $entry->contentType()->dated;
 
         $canonical = $meta->canonical ?? ($isFrontPage ? $this->homeUrl() : EntryUrl::url($entry));
         $description = self::clean($meta?->description)

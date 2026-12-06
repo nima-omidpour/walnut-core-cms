@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Core\Site\Actions;
 
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Types\ContentType;
 use App\Core\Settings\Groups\ReadingSettings;
 use App\Core\Settings\SettingsManager;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The published page or post at a public address. Anything not published (draft, waiting for
+ * The published entry of a content type at a public address. Anything not published (draft, waiting for
  * review, scheduled, trashed) is a 404 (docs/07); previews use their own signed route.
  */
 final class FindPublishedEntry
 {
     public function __construct(private readonly SettingsManager $settings) {}
 
-    public function handle(EntryType $type, string $slug): Entry
+    public function handle(ContentType|string $type, string $slug): Entry
     {
         $entry = ListPublishedPosts::visible()
             ->ofType($type)
@@ -40,6 +40,6 @@ final class FindPublishedEntry
             return null;
         }
 
-        return ListPublishedPosts::visible()->ofType(EntryType::Page)->whereKey($id)->first();
+        return ListPublishedPosts::visible()->ofType(ContentType::PAGE)->whereKey($id)->first();
     }
 }

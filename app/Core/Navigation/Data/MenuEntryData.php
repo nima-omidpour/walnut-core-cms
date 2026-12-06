@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Core\Navigation\Data;
 
 use App\Core\Content\Enums\EntryStatus;
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Support\EntryUrl;
 use Spatie\LaravelData\Data;
@@ -21,7 +20,8 @@ final class MenuEntryData extends Data
     public function __construct(
         public int $id,
         public string $title,
-        public EntryType $type,
+        /** The content type's name. */
+        public string $type,
         public EntryStatus $status,
         public bool $published,
         public bool $trashed,

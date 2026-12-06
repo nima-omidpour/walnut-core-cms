@@ -23,7 +23,7 @@ final readonly class EntryCard
         public ?string $authorName,
         public ?string $authorUrl,
         public ?MediaImage $image,
-        /** `post` or `page` */
+        /** The content type's name: `post`, `page` or a custom type. */
         public string $type,
     ) {}
 }

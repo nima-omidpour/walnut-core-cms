@@ -16,13 +16,14 @@ import {
 import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logout } from '../../features/auth/api';
+import { typeIcon, useContentTypes } from '../../features/content-types/api';
 import { API_BASE, http } from '../../lib/http';
 import { normalizeSearch } from '../../lib/search';
 import { cn } from '../../lib/utils';
 import type { ApiPage } from '../../types/api';
 import type { CurrentUserData, EntrySummaryData, MediaData } from '../../types/generated';
 import { useTheme } from '../theme-provider';
-import { visibleNav } from './nav';
+import { navKey, visibleNav } from './nav';
 
 type Command = {
     id: string;
@@ -76,16 +77,17 @@ function PaletteBody({ user, close }: { user: CurrentUserData; close: () => void
     const listId = useId();
     const typed = useDebounced(query.trim(), 250);
     const searching = typed.length >= 2;
+    const contentTypes = useContentTypes(user.permissions.includes('content.view'));
     const found = useContentSearch(typed, searching, user);
 
     const commands: Command[] = [
-        ...visibleNav(user).flatMap((group) =>
+        ...visibleNav(user, contentTypes).flatMap((group) =>
             group.items.map<Command>((item) => ({
-                id: `go:${item.to}`,
+                id: `go:${navKey(item)}`,
                 group: 'goTo',
-                label: t(item.labelKey),
+                label: item.label ?? t(item.labelKey),
                 icon: item.icon,
-                run: () => navigate({ to: item.to }),
+                run: () => navigate({ to: item.to, params: item.params as never }),
             })),
         ),
         {
@@ -96,10 +98,21 @@ function PaletteBody({ user, close }: { user: CurrentUserData; close: () => void
             run: () => navigate({ to: '/profile' }),
         },
         ...(user.permissions.includes('content.create')
-            ? (['post', 'page'] as const).map<Command>((type) => ({
+            ? [
+                  ...(['post', 'page'] as const).map((type) => ({
+                      type,
+                      label: t(`entries.new.${type}`),
+                  })),
+                  ...contentTypes
+                      .filter((type) => !type.built_in)
+                      .map((type) => ({
+                          type: type.name,
+                          label: t('entries.new.typed', { label: type.singular_label }),
+                      })),
+              ].map<Command>(({ type, label }) => ({
                   id: `action:new-${type}`,
                   group: 'actions',
-                  label: t(`entries.new.${type}`),
+                  label,
                   icon: FilePlus2,
                   run: () =>
                       navigate({
@@ -287,6 +300,7 @@ type FoundCommand = Omit<Command, 'run'>;
  */
 function useContentSearch(text: string, enabled: boolean, user: CurrentUserData): FoundCommand[] {
     const { t } = useTranslation();
+    const contentTypes = useContentTypes(user.permissions.includes('content.view'));
     const entries = useQuery({
         queryKey: ['palette', 'entries', text],
         enabled: enabled && user.permissions.includes('content.view'),
@@ -317,13 +331,23 @@ function useContentSearch(text: string, enabled: boolean, user: CurrentUserData)
     }
 
     return [
-        ...(entries.data ?? []).map<FoundCommand>((entry) => ({
-            id: `entry:${entry.id}`,
-            group: 'content',
-            label: entry.title,
-            hint: t(`dashboard.type.${entry.type}`),
-            icon: entry.type === 'post' ? Newspaper : FileText,
-        })),
+        ...(entries.data ?? []).map<FoundCommand>((entry) => {
+            const type = contentTypes.find((item) => item.name === entry.type);
+            return {
+                id: `entry:${entry.id}`,
+                group: 'content',
+                label: entry.title,
+                hint: t(`dashboard.type.${entry.type}`, {
+                    defaultValue: type?.singular_label ?? entry.type,
+                }),
+                icon:
+                    entry.type === 'post'
+                        ? Newspaper
+                        : type !== undefined && !type.built_in
+                          ? typeIcon(type.icon)
+                          : FileText,
+            };
+        }),
         ...(media.data ?? []).map<FoundCommand>((file) => ({
             id: `media:${file.id}`,
             group: 'media',

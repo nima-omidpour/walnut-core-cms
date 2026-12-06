@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use App\Core\Content\Actions\GenerateEntrySlug;
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Types\ContentType;
 use App\Core\I18n\Locale;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-function entrySlug(string $title, EntryType $type = EntryType::Post, Locale $locale = Locale::Fa, ?int $ignore = null): string
+function entrySlug(string $title, string $type = ContentType::POST, Locale $locale = Locale::Fa, ?int $ignore = null): string
 {
     return app(GenerateEntrySlug::class)->handle($title, $type, $locale, $ignore);
 }
@@ -57,7 +57,7 @@ it('falls back to the type when the title has nothing usable', function (): void
 
     Entry::factory()->post()->create(['slug' => 'post']);
     expect(entrySlug('؟؟؟'))->toBe('post-2')
-        ->and(entrySlug('🎉', EntryType::Page))->toBe('page');
+        ->and(entrySlug('🎉', ContentType::PAGE))->toBe('page');
 });
 
 it('keeps long slugs unique and within the column size', function (): void {

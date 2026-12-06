@@ -7,6 +7,7 @@ import { Input } from '../../components/ui/input';
 import { isSafeUrl } from '../../lib/safe-url';
 import type { EntrySummaryData, MenuEntryData } from '../../types/generated';
 import { EntryStatusBadge } from '../entries/EntryStatusBadge';
+import { typeLabel } from '../content-types/api';
 import { publicPath } from '../entries/public-path';
 import { MENUS_KEY, searchEntries } from './api';
 import { newItemId, type BuilderItem } from './menu-tree';
@@ -136,7 +137,9 @@ function EntryPicker({
                                 />
                                 <span className="min-w-0 flex-1 truncate">{entry.title}</span>
                                 <span className="shrink-0 text-xs text-muted-foreground">
-                                    {t(`menus.item.types.${entry.type}`)}
+                                    {t(`menus.item.types.${entry.type}`, {
+                                        defaultValue: typeLabel(entry.type),
+                                    })}
                                 </span>
                                 {entry.status !== 'published' && (
                                     <EntryStatusBadge status={entry.status} className="shrink-0" />

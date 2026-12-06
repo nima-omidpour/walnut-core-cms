@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Core\Site\Actions;
 
 use App\Core\Content\Blocks\Media\MediaResolver;
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Support\EntryUrl;
 use App\Core\Site\Support\PublicFormat;
@@ -39,7 +38,8 @@ final class MakeEntryCards
         $cards = [];
         foreach ($entries as $entry) {
             $imageId = self::featuredImageId($entry);
-            $isPost = $entry->type === EntryType::Post;
+            // Posts and other dated types show their date and author; pages and the like do not.
+            $isPost = $entry->contentType()->dated;
             $author = $isPost && $entry->relationLoaded('author') ? $entry->author : null;
 
             $cards[] = new EntryCard(
@@ -51,7 +51,7 @@ final class MakeEntryCards
                 authorName: $author?->name,
                 authorUrl: $author !== null ? url('/author/'.$author->id) : null,
                 image: $imageId !== null ? ($images[$imageId] ?? null) : null,
-                type: $entry->type->value,
+                type: $entry->type,
             );
         }
 

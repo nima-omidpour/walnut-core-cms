@@ -17,7 +17,8 @@ import {
     type StatusTabs,
 } from '../table/DataTable';
 import { useServerTable } from '../table/use-server-table';
-import type { EntrySummaryData, EntryType } from '../../types/generated';
+import type { EntrySummaryData } from '../../types/generated';
+import { useContentType, type EntryType } from '../content-types/api';
 import { bulkEntries, type BulkEntryAction } from './api';
 import { ConfirmDialog } from './ConfirmDialog';
 import { EntryStatusBadge } from './EntryStatusBadge';
@@ -27,7 +28,8 @@ const STATUSES = ['draft', 'pending', 'scheduled', 'published'] as const;
 const helper = dataColumnHelper<EntrySummaryData>();
 
 /**
- * The list of pages or posts (docs/05, the shared list layout): status tabs, a search box, a
+ * The list of pages, posts or the entries of a module's content type (docs/05, the shared list
+ * layout; task 3.2): status tabs, a search box, a
  * table with bulk publish and trash, and quick actions per row. What a user may do follows
  * the entry's `abilities`; the server still checks every change.
  */
@@ -40,7 +42,9 @@ export function EntryListPage({ type }: { type: EntryType }) {
     const canPublish = can(user, 'content.publish');
     const canDelete = can(user, 'content.delete');
 
-    const listKey = type === 'post' ? 'posts' : 'pages';
+    const contentType = useContentType(type);
+    const builtIn = type === 'post' || type === 'page';
+    const listKey = type === 'post' ? 'posts' : type === 'page' ? 'pages' : `entries:${type}`;
     const fixedParams = useMemo(() => ({ 'filter[type]': type }), [type]);
     const table = useServerTable<EntrySummaryData>({
         queryKey: listKey,
@@ -230,20 +234,25 @@ export function EntryListPage({ type }: { type: EntryType }) {
         [t, i18n.language, busy, listKey],
     );
 
-    if (!canView) {
+    if (!canView || contentType === undefined) {
         return (
             <p role="alert" className="text-sm text-destructive">
-                {t('common.forbidden')}
+                {canView ? t('entries.list.unknownType') : t('common.forbidden')}
             </p>
         );
     }
 
-    const title = t(`entries.list.${type}Title`);
+    // Built-in types have their own wording; a module's type is named by its own labels.
+    const title = builtIn ? t(`entries.list.${type}Title`) : contentType.label;
     return (
         <>
             <PageHeader
                 title={title}
-                description={t(`entries.list.${type}Description`)}
+                description={
+                    builtIn
+                        ? t(`entries.list.${type}Description`)
+                        : t('entries.list.typeDescription', { label: contentType.label })
+                }
                 actions={
                     canCreate ? (
                         <Button asChild>
@@ -253,7 +262,9 @@ export function EntryListPage({ type }: { type: EntryType }) {
                                 search={{ type }}
                             >
                                 <Plus className="size-[18px]" aria-hidden="true" />
-                                {t(`entries.new.${type}`)}
+                                {builtIn
+                                    ? t(`entries.new.${type}`)
+                                    : t('entries.new.typed', { label: contentType.singular_label })}
                             </Link>
                         </Button>
                     ) : undefined

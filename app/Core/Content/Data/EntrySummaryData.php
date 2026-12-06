@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Core\Content\Data;
 
 use App\Core\Content\Enums\EntryStatus;
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Models\Term;
 use App\Core\I18n\Locale;
@@ -25,7 +24,8 @@ final class EntrySummaryData extends Data
      */
     public function __construct(
         public int $id,
-        public EntryType $type,
+        /** The content type's name. */
+        public string $type,
         public Locale $locale,
         public string $title,
         public string $slug,

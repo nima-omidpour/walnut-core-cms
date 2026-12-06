@@ -13,7 +13,8 @@ import {
     Users,
     type LucideIcon,
 } from 'lucide-react';
-import type { CurrentUserData } from '../../types/generated';
+import { typeIcon } from '../../features/content-types/api';
+import type { ContentTypeData, CurrentUserData } from '../../types/generated';
 
 export type NavTarget =
     | '/'
@@ -28,12 +29,17 @@ export type NavTarget =
     | '/backups'
     | '/users'
     | '/roles'
-    | '/profile';
+    | '/profile'
+    | '/content/$type';
 
 export type NavItem = {
     to: NavTarget;
+    /** Route params; only the list of a module's content type has one. */
+    params?: { type: string };
     /** Translation key of the label. */
     labelKey: string;
+    /** A label that needs no translation (a content type's own); wins over labelKey. */
+    label?: string;
     icon: LucideIcon;
     /** Permission the user needs to see this item; undefined means everyone signed in. */
     permission?: string;
@@ -96,12 +102,36 @@ export const navGroups: NavGroup[] = [
     },
 ];
 
+/** A key unique among the items, for React lists and command ids. */
+export function navKey(item: NavItem): string {
+    return item.params === undefined ? item.to : `/content/${item.params.type}`;
+}
+
+/** The list of each content type a module registered goes right after pages (task 3.2). */
+function withContentTypes(items: NavItem[], types: ContentTypeData[]): NavItem[] {
+    const extra = types
+        .filter((type) => !type.built_in)
+        .map<NavItem>((type) => ({
+            to: '/content/$type',
+            params: { type: type.name },
+            labelKey: '',
+            label: type.label,
+            icon: typeIcon(type.icon),
+            permission: 'content.view',
+        }));
+    const at = items.findIndex((item) => item.to === '/pages');
+    return at === -1 ? items : [...items.slice(0, at + 1), ...extra, ...items.slice(at + 1)];
+}
+
 /** Only what the user may use; groups left empty disappear. The server still enforces everything. */
-export function visibleNav(user: Pick<CurrentUserData, 'permissions'>): NavGroup[] {
+export function visibleNav(
+    user: Pick<CurrentUserData, 'permissions'>,
+    contentTypes: ContentTypeData[] = [],
+): NavGroup[] {
     return navGroups
         .map((group) => ({
             ...group,
-            items: group.items.filter(
+            items: withContentTypes(group.items, contentTypes).filter(
                 (item) =>
                     item.permission === undefined || user.permissions.includes(item.permission),
             ),

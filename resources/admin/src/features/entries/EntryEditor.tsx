@@ -38,11 +38,12 @@ import type {
     BlockTypeData,
     CurrentUserData,
     EntryAutosaveData,
+    ContentTypeData,
     EntryData,
-    EntryType,
     TaxonomyData,
 } from '../../types/generated';
 import { can } from '../auth/current-user';
+import { editorType, type EntryType } from '../content-types/api';
 import { BlockDocumentEditor } from '../blocks/BlockDocumentEditor';
 import type { MediaSource } from '../blocks/context';
 import type { BlockNode } from '../blocks/types';
@@ -64,7 +65,7 @@ import { useMediaQuery } from '../../lib/use-media-query';
 import { EditorSidebar } from './EditorSidebar';
 import { EntryStatusBadge } from './EntryStatusBadge';
 import {
-    emptyEntryForm,
+    emptyEntryFormFor,
     entryFormSchema,
     formValuesFromAutosave,
     formValuesFromEntry,
@@ -87,6 +88,11 @@ export type EntryEditorProps = {
     /** The entry to edit, or null to write a new one of `type`. */
     entry: EntryData | null;
     type: EntryType;
+    /**
+     * The entry's content type, which decides its own fields, taxonomies and templates (task
+     * 3.2). Without it the built-in definition of `type` is used.
+     */
+    contentType?: ContentTypeData;
     /** The signed-in user's autosaved copy of this entry, if any. */
     autosave: EntryAutosaveData | null;
     definitions: ReadonlyMap<string, BlockTypeData>;
@@ -107,6 +113,7 @@ export type EntryEditorProps = {
 export function EntryEditor({
     entry: loadedEntry,
     type,
+    contentType: givenType,
     autosave,
     definitions,
     taxonomies,
@@ -120,8 +127,18 @@ export function EntryEditor({
     const navigate = useNavigate();
 
     const [entry, setEntryState] = useState<EntryData | null>(loadedEntry);
+    const contentType = givenType ?? editorType([], entry?.type ?? type);
+    const declared = useMemo(
+        () => contentType.fields.map((field) => field.name),
+        [contentType.fields],
+    );
     // Back and "deleted" lead to the list of this kind of entry, not to the dashboard.
-    const listPath = (entry?.type ?? type) === 'page' ? '/pages' : '/posts';
+    const list =
+        contentType.name === 'page'
+            ? { to: '/pages' as const }
+            : contentType.name === 'post' || contentType.built_in
+              ? { to: '/posts' as const }
+              : { to: '/content/$type' as const, params: { type: contentType.name } };
     // Read by saves that are already running, so they always send the latest updated_at.
     const entryRef = useRef(entry);
     const [status, setStatus] = useState<SaveStatus>({ kind: 'idle' });
@@ -139,7 +156,10 @@ export function EntryEditor({
     const saving = useRef<Promise<EntryData> | null>(null);
 
     const form = useZodForm(entryFormSchema, {
-        defaultValues: loadedEntry === null ? emptyEntryForm : formValuesFromEntry(loadedEntry),
+        defaultValues:
+            loadedEntry === null
+                ? emptyEntryFormFor(declared)
+                : formValuesFromEntry(loadedEntry, declared),
     });
     const { isDirty } = useFormState({ control: form.control });
     const [title, content, publishedAt] = useWatch({
@@ -180,7 +200,7 @@ export function EntryEditor({
         const run = (async (): Promise<EntryData> => {
             const sent = form.getValues();
             const current = entryRef.current;
-            const input = toEntryInput(sent, current);
+            const input = toEntryInput(sent, current, contentType.templates.length > 0);
             setStatus({ kind: 'saving' });
             try {
                 if (current === null) {
@@ -314,7 +334,7 @@ export function EntryEditor({
             await trashEntry(current.id);
             setTrashOpen(false);
             toast.success(t('editor.trash.done'));
-            await navigate({ to: listPath, ignoreBlocker: true });
+            await navigate({ to: list.to, params: list.params as never, ignoreBlocker: true });
         });
     }
 
@@ -352,7 +372,7 @@ export function EntryEditor({
         }
         const fresh = await queryClient.fetchQuery({ ...entryQuery(current.id), staleTime: 0 });
         setEntry(fresh);
-        form.reset(formValuesFromEntry(fresh));
+        form.reset(formValuesFromEntry(fresh, declared));
         setConflict(false);
         setStatus({ kind: 'idle' });
     }
@@ -361,14 +381,14 @@ export function EntryEditor({
         if (copy === null || entry === null) {
             return;
         }
-        form.reset(formValuesFromAutosave(copy, entry));
+        form.reset(formValuesFromAutosave(copy, entry, declared));
         setCopyOffered(false);
     }
 
     /** A revision was restored: the server saved it, so it is the entry now and the autosaved copy is gone. */
     function revisionRestored(restored: EntryData) {
         setEntry(restored);
-        form.reset(formValuesFromEntry(restored));
+        form.reset(formValuesFromEntry(restored, declared));
         setCopy(null);
         setCopyOffered(false);
         setConflict(false);
@@ -419,7 +439,7 @@ export function EntryEditor({
             <div className="flex min-h-screen flex-col bg-background">
                 <header className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b bg-card px-4 py-2.5 text-card-foreground">
                     <Button variant="ghost" asChild>
-                        <Link to={listPath}>
+                        <Link to={list.to} params={list.params as never}>
                             <ArrowRight className="size-4 ltr:rotate-180" aria-hidden="true" />
                             {t('editor.back')}
                         </Link>
@@ -568,7 +588,7 @@ export function EntryEditor({
                         >
                             <EditorSidebar
                                 entry={entry}
-                                type={entry?.type ?? type}
+                                contentType={contentType}
                                 taxonomies={taxonomies}
                                 canPublish={canPublish}
                                 readOnly={readOnly}
@@ -634,7 +654,7 @@ export function EntryEditor({
                     </div>
                     <EditorSidebar
                         entry={entry}
-                        type={entry?.type ?? type}
+                        contentType={contentType}
                         taxonomies={taxonomies}
                         canPublish={canPublish}
                         readOnly={readOnly}

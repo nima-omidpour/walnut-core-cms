@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Core\Content\Models;
 
 use App\Core\Content\Enums\EntryStatus;
-use App\Core\Content\Enums\EntryType;
+use App\Core\Content\Types\ContentType;
+use App\Core\Content\Types\ContentTypeRegistry;
 use App\Core\I18n\Locale;
 use App\Core\Seo\Actions\SaveSeoMeta;
 use App\Core\Seo\HasSeoMeta;
@@ -28,7 +29,7 @@ use Illuminate\Support\Carbon;
  * A page, post or custom-type item (docs/03). Trashing is a soft delete.
  *
  * @property int $id
- * @property EntryType $type
+ * @property string $type the content type's name: page, post or a registered custom type (task 3.2)
  * @property Locale $locale
  * @property string $title
  * @property string $slug normalised, unique per type and locale (task 1.2)
@@ -85,9 +86,11 @@ final class Entry extends Model implements HasSeoMeta
     protected function casts(): array
     {
         return [
-            'type' => EntryType::class,
             'locale' => Locale::class,
             'status' => EntryStatus::class,
+            // Integers whatever the database driver returns: EntryPolicy compares author_id strictly.
+            'author_id' => 'integer',
+            'parent_id' => 'integer',
             'content' => 'array',
             'fields' => 'array',
             'published_at' => 'datetime',
@@ -129,9 +132,25 @@ final class Entry extends Model implements HasSeoMeta
     /**
      * @param  Builder<Entry>  $query
      */
-    public function scopeOfType(Builder $query, EntryType $type): void
+    public function scopeOfType(Builder $query, ContentType|string $type): void
     {
-        $query->where('type', $type->value);
+        $query->where('type', $type instanceof ContentType ? $type->name : $type);
+    }
+
+    /**
+     * Entries whose content type is registered: those of a switched-off module are left out.
+     *
+     * @param  Builder<Entry>  $query
+     */
+    public function scopeOfRegisteredType(Builder $query): void
+    {
+        $query->whereIn('type', app(ContentTypeRegistry::class)->names());
+    }
+
+    /** The entry's content type (a stand-in when its module was switched off). */
+    public function contentType(): ContentType
+    {
+        return app(ContentTypeRegistry::class)->resolve($this->type);
     }
 
     /**
@@ -146,10 +165,15 @@ final class Entry extends Model implements HasSeoMeta
             ->where('published_at', '<=', now());
     }
 
+    /**
+     * Visible on the public site: published, its time has passed, and its content type is still
+     * registered (an entry of a switched-off module's type is hidden, task 3.2).
+     */
     public function isPublished(): bool
     {
         return $this->status === EntryStatus::Published
             && $this->published_at !== null
-            && $this->published_at->lessThanOrEqualTo(now());
+            && $this->published_at->lessThanOrEqualTo(now())
+            && app(ContentTypeRegistry::class)->has($this->type);
     }
 }

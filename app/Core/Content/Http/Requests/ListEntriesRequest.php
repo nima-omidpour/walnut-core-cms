@@ -6,7 +6,7 @@ namespace App\Core\Content\Http\Requests;
 
 use App\Core\Api\Http\Requests\ListRequest;
 use App\Core\Content\Enums\EntryStatus;
-use App\Core\Content\Enums\EntryType;
+use App\Core\Content\Types\ContentTypeRegistry;
 use Illuminate\Validation\Rule;
 
 /**
@@ -21,7 +21,7 @@ final class ListEntriesRequest extends ListRequest
     {
         return [
             'filter.search' => ['sometimes', 'nullable', 'string', 'max:100'],
-            'filter.type' => ['sometimes', 'nullable', Rule::enum(EntryType::class)],
+            'filter.type' => ['sometimes', 'nullable', Rule::in(app(ContentTypeRegistry::class)->names())],
             'filter.status' => ['sometimes', 'nullable', Rule::enum(EntryStatus::class)],
             'filter.author' => ['sometimes', 'nullable', 'integer'],
             'filter.term' => ['sometimes', 'nullable', 'integer'],

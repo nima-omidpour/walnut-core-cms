@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Core\Content\Enums\EntryStatus;
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Types\ContentType;
 use App\Core\I18n\Locale;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -25,7 +25,7 @@ class EntryFactory extends Factory
     public function definition(): array
     {
         return [
-            'type' => EntryType::Post,
+            'type' => ContentType::POST,
             'locale' => Locale::Fa,
             'title' => fake()->sentence(4),
             // Unique per (type, locale); latin keeps factory slugs valid before task 1.2 exists.
@@ -43,12 +43,12 @@ class EntryFactory extends Factory
 
     public function page(): static
     {
-        return $this->state(['type' => EntryType::Page]);
+        return $this->state(['type' => ContentType::PAGE]);
     }
 
     public function post(): static
     {
-        return $this->state(['type' => EntryType::Post]);
+        return $this->state(['type' => ContentType::POST]);
     }
 
     public function draft(): static

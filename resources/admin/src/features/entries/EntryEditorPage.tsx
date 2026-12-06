@@ -3,15 +3,16 @@ import { Link } from '@tanstack/react-router';
 import { isAxiosError } from 'axios';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { EntryType } from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
+import { editorType, useContentTypes, type EntryType } from '../content-types/api';
 import { blockTypesQuery } from '../blocks/api';
 import { useMediaPicker } from '../media/MediaPicker';
 import { autosaveQuery, entryQuery, taxonomiesQuery } from './api';
 import { EntryEditor } from './EntryEditor';
 
 /**
- * The editor route: `/entries/new?type=post|page` writes a new entry, `/entries/{id}` edits one.
+ * The editor route: `/entries/new?type=post` (or any registered type) writes a new entry,
+ * `/entries/{id}` edits one.
  * When a new entry is first saved the URL changes to its id, and the editor stays as it is.
  */
 export function EntryEditorPage({ entryId, type }: { entryId: string; type?: EntryType }) {
@@ -19,6 +20,7 @@ export function EntryEditorPage({ entryId, type }: { entryId: string; type?: Ent
     const user = useCurrentUser();
     const [created, setCreated] = useState<number | null>(null);
     const picker = useMediaPicker();
+    const contentTypes = useContentTypes();
 
     const id = entryId === 'new' ? null : Number(entryId);
     const validId = id === null || (Number.isInteger(id) && id > 0);
@@ -77,6 +79,7 @@ export function EntryEditorPage({ entryId, type }: { entryId: string; type?: Ent
                 key={newSession ? 'new' : entryId}
                 entry={newSession ? null : (entry.data ?? null)}
                 type={type ?? 'post'}
+                contentType={editorType(contentTypes, entry.data?.type ?? type ?? 'post')}
                 autosave={newSession ? null : (autosave.data ?? null)}
                 definitions={blockTypes.data}
                 taxonomies={taxonomies.data}

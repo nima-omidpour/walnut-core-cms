@@ -11,6 +11,7 @@ use App\Core\Content\Models\Entry;
 use App\Core\Content\Support\EntryLock;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Sets an entry to go live at a future time; the scheduler publishes it when that time comes
@@ -19,10 +20,14 @@ use Illuminate\Support\Carbon;
  */
 final class ScheduleEntry
 {
-    public function __construct(private readonly EntryLock $lock) {}
+    public function __construct(
+        private readonly EntryLock $lock,
+        private readonly PrepareEntryFields $fields,
+    ) {}
 
     /**
      * @throws InvalidEntryTransition when the entry is trashed or published, or the time has passed
+     * @throws ValidationException when a required custom field is empty (task 3.2)
      */
     public function handle(Entry $entry, CarbonInterface $at): Entry
     {
@@ -36,6 +41,7 @@ final class ScheduleEntry
             if (! $at->isFuture()) {
                 throw InvalidEntryTransition::scheduleInThePast();
             }
+            $this->fields->assertComplete($locked->contentType(), $locked);
 
             $locked->status = EntryStatus::Scheduled;
             // Stored in UTC like every timestamp (docs/03), whatever zone the caller used.

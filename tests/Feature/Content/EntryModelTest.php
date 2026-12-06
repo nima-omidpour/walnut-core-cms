@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use App\Core\Content\Enums\EntryStatus;
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
+use App\Core\Content\Types\ContentType;
 use App\Core\I18n\Locale;
 use App\Models\User;
 use Database\Seeders\ContentSeeder;
@@ -23,7 +23,7 @@ describe('factories', function (): void {
     it('make a valid draft post by default', function (): void {
         $entry = Entry::factory()->create()->refresh();
 
-        expect($entry->type)->toBe(EntryType::Post)
+        expect($entry->type)->toBe(ContentType::POST)
             ->and($entry->status)->toBe(EntryStatus::Draft)
             ->and($entry->locale)->toBe(Locale::Fa)
             ->and($entry->title)->not->toBe('')
@@ -42,7 +42,7 @@ describe('factories', function (): void {
         $scheduled = Entry::factory()->scheduled()->create();
         $published = Entry::factory()->published()->create();
 
-        expect($page->type)->toBe(EntryType::Page)
+        expect($page->type)->toBe(ContentType::PAGE)
             ->and($pending->status)->toBe(EntryStatus::Pending)
             ->and($pending->published_at)->toBeNull()
             ->and($scheduled->status)->toBe(EntryStatus::Scheduled)
@@ -83,7 +83,7 @@ describe('enums', function (): void {
     it('casts string values back to enums', function (): void {
         $entry = Entry::factory()->create(['type' => 'page', 'status' => 'scheduled', 'locale' => 'en'])->refresh();
 
-        expect($entry->type)->toBe(EntryType::Page)
+        expect($entry->type)->toBe(ContentType::PAGE)
             ->and($entry->status)->toBe(EntryStatus::Scheduled)
             ->and($entry->locale)->toBe(Locale::En);
     });
@@ -93,7 +93,7 @@ describe('enums', function (): void {
     });
 
     it('defaults new entries to a Persian draft', function (): void {
-        $entry = Entry::query()->create(['type' => EntryType::Post, 'title' => 'سلام', 'slug' => 'salam']);
+        $entry = Entry::query()->create(['type' => ContentType::POST, 'title' => 'سلام', 'slug' => 'salam']);
 
         expect($entry->refresh()->status)->toBe(EntryStatus::Draft)
             ->and($entry->locale)->toBe(Locale::Fa);
@@ -241,7 +241,7 @@ describe('scopes', function (): void {
         Entry::factory()->page()->count(2)->create();
         Entry::factory()->post()->create();
 
-        expect(Entry::query()->ofType(EntryType::Page)->count())->toBe(2);
+        expect(Entry::query()->ofType(ContentType::PAGE)->count())->toBe(2);
     });
 
     it('find only entries that are public now', function (): void {
@@ -279,8 +279,8 @@ describe('seeders', function (): void {
     it('fill a local site with sample content on request', function (): void {
         $this->seed(DemoContentSeeder::class);
 
-        expect(Entry::query()->ofType(EntryType::Page)->count())->toBe(3)
-            ->and(Entry::query()->ofType(EntryType::Post)->count())->toBe(13)
+        expect(Entry::query()->ofType(ContentType::PAGE)->count())->toBe(3)
+            ->and(Entry::query()->ofType(ContentType::POST)->count())->toBe(13)
             ->and(Entry::query()->published()->count())->toBe(11)
             ->and(DB::table('entry_term')->count())->toBe(16);
     });

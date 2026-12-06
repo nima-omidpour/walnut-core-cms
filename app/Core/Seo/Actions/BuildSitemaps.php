@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Core\Seo\Actions;
 
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
 use App\Core\Content\Support\EntryUrl;
+use App\Core\Content\Types\ContentType;
+use App\Core\Content\Types\ContentTypeRegistry;
 use App\Core\Site\Actions\ListPublishedPosts;
 use App\Core\Site\Support\TermTrail;
 use Generator;
@@ -22,8 +23,8 @@ use RuntimeException;
  * temporary name and renamed, so crawlers never read a half-written one; chunks left over from a
  * bigger earlier run are deleted.
  *
- * Listed: the home page, the blog, published pages and posts, and categories and tags that have
- * a published post. Left out: anything whose SEO robots setting says `noindex`, drafts,
+ * Listed: the home page, the blog, the archives of custom content types, published entries of
+ * every registered type, and categories and tags that have a published post. Left out: anything whose SEO robots setting says `noindex`, drafts,
  * scheduled and trashed entries, and entries in another language than the site's.
  */
 final class BuildSitemaps
@@ -85,9 +86,17 @@ final class BuildSitemaps
     {
         yield ['loc' => url('/'), 'lastmod' => null];
 
-        $hasPosts = ListPublishedPosts::visible()->ofType(EntryType::Post)->where($this->indexable(...))->exists();
+        $hasPosts = ListPublishedPosts::visible()->ofType(ContentType::POST)->where($this->indexable(...))->exists();
         if ($hasPosts) {
             yield ['loc' => url('/'.EntryUrl::BLOG_PREFIX), 'lastmod' => null];
+        }
+
+        // The archive of each custom content type that has one and an indexable entry (task 3.2).
+        foreach (app(ContentTypeRegistry::class)->all() as $type) {
+            $archive = $type->isBuiltIn() ? null : $type->archivePath();
+            if ($archive !== null && ListPublishedPosts::visible()->ofType($type)->where($this->indexable(...))->exists()) {
+                yield ['loc' => url($archive), 'lastmod' => null];
+            }
         }
 
         $entries = ListPublishedPosts::visible()

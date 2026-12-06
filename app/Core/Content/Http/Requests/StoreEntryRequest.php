@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Http\Requests;
 
-use App\Core\Content\Enums\EntryType;
+use App\Core\Content\Types\ContentType;
+use App\Core\Content\Types\ContentTypeRegistry;
 use App\Core\I18n\Locale;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -21,16 +22,17 @@ final class StoreEntryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required', Rule::enum(EntryType::class)],
+            // A registered content type (task 3.2): page, post or one a module declares.
+            'type' => ['required', 'string', Rule::in(app(ContentTypeRegistry::class)->names())],
             'locale' => ['sometimes', Rule::enum(Locale::class)],
             'title' => ['required', 'string', 'max:255'],
             ...array_map(fn (array $rules): array => ['sometimes', ...$rules], EntryRules::fields()),
         ];
     }
 
-    public function type(): EntryType
+    public function type(): ContentType
     {
-        return EntryType::from($this->string('type')->toString());
+        return app(ContentTypeRegistry::class)->resolve($this->string('type')->toString());
     }
 
     /**

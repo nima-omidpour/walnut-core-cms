@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { typeLabel } from '../../content-types/api';
 import { Button } from '../../../components/ui/button';
 import { formatNumber } from '../../../lib/digits';
 import { formatDate } from '../../../lib/jalali';
@@ -36,7 +37,9 @@ export function DraftsCard({ data }: DashboardWidgetProps<DraftsCardData>) {
                             <div className="min-w-0">
                                 <p className="truncate font-medium">{entry.title}</p>
                                 <p className="text-xs text-muted-foreground">
-                                    {t(`dashboard.type.${entry.type}`)}
+                                    {t(`dashboard.type.${entry.type}`, {
+                                        defaultValue: typeLabel(entry.type),
+                                    })}
                                     {entry.at !== null &&
                                         ` · ${t('dashboard.drafts.edited', {
                                             at: formatDate(entry.at, i18n.language, {

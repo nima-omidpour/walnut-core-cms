@@ -6,8 +6,19 @@ import type { DashboardWidgetProps } from '../registry';
 import { CardEmpty, CardList, DashboardCard } from './DashboardCard';
 
 /** Where each kind of waiting work is dealt with. Unknown kinds (a module's) are not drawn. */
-function target(item: NeedsActionItemData): { to: string; search?: Record<string, string> } | null {
+function target(
+    item: NeedsActionItemData,
+): { to: string; params?: Record<string, string>; search?: Record<string, string> } | null {
     switch (item.kind) {
+        // Entries of a module's content type (task 3.2).
+        case 'pending_entries':
+            return item.type === null || item.type === undefined
+                ? null
+                : {
+                      to: '/content/$type',
+                      params: { type: item.type },
+                      search: { 'filter.status': 'pending' },
+                  };
         case 'pending_post':
             return { to: '/posts', search: { 'filter.status': 'pending' } };
         case 'pending_page':
@@ -33,7 +44,7 @@ export function NeedsActionCard({ data }: DashboardWidgetProps<NeedsActionCardDa
                         const link = target(item);
                         return (
                             <li
-                                key={item.kind}
+                                key={`${item.kind}:${item.type ?? ''}`}
                                 className="flex items-center justify-between gap-4 py-3.5"
                             >
                                 <p className="flex items-center gap-2.5">
@@ -43,11 +54,13 @@ export function NeedsActionCard({ data }: DashboardWidgetProps<NeedsActionCardDa
                                     />
                                     {t(`dashboard.needs.${item.kind}`, {
                                         shown: formatNumber(item.count, i18n.language),
+                                        label: item.label ?? '',
                                     })}
                                 </p>
                                 {link !== null && (
                                     <Link
                                         to={link.to}
+                                        params={link.params as never}
                                         search={link.search as never}
                                         className="shrink-0 text-sm text-primary underline underline-offset-4"
                                     >

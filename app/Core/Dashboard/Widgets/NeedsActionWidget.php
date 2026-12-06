@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Core\Dashboard\Widgets;
 
 use App\Core\Content\Enums\EntryStatus;
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Types\ContentTypeRegistry;
 use App\Core\Dashboard\DashboardWidget;
 use App\Core\Dashboard\DashboardWidgets;
 use App\Core\Dashboard\Data\NeedsActionCardData;
@@ -68,11 +68,15 @@ final class NeedsActionWidget implements DashboardWidget
         if ($user->checkPermissionTo('content.publish')) {
             $pending = Entry::query()->where('status', EntryStatus::Pending->value)
                 ->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type');
-            foreach ([EntryType::Post, EntryType::Page] as $type) {
-                $count = (int) ($pending[$type->value] ?? 0);
-                if ($count > 0) {
-                    $items[] = new NeedsActionItemData('pending_'.$type->value, $count);
+            foreach (app(ContentTypeRegistry::class)->all() as $type) {
+                $count = (int) ($pending[$type->name] ?? 0);
+                if ($count === 0) {
+                    continue;
                 }
+                // Posts and pages have their own wording; custom types share one, with their label.
+                $items[] = $type->isBuiltIn()
+                    ? new NeedsActionItemData('pending_'.$type->name, $count)
+                    : new NeedsActionItemData('pending_entries', $count, $type->name, __($type->label));
             }
         }
         if ($user->checkPermissionTo('redirects.manage')) {

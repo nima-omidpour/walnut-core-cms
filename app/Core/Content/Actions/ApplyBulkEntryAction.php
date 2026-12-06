@@ -8,6 +8,7 @@ use App\Core\Content\Exceptions\InvalidEntryTransition;
 use App\Core\Content\Models\Entry;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Runs one status action on many entries. Each entry is checked against the policy on its
@@ -60,6 +61,9 @@ final class ApplyBulkEntryAction
                 $succeeded[] = $id;
             } catch (InvalidEntryTransition $e) {
                 $failed[] = ['id' => $id, 'code' => 'invalid_transition', 'message' => $e->getMessage()];
+            } catch (ValidationException $e) {
+                // Publishing an entry whose required custom fields are empty (task 3.2).
+                $failed[] = ['id' => $id, 'code' => 'incomplete', 'message' => $e->validator->errors()->first()];
             }
         }
 

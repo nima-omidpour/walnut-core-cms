@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Settings\Groups;
 
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Types\ContentType;
 use App\Core\Settings\SettingDefinition;
 use App\Core\Settings\SettingsGroup;
 
@@ -30,7 +30,7 @@ final class ReadingSettings extends SettingsGroup
             // An untrashed page.
             'front_page_id' => SettingDefinition::integer(null, [
                 'nullable',
-                'exists:entries,id,type,'.EntryType::Page->value.',deleted_at,NULL',
+                'exists:entries,id,type,'.ContentType::PAGE.',deleted_at,NULL',
             ])->withOptions(self::pageChoices(...)),
             'posts_per_page' => SettingDefinition::integer(10, ['required', 'min:1', 'max:50'], 'number'),
         ];
@@ -44,7 +44,7 @@ final class ReadingSettings extends SettingsGroup
     private static function pageChoices(): array
     {
         return Entry::query()
-            ->ofType(EntryType::Page)
+            ->ofType(ContentType::PAGE)
             ->orderBy('title')
             ->limit(self::MAX_PAGE_CHOICES)
             ->get(['id', 'title', 'status', 'published_at'])

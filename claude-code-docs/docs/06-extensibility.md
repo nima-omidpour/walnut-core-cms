@@ -13,15 +13,35 @@ Plugins extend the backend with normal Laravel code and the admin mostly through
 | Laravel events | React to core actions (`EntryPublished`, `UserRegistered`) |
 | Hooks and filters registry | Change data before render or save (`filter('seo.title', fn)`), WordPress-style |
 | Content block registry | Register new editor blocks: a `BlockType` with fields, version and migrations, and a Blade view themes can override; edited with the generic form, or a custom React editor in tier 2 (ADR 0007) |
-| Custom content types | Declare type, fields, taxonomies and URL pattern in code |
+| Custom content types | Declare type, fields, taxonomies, URL prefix and templates in code (task 3.2, ADR 0012; see below) |
 | Settings registry | Typed settings groups with auto-generated settings screens |
 | Permissions registry | Plugins declare their own `module.action` permissions |
+
+## Custom content types (task 3.2, ADR 0012)
+A module registers a type from its service provider's `register()`:
+
+```php
+$this->app->make(ContentTypeRegistry::class)->register(new ContentType(
+    name: 'project', label: 'Portfolio', singularLabel: 'Project', prefix: 'portfolio',
+    fields: [ContentField::text('client', 'Client', required: true), ContentField::date('completed_on', 'Completed on')],
+    taxonomies: ['project_type'], templates: ['project-wide' => 'Wide'], icon: 'Briefcase',
+));
+```
+
+- Entries live at `/{prefix}/{slug}`, the archive at `/{prefix}` (`archive: false` turns it off). The prefix may not be a reserved word or another type's prefix; a page cannot take it as its slug.
+- Field types (`ContentField::text`, `textarea`, `number`, `boolean`, `select`, `url`, `date`, `media`). Values are stored in `entries.fields`, checked by `PrepareEntryFields`; required fields only block publishing and scheduling.
+- Taxonomies are rows: create them in a module migration (`insertOrIgnore` on `taxonomies` by `key`). A taxonomy a custom type lists is only offered to that type; pages and posts use the rest.
+- Labels are source strings passed through `__()`; ship a `lang/fa.json` and call `loadJsonTranslationsFrom()` in `boot()`.
+- Icons: a lucide name from the admin's list (`features/content-types/api.ts`); others show a generic icon.
+- The admin builds the menu item, the list (`/admin/content/{type}`) and the editor's "Details" section from the type. Permissions are the shared `content.*` ones.
+- When the module is switched off its entries stay in the database but leave the public site, sitemaps and search.
+- `app/Modules/Portfolio` is a complete example, switched off: `php artisan module:enable Portfolio && php artisan migrate`.
 
 ## Themes
 - A theme is a folder with `theme.json` (name, version, settings schema, menu locations, supported blocks), Blade layouts and partials, block view overrides and pre-built assets.
 - Child themes override individual views. Theme settings (colours, fonts, header style) are editable in the admin without code.
 - Themes contain no business logic; logic belongs in modules.
-- Public templates (task 1.15; core versions in `resources/views/theme`, which a theme overrides by file name): `home` (latest posts), `entry` (page or post; an entry whose `template` is `x` uses `templates/x` when the theme has it), `archive` (blog, category, tag, author, date), `search`, `404`, `maintenance`, and the partials `breadcrumbs`, `pagination`, `entry-list`, `entry-card`, `search-form`. List data comes as `App\Core\Site\View\EntryCard` objects (plain text and URLs). Layouts print `<x-seo :page="$seo ?? null" />` in `<head>` in place of `<title>` (task 1.16: title, description, canonical, robots, Open Graph, Twitter card and one JSON-LD `@graph`; every public view gets `$seo`, an `App\Core\Seo\SeoPage`) and `{{ $theme->head() }}` at the end of `<head>` (favicon, header code) and `{{ $theme->footer() }}` before `</body>` (footer code). `$site` holds name, tagline, logo (a `MediaImage`) and the favicon URL.
+- Public templates (task 1.15; core versions in `resources/views/theme`, which a theme overrides by file name): `home` (latest posts), `entry` (page, post or custom type; an entry whose `template` is `x` uses `templates/x` when the theme has it, otherwise an entry of type `t` uses `entry-t` when the theme has it; the view gets `$type`, `$fields`, a list of `EntryFieldValue` (app/Core/Site/View) (label, plain text, URL or image, already formatted), and `$terms` grouped by taxonomy), `archive` (blog, category, tag, author, date, and a custom type's archive, which tries `archive-t` first and gets `$type`), `search`, `404`, `maintenance`, and the partials `breadcrumbs`, `pagination`, `entry-list`, `entry-card`, `search-form`. List data comes as `App\Core\Site\View\EntryCard` objects (plain text and URLs). Layouts print `<x-seo :page="$seo ?? null" />` in `<head>` in place of `<title>` (task 1.16: title, description, canonical, robots, Open Graph, Twitter card and one JSON-LD `@graph`; every public view gets `$seo`, an `App\Core\Seo\SeoPage`) and `{{ $theme->head() }}` at the end of `<head>` (favicon, header code) and `{{ $theme->footer() }}` before `</body>` (footer code). `$site` holds name, tagline, logo (a `MediaImage`) and the favicon URL.
 - View resolution order: child theme, theme, core.
 - Public pages are cached for guests (task 1.19). Theme views must not use the session, `auth()`, `@csrf` or ``: guests have no session on public routes. A module whose data appears on public pages adds tags while rendering (`App\Core\PageCache\PageCacheTags::add()`) and calls `PageCache::invalidate()` (or `flush()` for every page) after its data changes.
 

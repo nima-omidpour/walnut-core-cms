@@ -11,7 +11,6 @@ use App\Core\Content\Actions\TrashEntry;
 use App\Core\Content\Actions\UnpublishEntry;
 use App\Core\Content\Actions\UpdateEntry;
 use App\Core\Content\Enums\EntryStatus;
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Events\EntryCreated;
 use App\Core\Content\Events\EntryPublished;
 use App\Core\Content\Events\EntryRestored;
@@ -21,6 +20,7 @@ use App\Core\Content\Events\EntryUnpublished;
 use App\Core\Content\Events\EntryUpdated;
 use App\Core\Content\Exceptions\InvalidEntryTransition;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Types\ContentType;
 use App\Core\I18n\Locale;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -40,7 +40,7 @@ beforeEach(function (): void {
 /**
  * @param  array<string, mixed>  $data
  */
-function newEntry(array $data, EntryType $type = EntryType::Post, ?User $author = null): Entry
+function newEntry(array $data, string $type = ContentType::POST, ?User $author = null): Entry
 {
     return app(CreateEntry::class)->handle($author ?? User::factory()->create(), $type, $data);
 }
@@ -66,7 +66,7 @@ describe('CreateEntry', function (): void {
         $entry = newEntry(['title' => 'راهنمای انتخاب بیمه', 'excerpt' => 'خلاصه'], author: $author)->refresh();
 
         expect($entry->status)->toBe(EntryStatus::Draft)
-            ->and($entry->type)->toBe(EntryType::Post)
+            ->and($entry->type)->toBe(ContentType::POST)
             ->and($entry->locale)->toBe(Locale::Fa)
             ->and($entry->slug)->toBe('راهنمای-انتخاب-بیمه')
             ->and($entry->author_id)->toBe($author->id)
@@ -88,7 +88,7 @@ describe('CreateEntry', function (): void {
     it('places a page under another page in the same language', function (): void {
         $parent = Entry::factory()->page()->create();
 
-        expect(newEntry(['title' => 'تیم ما', 'parent_id' => $parent->id], EntryType::Page)->parent_id)->toBe($parent->id);
+        expect(newEntry(['title' => 'تیم ما', 'parent_id' => $parent->id], ContentType::PAGE)->parent_id)->toBe($parent->id);
     });
 
     it('refuses a parent for posts, across languages or that does not exist', function (): void {
@@ -96,8 +96,8 @@ describe('CreateEntry', function (): void {
         $englishPage = Entry::factory()->page()->inLocale(Locale::En)->create();
 
         expect(errorsOf(fn () => newEntry(['title' => 'x', 'parent_id' => $page->id])))->toHaveKey('parent_id')
-            ->and(errorsOf(fn () => newEntry(['title' => 'x', 'parent_id' => $englishPage->id], EntryType::Page)))->toHaveKey('parent_id')
-            ->and(errorsOf(fn () => newEntry(['title' => 'x', 'parent_id' => 99999], EntryType::Page)))->toHaveKey('parent_id');
+            ->and(errorsOf(fn () => newEntry(['title' => 'x', 'parent_id' => $englishPage->id], ContentType::PAGE)))->toHaveKey('parent_id')
+            ->and(errorsOf(fn () => newEntry(['title' => 'x', 'parent_id' => 99999], ContentType::PAGE)))->toHaveKey('parent_id');
         expect(Entry::query()->where('title', 'x')->exists())->toBeFalse();
     });
 });

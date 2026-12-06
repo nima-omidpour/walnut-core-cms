@@ -1,7 +1,10 @@
-{{-- One page or post: the public page (task 1.15) and the signed preview (task 1.8).
+{{-- One entry of any content type: the public page (task 1.15) and the signed preview (task 1.8).
      $content is sanitised renderer output (an HtmlString), so {{ }} prints it as HTML.
-     Public pages also get $breadcrumbs, $image (MediaImage|null), $isFrontPage and, for posts,
-     $meta (date, datetime, author, categories, tags); the preview gets $preview and $autosaved. --}}
+     Public pages also get $breadcrumbs, $image (MediaImage|null), $isFrontPage, $type (the
+     ContentType), $fields (EntryFieldValue list: the filled custom fields, task 3.2), $terms (a
+     custom type's terms by taxonomy) and, for posts and dated types, $meta (date, datetime,
+     author, categories, tags); the preview gets $preview and $autosaved. A theme can give a
+     content type its own view: entry-<type>.blade.php. --}}
 @extends('theme::layouts.base')
 
 @section('title', $title)
@@ -30,7 +33,11 @@
                         <time datetime="{{ $meta['datetime'] }}">{{ $meta['date'] }}</time>
                     @endif
                     @if ($meta['author'] !== null)
-                        <span>{{ __('By') }} <a href="{{ $meta['author']['url'] }}">{{ $meta['author']['name'] }}</a></span>
+                        @if ($meta['author']['url'] !== null)
+                            <span>{{ __('By') }} <a href="{{ $meta['author']['url'] }}">{{ $meta['author']['name'] }}</a></span>
+                        @else
+                            <span>{{ __('By') }} {{ $meta['author']['name'] }}</span>
+                        @endif
                     @endif
                 </p>
             @endif
@@ -42,7 +49,37 @@
             </figure>
         @endif
 
+        @if (($fields ?? []) !== [])
+            <dl class="entry__fields">
+                @foreach ($fields as $field)
+                    <dt>{{ $field->label }}</dt>
+                    <dd>
+                        @if ($field->image !== null)
+                            <img src="{{ $field->image->url }}"@if ($field->image->width && $field->image->height) width="{{ $field->image->width }}" height="{{ $field->image->height }}"@endif alt="{{ $field->image->alt }}" loading="lazy" decoding="async">
+                        @elseif ($field->url !== null)
+                            <a href="{{ $field->url }}" rel="noopener nofollow">{{ $field->text }}</a>
+                        @else
+                            {{ $field->text }}
+                        @endif
+                    </dd>
+                @endforeach
+            </dl>
+        @endif
+
         <div class="entry__content">{{ $content }}</div>
+
+        @if (($terms ?? []) !== [])
+            <footer class="entry__terms">
+                @foreach ($terms as $group)
+                    <p>
+                        <span class="entry__terms-label">{{ $group['taxonomy'] }}:</span>
+                        @foreach ($group['names'] as $name)
+                            {{ $name }}@if (! $loop->last)<span aria-hidden="true">، </span>@endif
+                        @endforeach
+                    </p>
+                @endforeach
+            </footer>
+        @endif
 
         @if (($meta ?? null) !== null && ($meta['categories'] !== [] || $meta['tags'] !== []))
             <footer class="entry__terms">

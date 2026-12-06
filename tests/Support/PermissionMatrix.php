@@ -58,6 +58,7 @@ final class PermissionMatrix
             'admin.api.entries.autosave.show' => ['method' => 'GET', 'uri' => '/api/admin/v1/entries/{entry}/autosave', 'permission' => 'content.update', 'body' => []],
             'admin.api.entries.autosave.update' => ['method' => 'PUT', 'uri' => '/api/admin/v1/entries/{entry}/autosave', 'permission' => 'content.update', 'body' => []],
             'admin.api.entries.autosave.destroy' => ['method' => 'DELETE', 'uri' => '/api/admin/v1/entries/{entry}/autosave', 'permission' => 'content.update', 'body' => []],
+            'admin.api.content-types.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/content-types', 'permission' => 'content.view', 'body' => []],
             'admin.api.entries.revisions.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/entries/{entry}/revisions', 'permission' => 'content.update', 'body' => []],
             'admin.api.entries.revisions.show' => ['method' => 'GET', 'uri' => '/api/admin/v1/entries/{entry}/revisions/{revision}', 'permission' => 'content.update', 'body' => []],
             'admin.api.entries.revisions.restore' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/revisions/{revision}/restore', 'permission' => 'content.update', 'body' => []],

@@ -3,9 +3,10 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { logout } from '../../features/auth/api';
+import { useContentTypes } from '../../features/content-types/api';
 import type { CurrentUserData } from '../../types/generated';
 import { cn } from '../../lib/utils';
-import { visibleNav } from './nav';
+import { navKey, visibleNav } from './nav';
 
 /** First letter of a name, for the round avatar and the brand mark. */
 function initial(text: string): string {
@@ -28,7 +29,8 @@ export function SidebarContent({
     const { t } = useTranslation();
     const queryClient = useQueryClient();
     const navigate = useNavigate();
-    const groups = visibleNav(user);
+    const contentTypes = useContentTypes(user.permissions.includes('content.view'));
+    const groups = visibleNav(user, contentTypes);
     const appName = t('app.name');
 
     async function signOut() {
@@ -65,9 +67,10 @@ export function SidebarContent({
                     <p className="mb-1 px-2.5 text-xs text-muted-foreground">{t(group.labelKey)}</p>
                     <ul className="flex flex-col gap-0.5">
                         {group.items.map((item) => (
-                            <li key={item.to}>
+                            <li key={navKey(item)}>
                                 <Link
                                     to={item.to}
+                                    params={item.params as never}
                                     onClick={onNavigate}
                                     activeOptions={{ exact: item.to === '/' }}
                                     className="flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm text-secondary-foreground hover:bg-accent hover:text-accent-foreground"
@@ -77,7 +80,7 @@ export function SidebarContent({
                                     }}
                                 >
                                     <item.icon className="size-[18px]" aria-hidden="true" />
-                                    {t(item.labelKey)}
+                                    {item.label ?? t(item.labelKey)}
                                 </Link>
                             </li>
                         ))}

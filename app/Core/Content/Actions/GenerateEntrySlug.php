@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Actions;
 
-use App\Core\Content\Enums\EntryType;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Support\EntryUrl;
 use App\Core\Content\Support\SlugNormalizer;
 use App\Core\Content\Support\UniqueSlug;
+use App\Core\Content\Types\ContentType;
+use App\Core\Content\Types\ContentTypeRegistry;
 use App\Core\I18n\Locale;
 
 /**
@@ -26,19 +27,24 @@ final class GenerateEntrySlug
     public function __construct(
         private readonly SlugNormalizer $normalizer,
         private readonly UniqueSlug $uniqueSlug,
+        private readonly ContentTypeRegistry $types,
     ) {}
 
-    public function handle(string $source, EntryType $type, Locale $locale, ?int $ignoreId = null): string
+    /**
+     * @param  ContentType|string  $type  the content type or its name
+     */
+    public function handle(string $source, ContentType|string $type, Locale $locale, ?int $ignoreId = null): string
     {
+        $type = is_string($type) ? $this->types->resolve($type) : $type;
         $base = $this->normalizer->normalize($source);
 
         // A title of only emoji or punctuation leaves nothing: fall back to the type (`post`).
         if ($base === '') {
-            $base = $type->value;
+            $base = $type->name;
         }
 
         $taken = Entry::withTrashed()
-            ->where('type', $type->value)
+            ->where('type', $type->name)
             ->where('locale', $locale->value)
             ->when($ignoreId !== null, fn ($query) => $query->whereKeyNot($ignoreId))
             // Every candidate starts with at least the base's first PREFIX characters: a long base
@@ -47,8 +53,9 @@ final class GenerateEntrySlug
             ->where('slug', 'like', mb_substr($base, 0, self::PREFIX, 'UTF-8').'%')
             ->pluck('slug');
 
-        // Pages live at `/{slug}`: words the site uses for its own addresses count as taken.
-        $reserved = $type === EntryType::Page ? EntryUrl::RESERVED_PAGE_SLUGS : [];
+        // Pages live at `/{slug}`: words the site uses for its own addresses, and the custom
+        // content types' prefixes, count as taken.
+        $reserved = $type->is(ContentType::PAGE) ? EntryUrl::takenPageSlugs() : [];
 
         return $this->uniqueSlug->pick($base, [...$taken->all(), ...$reserved]);
     }

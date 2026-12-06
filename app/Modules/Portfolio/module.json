@@ -1,0 +1,6 @@
+{
+    "name": "Portfolio",
+    "version": "1.0.0",
+    "requires": { "core": "^0.1" },
+    "provider": "App\\Modules\\Portfolio\\PortfolioServiceProvider"
+}
