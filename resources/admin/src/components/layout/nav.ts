@@ -1,4 +1,5 @@
 import {
+    DatabaseBackup,
     FileText,
     FolderTree,
     History,
@@ -24,6 +25,7 @@ export type NavTarget =
     | '/settings'
     | '/redirects'
     | '/activity'
+    | '/backups'
     | '/users'
     | '/roles'
     | '/profile';
@@ -75,6 +77,12 @@ export const navGroups: NavGroup[] = [
                 labelKey: 'nav.activity',
                 icon: History,
                 permission: 'activity.view',
+            },
+            {
+                to: '/backups',
+                labelKey: 'nav.backups',
+                icon: DatabaseBackup,
+                permission: 'backups.view',
             },
             { to: '/users', labelKey: 'nav.users', icon: Users, permission: 'users.view' },
             { to: '/roles', labelKey: 'nav.roles', icon: Shield, permission: 'roles.view' },

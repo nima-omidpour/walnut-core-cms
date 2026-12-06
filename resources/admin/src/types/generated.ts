@@ -19,6 +19,21 @@ saved_at: string,
 entry: EntryData,
 };
 export type AutosaveTarget = 'entry' | 'copy';
+export type BackupData = {
+name: string,
+size: number,
+created_at: string,
+};
+export type BackupsData = {
+configured: boolean,
+offsite_disk: string | null,
+keep: number,
+last_status: string | null,
+last_at: string | null,
+last_error: string | null,
+last_offsite: string | null,
+backups: BackupData[],
+};
 export type BlockChildrenData = {
 allowed: string[] | null,
 except: string[],

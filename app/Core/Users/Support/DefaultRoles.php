@@ -52,6 +52,8 @@ final class DefaultRoles
                 'settings.view', 'settings.update', 'settings.scripts',
                 // The activity log, read-only (task 2.6).
                 'activity.view',
+                // Backups: Admin sees and starts them; only Super Admin downloads (task 2.7).
+                'backups.view', 'backups.create',
             ]],
             self::EDITOR => ['level' => 50, 'permissions' => [
                 ...self::EDITOR_CONTENT, ...self::EDITOR_MEDIA, 'menus.manage', 'redirects.manage',

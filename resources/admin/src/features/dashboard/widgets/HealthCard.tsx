@@ -9,6 +9,7 @@ import { CardList, DashboardCard } from './DashboardCard';
 /** Checks whose warning comes with a line on how to fix it (`dashboard.health.<key>.hint`). */
 const WITH_HINT = new Set([
     'scheduler',
+    'backup',
     'debug',
     'environment',
     'installer',

@@ -18,6 +18,7 @@ export const ACTIVITY_MODULES = [
     'navigation',
     'redirects',
     'settings',
+    'system',
 ] as const;
 
 /** The period filter: `today` and the last 7, 30 or 90 days (Tehran days). */

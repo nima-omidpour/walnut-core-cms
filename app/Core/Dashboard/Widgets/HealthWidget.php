@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Dashboard\Widgets;
 
+use App\Core\Backups\Support\BackupStatus;
 use App\Core\Dashboard\DashboardWidget;
 use App\Core\Dashboard\DashboardWidgets;
 use App\Core\Dashboard\Data\HealthCardData;
@@ -67,6 +68,7 @@ final class HealthWidget implements DashboardWidget
             $this->scheduler(),
             $this->queue(),
             $this->sitemap(),
+            $this->backup(),
             $this->debug(),
             $this->environment(),
             $this->installer(),
@@ -112,6 +114,20 @@ final class HealthWidget implements DashboardWidget
         return $time === false
             ? new HealthCheckData('sitemap', 'warning')
             : new HealthCheckData('sitemap', 'ok', at: CarbonImmutable::createFromTimestampUTC($time)->toIso8601String());
+    }
+
+    /** A backup less than two days old, with the archive password set (task 2.7). */
+    private function backup(): HealthCheckData
+    {
+        $last = BackupStatus::last();
+
+        return new HealthCheckData(
+            'backup',
+            BackupStatus::isHealthy() ? 'ok' : 'warning',
+            at: $last !== null && $last['status'] === 'ok'
+                ? CarbonImmutable::createFromTimestampUTC($last['at'])->toIso8601String()
+                : null,
+        );
     }
 
     private function debug(): HealthCheckData

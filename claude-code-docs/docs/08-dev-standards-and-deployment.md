@@ -54,7 +54,7 @@ PHP 8.3 and 8.4; MySQL 8 and MariaDB 10.6 / 10.11; GD and Imagick image drivers.
 - `TRUSTED_PROXIES` set only to the CDN/proxy ranges actually in front of the site (empty when there is none).
 - Document root is `public/`; when a cPanel host forces `public_html`, use the split layout (app above `public_html`, only `public/` contents inside). The installer verifies `.env`, logs and `composer.json` are not web-readable.
 - File permissions 0644 / 0755, `.env` 0640 or stricter; never 0777.
-- `BACKUP_ARCHIVE_PASSWORD` set; backups go to a non-public disk and an off-site (domestic) copy.
+- `BACKUP_ARCHIVE_PASSWORD` set; backups go to a non-public disk and an off-site (domestic) copy. See 12-backup-restore.md.
 - Once the site opens over https://, sign in to the admin over https:// and turn on Settings → Security → Force HTTPS. Turn on HSTS after HTTPS has run without trouble for a while: browsers then refuse plain HTTP for a year (ADR 0010).
 - The system health screen shows no red warnings (dashboard "Site health": debug, `APP_ENV`, installer lock, HTTPS, media probe, cron).
 - **Nginx (VPS)** ignores `.htaccess`. Give the media folder the same protection in the server block:

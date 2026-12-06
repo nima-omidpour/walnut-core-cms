@@ -3,6 +3,7 @@
 use App\Core\Activity\ActivityServiceProvider;
 use App\Core\Api\ApiServiceProvider;
 use App\Core\Auth\AuthServiceProvider;
+use App\Core\Backups\BackupsServiceProvider;
 use App\Core\Content\ContentServiceProvider;
 use App\Core\Dashboard\DashboardServiceProvider;
 use App\Core\Hooks\HookServiceProvider;
@@ -39,6 +40,7 @@ return [
     SeoServiceProvider::class,
     RedirectsServiceProvider::class,
     SecurityServiceProvider::class,
+    BackupsServiceProvider::class,
     ThemeServiceProvider::class,
     TypeScriptTransformerServiceProvider::class,
 ];

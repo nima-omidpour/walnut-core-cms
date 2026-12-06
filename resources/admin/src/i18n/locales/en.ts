@@ -73,6 +73,11 @@ export const en = {
                 ok: 'Sitemap built',
                 warning: 'No sitemap yet',
             },
+            backup: {
+                ok: 'A recent backup exists',
+                warning: 'No recent backup',
+                hint: 'Set BACKUP_ARCHIVE_PASSWORD in .env, then open Backups. Daily backups need the cron job to be running.',
+            },
             debug: {
                 ok: 'Debug mode is off',
                 warning: 'Debug mode is on',
@@ -127,6 +132,7 @@ export const en = {
         menus: 'Menus',
         redirects: 'Redirects',
         activity: 'Activity',
+        backups: 'Backups',
     },
     profile: {
         title: 'My profile',
@@ -145,6 +151,33 @@ export const en = {
             roles: 'Roles',
             system: 'System',
         },
+    },
+    backups: {
+        title: 'Backups',
+        description:
+            'Encrypted copies of the database and the media files. One is made every night.',
+        runNow: 'Back up now',
+        queued: 'The backup is queued. It appears in the list in a few minutes.',
+        notConfigured:
+            'Backups are off. In the .env file, set BACKUP_ARCHIVE_PASSWORD to at least 16 characters, and keep that password somewhere safe outside the site.',
+        statusTitle: 'Status',
+        lastRun: 'Last run',
+        never: 'Not run yet',
+        status: { ok: 'Succeeded', failed: 'Failed' },
+        offsite: 'Off-site copy',
+        offsiteNone: 'Not set up (BACKUP_OFFSITE_DISK)',
+        offsiteState: {
+            none: '—',
+            ok: 'Copied to {{disk}}',
+            failed: 'Copy to {{disk}} failed',
+        },
+        kept: 'Kept',
+        keptValue: 'The last {{count}} backups',
+        appKeyNote:
+            'APP_KEY and the .env file are not inside a backup. Keep APP_KEY somewhere else: without it, two-factor secrets and encrypted settings cannot be recovered. Restore steps: docs/12-backup-restore.md.',
+        empty: 'No backup has been made yet.',
+        columns: { name: 'File', time: 'Time', size: 'Size', actions: 'Actions' },
+        download: 'Download',
     },
     activity: {
         title: 'Activity',
@@ -178,6 +211,7 @@ export const en = {
             navigation: 'Menus',
             redirects: 'Redirects',
             settings: 'Settings',
+            system: 'System',
         },
         events: {
             created: 'Created',
@@ -200,6 +234,9 @@ export const en = {
             scripts_changed: 'Header or footer code changed',
             restricted_block_changed: 'HTML block changed',
             restricted_block_denied: 'HTML block refused',
+            backup_created: 'Backup made',
+            backup_failed: 'Backup failed',
+            backup_downloaded: 'Backup downloaded',
         },
         fields: {
             title: 'Title',
@@ -232,6 +269,8 @@ export const en = {
             permissions: 'Permissions',
             roles: 'Roles',
             items: 'Items',
+            size: 'Size',
+            offsite: 'Off-site copy',
         },
     },
     users: {

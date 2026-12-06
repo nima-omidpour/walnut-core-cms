@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Backups\Jobs\RunBackupJob;
 use App\Core\Content\Jobs\PublishScheduledEntries;
 use App\Core\Dashboard\Widgets\HealthWidget;
 use App\Core\Media\Jobs\PruneMediaUploads;
@@ -67,6 +68,13 @@ Schedule::command('queue:prune-failed', ['--hours=720'])
 Schedule::command('model:prune')
     ->name('prune-models')
     ->daily()
+    ->withoutOverlapping();
+
+// The daily encrypted backup of the database and media (docs/07, task 2.7), queued like other slow
+// work. Without BACKUP_ARCHIVE_PASSWORD it records a failure instead, which the health card shows.
+Schedule::job(new RunBackupJob)
+    ->name('run-backup')
+    ->dailyAt((string) config('walnut.backups.schedule_at', '00:30'))
     ->withoutOverlapping();
 
 // The site health card's media folder check: proves an uploaded .php file cannot run (docs/07).

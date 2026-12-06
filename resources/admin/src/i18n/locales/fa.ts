@@ -75,6 +75,11 @@ export const fa = {
                 ok: 'نقشهٔ سایت ساخته شده',
                 warning: 'هنوز نقشهٔ سایتی نیست',
             },
+            backup: {
+                ok: 'پشتیبان تازه موجود است',
+                warning: 'پشتیبان تازه‌ای نیست',
+                hint: 'در فایل ‎.env مقدار BACKUP_ARCHIVE_PASSWORD را بگذارید و صفحهٔ پشتیبان‌گیری را ببینید. پشتیبان‌گیری روزانه به کران‌جاب فعال نیاز دارد.',
+            },
             debug: {
                 ok: 'حالت اشکال‌زدایی خاموش است',
                 warning: 'حالت اشکال‌زدایی روشن است',
@@ -129,6 +134,7 @@ export const fa = {
         menus: 'منوها',
         redirects: 'تغییر مسیرها',
         activity: 'فعالیت',
+        backups: 'پشتیبان‌گیری',
     },
     profile: {
         title: 'پروفایل من',
@@ -147,6 +153,32 @@ export const fa = {
             roles: 'نقش‌ها',
             system: 'سیستم',
         },
+    },
+    backups: {
+        title: 'پشتیبان‌گیری',
+        description: 'نسخهٔ رمزگذاری‌شدهٔ پایگاه داده و فایل‌های رسانه. هر شب یک نسخه ساخته می‌شود.',
+        runNow: 'پشتیبان‌گیری همین حالا',
+        queued: 'پشتیبان‌گیری در صف قرار گرفت. تا چند دقیقهٔ دیگر در فهرست می‌آید.',
+        notConfigured:
+            'پشتیبان‌گیری خاموش است. در فایل ‎.env مقدار BACKUP_ARCHIVE_PASSWORD را دست‌کم ۱۶ نویسه بگذارید و این گذرواژه را جایی امن و بیرون از سایت نگه دارید.',
+        statusTitle: 'وضعیت',
+        lastRun: 'آخرین اجرا',
+        never: 'هنوز اجرا نشده',
+        status: { ok: 'موفق', failed: 'ناموفق' },
+        offsite: 'نسخهٔ بیرون از سرور',
+        offsiteNone: 'تنظیم نشده (BACKUP_OFFSITE_DISK)',
+        offsiteState: {
+            none: '—',
+            ok: 'روی {{disk}} کپی شد',
+            failed: 'کپی روی {{disk}} ناموفق بود',
+        },
+        kept: 'نگهداری',
+        keptValue: '{{count}} نسخهٔ آخر',
+        appKeyNote:
+            'APP_KEY و فایل ‎.env داخل پشتیبان نیستند. APP_KEY را جای دیگری نگه دارید: بدون آن، رمزهای دومرحله‌ای و تنظیمات رمزشده بازیابی نمی‌شوند. راهنمای بازیابی: docs/12-backup-restore.md.',
+        empty: 'هنوز پشتیبانی ساخته نشده است.',
+        columns: { name: 'فایل', time: 'زمان', size: 'حجم', actions: 'عملیات' },
+        download: 'دانلود',
     },
     activity: {
         title: 'فعالیت',
@@ -180,6 +212,7 @@ export const fa = {
             navigation: 'منوها',
             redirects: 'تغییر مسیرها',
             settings: 'تنظیمات',
+            system: 'سیستم',
         },
         events: {
             created: 'ایجاد شد',
@@ -202,6 +235,9 @@ export const fa = {
             scripts_changed: 'کد سرصفحه یا پاصفحه تغییر کرد',
             restricted_block_changed: 'بلوک HTML تغییر کرد',
             restricted_block_denied: 'بلوک HTML رد شد',
+            backup_created: 'پشتیبان ساخته شد',
+            backup_failed: 'پشتیبان‌گیری ناموفق بود',
+            backup_downloaded: 'پشتیبان دانلود شد',
         },
         fields: {
             title: 'عنوان',
@@ -234,6 +270,8 @@ export const fa = {
             permissions: 'دسترسی‌ها',
             roles: 'نقش‌ها',
             items: 'آیتم‌ها',
+            size: 'حجم',
+            offsite: 'نسخهٔ بیرونی',
         },
     },
     users: {

@@ -167,6 +167,28 @@ return [
         'query' => ['page'],
     ],
 
+    /*
+    | Backups (task 2.7, ADR 0011). A daily encrypted zip of the database and the media folder on
+    | the private `backups` disk (storage/app/private/backups). Nothing is written without a
+    | password of at least `min_password_length` characters in BACKUP_ARCHIVE_PASSWORD. For an
+    | off-site copy, name a disk from config/filesystems.php in BACKUP_OFFSITE_DISK (for example an
+    | S3-compatible disk of a domestic provider). APP_KEY and .env are never in a backup.
+    */
+    'backups' => [
+        'disk' => 'backups',
+        'password' => env('BACKUP_ARCHIVE_PASSWORD'),
+        'min_password_length' => 16,
+        'offsite_disk' => env('BACKUP_OFFSITE_DISK'),
+        'keep' => (int) env('BACKUP_KEEP', 14),
+        // UTC; 00:30 is 04:00 in Tehran, when traffic is lowest.
+        'schedule_at' => env('BACKUP_AT', '00:30'),
+        // Rows per INSERT when dumping, and files added to the zip before it is closed and reopened.
+        'database_chunk' => 1000,
+        'zip_batch' => 200,
+        // Tables kept for their structure only: they hold transient data.
+        'skip_rows' => ['cache', 'cache_locks', 'sessions', 'jobs', 'job_batches', 'failed_jobs'],
+    ],
+
     'media' => [
         'disk' => env('MEDIA_DISK', 'media'),
         'max_upload_mb' => (int) env('MEDIA_MAX_UPLOAD_MB', 64),

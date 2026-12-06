@@ -63,6 +63,7 @@ const LazySettings = lazy(() => import('./pages/SettingsPage'));
 const LazyRedirects = lazy(() => import('./pages/RedirectsPage'));
 const LazyNotFoundLog = lazy(() => import('./pages/NotFoundLogPage'));
 const LazyActivity = lazy(() => import('./pages/ActivityPage'));
+const LazyBackups = lazy(() => import('./pages/BackupsPage'));
 // The editor bundle (blocks, Tiptap, dnd-kit) loads only on edit screens (docs/05).
 const LazyEntryEditor = lazy(() => import('./pages/EntryEditorPage'));
 
@@ -116,6 +117,11 @@ const activityRoute = createRoute({
     path: '/activity',
     component: LazyActivity,
 });
+const backupsRoute = createRoute({
+    getParentRoute: () => layoutRoute,
+    path: '/backups',
+    component: LazyBackups,
+});
 const usersRoute = createRoute({
     getParentRoute: () => layoutRoute,
     path: '/users',
@@ -160,6 +166,7 @@ export const routeTree = rootRoute.addChildren([
             redirectsRoute,
             notFoundLogRoute,
             activityRoute,
+            backupsRoute,
             usersRoute,
             rolesRoute,
             profileRoute,

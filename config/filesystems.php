@@ -59,6 +59,16 @@ return [
             'report' => false,
         ],
 
+        // Backups (task 2.7): outside public/, never served by URL. Downloads go through
+        // BackupController. `throw` is on so a full disk fails the backup instead of hiding.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/backups'),
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
