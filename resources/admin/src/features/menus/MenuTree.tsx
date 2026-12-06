@@ -221,7 +221,7 @@ function MenuRow({
                 paddingInlineStart: `${item.depth * INDENT_WIDTH + 8}px`,
             }}
             className={cn(
-                'flex items-center gap-2 bg-background py-1.5 pe-2 first:rounded-t-md last:rounded-b-md',
+                'flex flex-wrap items-center gap-x-2 gap-y-0.5 bg-background py-1.5 pe-2 first:rounded-t-md last:rounded-b-md',
                 isDragging && 'relative z-10 opacity-80 shadow-md',
             )}
         >
@@ -232,11 +232,11 @@ function MenuRow({
                 {...listeners}
                 disabled={busy}
                 aria-label={t('terms.drag.handle', { name: item.label })}
-                className="cursor-grab rounded p-1 text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+                className="cursor-grab touch-none rounded p-2 text-muted-foreground sm:p-1 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
             >
                 <GripVertical className="size-4" aria-hidden="true" />
             </button>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-32 flex-1">
                 <span className="flex items-center gap-1.5">
                     <span className="truncate font-medium">{item.label}</span>
                     {item.new_tab && (
@@ -258,7 +258,7 @@ function MenuRow({
                     {target}
                 </span>
             </div>
-            <div className="flex shrink-0 items-center gap-0.5">
+            <div className="ms-auto flex shrink-0 items-center gap-0.5">
                 {moveButton('up', ArrowUp)}
                 {moveButton('down', ArrowDown)}
                 {moveButton('outdent', IndentDecrease)}
