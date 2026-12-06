@@ -128,3 +128,50 @@
     pointer-events: none;
     color: var(--muted-foreground);
 }
+
+/* The mobile menu drawer (components/layout/MobileNav): it slides in from the start side and the
+   page behind it fades. Radix waits for these animations to end before it removes the drawer. */
+@keyframes walnut-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes walnut-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+@keyframes walnut-drawer-in {
+    from {
+        transform: translateX(var(--drawer-offset));
+    }
+}
+@keyframes walnut-drawer-out {
+    to {
+        transform: translateX(var(--drawer-offset));
+    }
+}
+.drawer-overlay[data-state='open'] {
+    animation: walnut-fade-in 250ms ease-out;
+}
+.drawer-overlay[data-state='closed'] {
+    animation: walnut-fade-out 200ms ease-in forwards;
+}
+.drawer-panel {
+    --drawer-offset: -100%;
+}
+[dir='rtl'] .drawer-panel {
+    --drawer-offset: 100%;
+}
+.drawer-panel[data-state='open'] {
+    animation: walnut-drawer-in 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.drawer-panel[data-state='closed'] {
+    animation: walnut-drawer-out 220ms ease-in forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .drawer-overlay,
+    .drawer-panel {
+        animation-duration: 1ms !important;
+    }
+}

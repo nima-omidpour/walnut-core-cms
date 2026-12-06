@@ -4,6 +4,7 @@ import { LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { logout } from '../../features/auth/api';
 import type { CurrentUserData } from '../../types/generated';
+import { cn } from '../../lib/utils';
 import { visibleNav } from './nav';
 
 /** First letter of a name, for the round avatar and the brand mark. */
@@ -11,7 +12,19 @@ function initial(text: string): string {
     return Array.from(text.trim())[0] ?? '?';
 }
 
-export function Sidebar({ user }: { user: CurrentUserData }) {
+/**
+ * The menu itself: brand, grouped links and the account box. The desktop sidebar and the mobile
+ * drawer both render it; `onNavigate` lets the drawer close itself when a link is used.
+ */
+export function SidebarContent({
+    user,
+    className,
+    onNavigate,
+}: {
+    user: CurrentUserData;
+    className?: string;
+    onNavigate?: () => void;
+}) {
     const { t } = useTranslation();
     const queryClient = useQueryClient();
     const navigate = useNavigate();
@@ -19,6 +32,7 @@ export function Sidebar({ user }: { user: CurrentUserData }) {
     const appName = t('app.name');
 
     async function signOut() {
+        onNavigate?.();
         await logout(queryClient);
         await navigate({ to: '/login' });
     }
@@ -26,7 +40,10 @@ export function Sidebar({ user }: { user: CurrentUserData }) {
     return (
         <nav
             aria-label={t('nav.label')}
-            className="flex flex-col gap-5 border-b bg-card px-3.5 py-5 text-card-foreground md:min-h-screen md:w-60 md:shrink-0 md:border-e md:border-b-0"
+            className={cn(
+                'flex flex-col gap-5 bg-card px-3.5 py-5 text-card-foreground',
+                className,
+            )}
         >
             <div className="flex items-center gap-2.5 px-2">
                 <span
@@ -51,6 +68,7 @@ export function Sidebar({ user }: { user: CurrentUserData }) {
                             <li key={item.to}>
                                 <Link
                                     to={item.to}
+                                    onClick={onNavigate}
                                     activeOptions={{ exact: item.to === '/' }}
                                     className="flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm text-secondary-foreground hover:bg-accent hover:text-accent-foreground"
                                     activeProps={{
@@ -70,6 +88,7 @@ export function Sidebar({ user }: { user: CurrentUserData }) {
             <div className="mt-auto flex items-center gap-1 rounded-xl border p-1.5">
                 <Link
                     to="/profile"
+                    onClick={onNavigate}
                     className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1.5 hover:bg-accent"
                 >
                     <span
@@ -96,5 +115,15 @@ export function Sidebar({ user }: { user: CurrentUserData }) {
                 </button>
             </div>
         </nav>
+    );
+}
+
+/** The fixed sidebar of tablets and desktops. Phones use MobileNav instead. */
+export function Sidebar({ user }: { user: CurrentUserData }) {
+    return (
+        <SidebarContent
+            user={user}
+            className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:self-start md:overflow-y-auto md:border-e"
+        />
     );
 }
