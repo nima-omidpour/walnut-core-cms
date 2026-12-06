@@ -8,6 +8,8 @@ import type {
     EntryData,
     EntryPreviewLinkData,
     EntryType,
+    RevisionData,
+    RevisionDetailData,
     SeoMetaData,
     TaxonomyData,
 } from '../../types/generated';
@@ -31,6 +33,8 @@ const entries = `${API_BASE}/entries`;
 export const entryKeys = {
     entry: (id: number) => ['entries', id] as const,
     autosave: (id: number) => ['entries', id, 'autosave'] as const,
+    revisions: (id: number) => ['entries', id, 'revisions'] as const,
+    revision: (id: number, revisionId: number) => ['entries', id, 'revisions', revisionId] as const,
 };
 
 export const entryQuery = (id: number) =>
@@ -124,4 +128,42 @@ export async function bulkEntries(
 ): Promise<BulkEntryResult> {
     return (await http.post<{ data: BulkEntryResult }>(`${entries}/bulk`, { action, ids })).data
         .data;
+}
+
+/** An entry's saved versions, newest first (task 3.1). */
+export const revisionsQuery = (id: number) =>
+    queryOptions({
+        queryKey: entryKeys.revisions(id),
+        queryFn: async (): Promise<RevisionData[]> =>
+            (await http.get<ApiItem<RevisionData[]>>(`${entries}/${id}/revisions`)).data.data,
+        // A save since the dialog was last open added one.
+        staleTime: 0,
+        refetchOnMount: 'always',
+    });
+
+/** One revision with everything it holds, for the compare. A revision never changes. */
+export const revisionQuery = (entryId: number, revisionId: number) =>
+    queryOptions({
+        queryKey: entryKeys.revision(entryId, revisionId),
+        queryFn: async (): Promise<RevisionDetailData> =>
+            (
+                await http.get<ApiItem<RevisionDetailData>>(
+                    `${entries}/${entryId}/revisions/${revisionId}`,
+                )
+            ).data.data,
+        staleTime: Infinity,
+    });
+
+/** Puts a revision's content back; returns the saved entry. A 409 means someone saved since `updatedAt`. */
+export async function restoreRevision(
+    entryId: number,
+    revisionId: number,
+    updatedAt: string | null,
+): Promise<EntryData> {
+    return (
+        await http.post<ApiItem<EntryData>>(
+            `${entries}/${entryId}/revisions/${revisionId}/restore`,
+            { updated_at: updatedAt },
+        )
+    ).data.data;
 }

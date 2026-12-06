@@ -1,6 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowRight, Eye, PanelLeftClose, PanelLeftOpen, SlidersHorizontal, X } from 'lucide-react';
+import {
+    ArrowRight,
+    Eye,
+    History,
+    PanelLeftClose,
+    PanelLeftOpen,
+    SlidersHorizontal,
+    X,
+} from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import {
     FormProvider,
@@ -64,6 +72,7 @@ import {
     type EntryFormValues,
 } from './form';
 import { PublishDialog, publishPlan } from './PublishDialog';
+import { RevisionsDialog } from './RevisionsDialog';
 import { readingMinutes, wordCount } from './text-stats';
 import { UnsavedChangesGuard } from './UnsavedChangesGuard';
 import { useAutosave } from './use-autosave';
@@ -125,6 +134,7 @@ export function EntryEditor({
     const [sheetOpen, setSheetOpen] = useState(false);
     const [publishOpen, setPublishOpen] = useState(false);
     const [trashOpen, setTrashOpen] = useState(false);
+    const [revisionsOpen, setRevisionsOpen] = useState(false);
     const [busy, setBusy] = useState(false);
     const saving = useRef<Promise<EntryData> | null>(null);
 
@@ -355,6 +365,16 @@ export function EntryEditor({
         setCopyOffered(false);
     }
 
+    /** A revision was restored: the server saved it, so it is the entry now and the autosaved copy is gone. */
+    function revisionRestored(restored: EntryData) {
+        setEntry(restored);
+        form.reset(formValuesFromEntry(restored));
+        setCopy(null);
+        setCopyOffered(false);
+        setConflict(false);
+        setStatus({ kind: 'saved', at: restored.updated_at ?? '', copy: false });
+    }
+
     async function discardCopy() {
         const current = entryRef.current;
         if (current === null) {
@@ -423,6 +443,17 @@ export function EntryEditor({
                             <Eye className="size-4" aria-hidden="true" />
                             <span className="hidden sm:inline">{t('editor.preview')}</span>
                         </Button>
+                        {entry !== null && !readOnly && (
+                            <Button
+                                variant="outline"
+                                aria-label={t('revisions.open')}
+                                onClick={() => setRevisionsOpen(true)}
+                                disabled={busy}
+                            >
+                                <History className="size-4" aria-hidden="true" />
+                                <span className="hidden sm:inline">{t('revisions.open')}</span>
+                            </Button>
+                        )}
                         <Button
                             variant="ghost"
                             size="icon"
@@ -558,6 +589,16 @@ export function EntryEditor({
                 busy={busy}
                 onConfirm={() => void confirmPublish()}
             />
+            {entry !== null && (
+                <RevisionsDialog
+                    open={revisionsOpen}
+                    onOpenChange={setRevisionsOpen}
+                    entry={entry}
+                    definitions={definitions}
+                    unsaved={isDirty}
+                    onRestored={revisionRestored}
+                />
+            )}
             <Dialog open={trashOpen} onOpenChange={setTrashOpen}>
                 <DialogContent>
                     <DialogHeader>

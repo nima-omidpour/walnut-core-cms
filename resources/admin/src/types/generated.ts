@@ -331,6 +331,25 @@ updated: number,
 skipped: number,
 problems: RedirectImportProblemData[],
 };
+export type RevisionData = {
+id: number,
+title: string,
+author: EntryAuthorData | null,
+created_at: string | null,
+};
+export type RevisionDetailData = {
+id: number,
+title: string,
+slug: string,
+excerpt: string | null,
+content: any[],
+fields: Record<string, any> | null,
+template: string | null,
+terms: EntryTermData[],
+seo: SeoMetaData,
+author: EntryAuthorData | null,
+created_at: string | null,
+};
 export type RichTextMark = 'bold' | 'italic' | 'underline' | 'strike' | 'code' | 'link';
 export type RoleData = {
 id: number,

@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Models\Revision;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
 use App\Core\Users\Models\Role;
@@ -85,9 +86,15 @@ function matrixUri(array $entry, User $subject, Role $role, Entry $content): str
     $taxonomy = Taxonomy::factory()->hierarchical()->create();
     $term = Term::factory()->create(['taxonomy_id' => $taxonomy->id]);
 
+    $revision = Revision::query()->create([
+        'entry_id' => $content->id,
+        'snapshot' => ['title' => $content->title, 'slug' => $content->slug, 'content' => [], 'terms' => []],
+        'created_at' => now(),
+    ]);
+
     return str_replace(
-        ['{user}', '{role}', '{entry}', '{taxonomy}', '{term}'],
-        [(string) $subject->id, (string) $role->id, (string) $content->id, (string) $taxonomy->id, (string) $term->id],
+        ['{user}', '{role}', '{entry}', '{taxonomy}', '{term}', '{revision}'],
+        [(string) $subject->id, (string) $role->id, (string) $content->id, (string) $taxonomy->id, (string) $term->id, (string) $revision->id],
         $entry['uri'],
     );
 }

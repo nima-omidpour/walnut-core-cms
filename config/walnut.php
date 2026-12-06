@@ -189,6 +189,20 @@ return [
         'skip_rows' => ['cache', 'cache_locks', 'sessions', 'jobs', 'job_batches', 'failed_jobs'],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Content
+    |--------------------------------------------------------------------------
+    |
+    | revisions_keep: how many of the newest snapshots (task 3.1) are kept per
+    | entry; older ones are deleted when a new one is taken. At least 1.
+    |
+    */
+
+    'content' => [
+        'revisions_keep' => (int) env('WALNUT_REVISIONS_KEEP', 20),
+    ],
+
     'media' => [
         'disk' => env('MEDIA_DISK', 'media'),
         'max_upload_mb' => (int) env('MEDIA_MAX_UPLOAD_MB', 64),

@@ -47,7 +47,7 @@ final class AutosaveEntry
             throw InvalidEntryTransition::trashed();
         }
         if (self::savesIntoEntry($entry)) {
-            return $this->update->handle($entry, $data, $actor);
+            return $this->update->handle($entry, $data, $actor, revision: false);
         }
 
         try {
@@ -69,7 +69,7 @@ final class AutosaveEntry
             throw $e;
         }
 
-        return $copy ?? $this->update->handle($entry, $data, $actor);
+        return $copy ?? $this->update->handle($entry, $data, $actor, revision: false);
     }
 
     /** Drafts and entries waiting for review are not public, so they autosave into the entry. */

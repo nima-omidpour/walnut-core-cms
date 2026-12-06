@@ -24,6 +24,10 @@ use Illuminate\Validation\ValidationException;
  * status cannot be changed here (status has its own actions). A new title does not change the
  * slug, so a published URL never moves by accident; send `slug` to change it (an empty slug
  * makes a new one from the title).
+ *
+ * A save also takes a revision (task 3.1, {@see RecordRevision}), even when nothing changed since
+ * the editor's last autosave. An autosave into a draft passes `$revision = false`: it runs every
+ * 30 seconds and is not a save the editor chose.
  */
 final class UpdateEntry
 {
@@ -35,6 +39,7 @@ final class UpdateEntry
         private readonly EntryLock $lock,
         private readonly PrepareEntryContent $content,
         private readonly SaveSeoMeta $seo,
+        private readonly RecordRevision $revisions,
     ) {}
 
     /**
@@ -44,11 +49,11 @@ final class UpdateEntry
      * @throws EditConflict when updated_at is given and someone saved since
      * @throws ValidationException when the parent is not allowed or the blocks are not valid
      */
-    public function handle(Entry $entry, array $data, ?User $actor = null): Entry
+    public function handle(Entry $entry, array $data, ?User $actor = null, bool $revision = true): Entry
     {
         for ($attempt = 1; ; $attempt++) {
             try {
-                return $this->lock->change($entry, fn (Entry $locked): Entry => $this->apply($locked, $data, $actor));
+                return $this->lock->change($entry, fn (Entry $locked): Entry => $this->apply($locked, $data, $actor, $revision));
             } catch (UniqueConstraintViolationException $e) {
                 if ($attempt >= self::SLUG_ATTEMPTS) {
                     throw $e;
@@ -67,7 +72,7 @@ final class UpdateEntry
     /**
      * @param  array{title?: string, slug?: string|null, content?: list<array<string, mixed>>|null, fields?: array<string, mixed>|null, excerpt?: string|null, parent_id?: int|null, template?: string|null, terms?: list<int>|null, seo?: array{title?: string|null, description?: string|null, canonical?: string|null, robots?: string|null, og_image_id?: int|null}, updated_at?: string|null}  $data
      */
-    private function apply(Entry $entry, array $data, ?User $actor): Entry
+    private function apply(Entry $entry, array $data, ?User $actor, bool $revision): Entry
     {
         if ($entry->trashed()) {
             throw InvalidEntryTransition::trashed();
@@ -126,12 +131,19 @@ final class UpdateEntry
         }
 
         if (! $entry->isDirty() && ! $termsChanged && ! $seoChanged) {
+            if ($revision) {
+                $this->revisions->handle($entry, $actor);
+            }
+
             return $entry;
         }
 
         // Saving also moves updated_at when only the terms or SEO fields changed, so a 409 check sees it.
         $entry->touch();
         ContentActivity::restrictedChanges($entry, $actor, $restrictedChanges);
+        if ($revision) {
+            $this->revisions->handle($entry, $actor);
+        }
 
         $changed = array_values(array_diff(array_keys($entry->getChanges()), ['updated_at']));
         if ($termsChanged) {

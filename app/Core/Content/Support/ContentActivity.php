@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Content\Support;
 
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Models\Revision;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
 
@@ -19,6 +20,8 @@ final class ContentActivity
     public const RESTRICTED_BLOCK_CHANGED = 'restricted_block_changed';
 
     public const RESTRICTED_BLOCK_DENIED = 'restricted_block_denied';
+
+    public const REVISION_RESTORED = 'revision_restored';
 
     /**
      * @param  list<array{id: string, type: string, before: array<mixed>|null, after: array<mixed>|null}>  $changes
@@ -40,6 +43,17 @@ final class ContentActivity
             }
             $logger->log(self::RESTRICTED_BLOCK_CHANGED);
         }
+    }
+
+    /** An earlier revision was put back on the entry (task 3.1). */
+    public static function revisionRestored(Entry $entry, User $actor, Revision $revision): void
+    {
+        activity(self::LOG_NAME)
+            ->event(self::REVISION_RESTORED)
+            ->performedOn($entry)
+            ->causedBy($actor)
+            ->withProperties(['revision_id' => $revision->id, 'revision_saved_at' => $revision->created_at?->toIso8601String()])
+            ->log(self::REVISION_RESTORED);
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Core\Content\Http\Controllers\BlockTypeController;
 use App\Core\Content\Http\Controllers\EntryAutosaveController;
 use App\Core\Content\Http\Controllers\EntryController;
 use App\Core\Content\Http\Controllers\EntryPreviewController;
+use App\Core\Content\Http\Controllers\EntryRevisionController;
 use App\Core\Content\Http\Controllers\TaxonomyController;
 use App\Core\Content\Http\Controllers\TermController;
 use App\Core\Content\Models\Entry;
@@ -61,6 +62,14 @@ AdminApi::routes(function (): void {
         ->middleware('can:update,entry')->withTrashed()->name('entries.autosave.destroy');
     Route::post('entries/{entry}/preview', [EntryController::class, 'preview'])
         ->middleware('can:view,entry')->withTrashed()->name('entries.preview');
+
+    // Revisions (task 3.1): list, one to compare, and restore. Restoring is an update.
+    Route::get('entries/{entry}/revisions', [EntryRevisionController::class, 'index'])
+        ->middleware('can:update,entry')->withTrashed()->name('entries.revisions.index');
+    Route::get('entries/{entry}/revisions/{revision}', [EntryRevisionController::class, 'show'])
+        ->middleware('can:update,entry')->withTrashed()->name('entries.revisions.show');
+    Route::post('entries/{entry}/revisions/{revision}/restore', [EntryRevisionController::class, 'restore'])
+        ->middleware('can:update,entry')->withTrashed()->name('entries.revisions.restore');
 
     // Categories, tags and custom taxonomies with their terms (task 1.10). Reading needs
     // content.view (the editor's pickers); every change needs content.terms.
