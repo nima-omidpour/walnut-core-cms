@@ -287,95 +287,93 @@ export function MediaBrowser({
                     </ul>
                 </>
             ) : (
-                <div className="overflow-x-auto rounded-lg border">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                {bulk && (
-                                    <TableHead className="w-10">
-                                        <Checkbox
-                                            aria-label={t('table.selectAll')}
-                                            checked={allTicked}
-                                            indeterminate={tickedOnPage > 0 && !allTicked}
-                                            onChange={() => onTogglePage(items, !allTicked)}
-                                        />
-                                    </TableHead>
-                                )}
-                                <TableHead className="w-14">
-                                    <span className="sr-only">{t('media.list.preview')}</span>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            {bulk && (
+                                <TableHead className="w-10">
+                                    <Checkbox
+                                        aria-label={t('table.selectAll')}
+                                        checked={allTicked}
+                                        indeterminate={tickedOnPage > 0 && !allTicked}
+                                        onChange={() => onTogglePage(items, !allTicked)}
+                                    />
                                 </TableHead>
-                                <TableHead>{t('media.details.name')}</TableHead>
-                                <TableHead>{t('media.details.type')}</TableHead>
-                                <TableHead>{t('media.details.size')}</TableHead>
-                                <TableHead>{t('media.details.dimensions')}</TableHead>
-                                <TableHead>{t('media.details.uploaded')}</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {items.map((item) => {
-                                const active = selected.has(item.id);
-                                return (
-                                    <TableRow
-                                        key={item.id}
-                                        aria-selected={active}
-                                        // The whole row opens the details; the name button below is
-                                        // the keyboard route and its click bubbles up to here.
-                                        onClick={() => onItemClick(item)}
-                                        className={cn('cursor-pointer', active && 'bg-accent')}
-                                    >
-                                        {bulk && (
-                                            <TableCell onClick={(event) => event.stopPropagation()}>
-                                                <Checkbox
-                                                    aria-label={t('table.selectRow')}
-                                                    checked={checked.has(item.id)}
-                                                    onChange={() => onToggle(item)}
-                                                />
-                                            </TableCell>
-                                        )}
-                                        <TableCell>
-                                            <div className="size-10 overflow-hidden rounded">
-                                                <MediaThumb
-                                                    media={item}
-                                                    className="[&_span]:hidden [&_svg]:size-5"
-                                                />
-                                            </div>
+                            )}
+                            <TableHead className="w-14">
+                                <span className="sr-only">{t('media.list.preview')}</span>
+                            </TableHead>
+                            <TableHead>{t('media.details.name')}</TableHead>
+                            <TableHead>{t('media.details.type')}</TableHead>
+                            <TableHead>{t('media.details.size')}</TableHead>
+                            <TableHead>{t('media.details.dimensions')}</TableHead>
+                            <TableHead>{t('media.details.uploaded')}</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {items.map((item) => {
+                            const active = selected.has(item.id);
+                            return (
+                                <TableRow
+                                    key={item.id}
+                                    aria-selected={active}
+                                    // The whole row opens the details; the name button below is
+                                    // the keyboard route and its click bubbles up to here.
+                                    onClick={() => onItemClick(item)}
+                                    className={cn('cursor-pointer', active && 'bg-accent')}
+                                >
+                                    {bulk && (
+                                        <TableCell onClick={(event) => event.stopPropagation()}>
+                                            <Checkbox
+                                                aria-label={t('table.selectRow')}
+                                                checked={checked.has(item.id)}
+                                                onChange={() => onToggle(item)}
+                                            />
                                         </TableCell>
-                                        <TableCell className="max-w-72">
-                                            <button
-                                                type="button"
-                                                aria-pressed={active}
-                                                aria-label={selectionLabel(item)}
-                                                className="block max-w-full truncate text-start font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                                dir="auto"
-                                            >
-                                                {item.name}
-                                            </button>
-                                        </TableCell>
-                                        <TableCell className="whitespace-nowrap">
-                                            {t(`media.kinds.${item.kind}`)}
-                                        </TableCell>
-                                        <TableCell className="whitespace-nowrap">
-                                            {formatBytes(item.size, i18n.language)}
-                                        </TableCell>
-                                        <TableCell className="whitespace-nowrap">
-                                            {item.width !== null && item.height !== null
-                                                ? displayDigits(
-                                                      `${item.width} × ${item.height}`,
-                                                      i18n.language,
-                                                  )
-                                                : '—'}
-                                        </TableCell>
-                                        <TableCell className="whitespace-nowrap">
-                                            {item.created_at === null
-                                                ? '—'
-                                                : formatDate(item.created_at, i18n.language)}
-                                        </TableCell>
-                                    </TableRow>
-                                );
-                            })}
-                        </TableBody>
-                    </Table>
-                </div>
+                                    )}
+                                    <TableCell>
+                                        <div className="size-10 overflow-hidden rounded">
+                                            <MediaThumb
+                                                media={item}
+                                                className="[&_span]:hidden [&_svg]:size-5"
+                                            />
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="max-w-72">
+                                        <button
+                                            type="button"
+                                            aria-pressed={active}
+                                            aria-label={selectionLabel(item)}
+                                            className="block max-w-full truncate text-start font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            dir="auto"
+                                        >
+                                            {item.name}
+                                        </button>
+                                    </TableCell>
+                                    <TableCell className="whitespace-nowrap">
+                                        {t(`media.kinds.${item.kind}`)}
+                                    </TableCell>
+                                    <TableCell className="whitespace-nowrap">
+                                        {formatBytes(item.size, i18n.language)}
+                                    </TableCell>
+                                    <TableCell className="whitespace-nowrap">
+                                        {item.width !== null && item.height !== null
+                                            ? displayDigits(
+                                                  `${item.width} × ${item.height}`,
+                                                  i18n.language,
+                                              )
+                                            : '—'}
+                                    </TableCell>
+                                    <TableCell className="whitespace-nowrap">
+                                        {item.created_at === null
+                                            ? '—'
+                                            : formatDate(item.created_at, i18n.language)}
+                                    </TableCell>
+                                </TableRow>
+                            );
+                        })}
+                    </TableBody>
+                </Table>
             )}
 
             {page.data !== undefined && page.data.meta.total > 0 && (

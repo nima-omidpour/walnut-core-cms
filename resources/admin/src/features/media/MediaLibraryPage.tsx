@@ -19,6 +19,8 @@ import {
     mediaSummaryQuery,
 } from './api';
 import { displayDigits } from '../../lib/digits';
+import { useMediaQuery } from '../../lib/use-media-query';
+import { DetailsSheet } from './DetailsSheet';
 import {
     folderFilterOf,
     folderFilterValue,
@@ -50,6 +52,7 @@ export default function MediaLibraryPage() {
     const [selectedId, setSelectedId] = useState<number | null>(null);
 
     const [checked, setChecked] = useState<ReadonlyMap<number, MediaData>>(new Map());
+    const wide = useMediaQuery('(min-width: 1280px)');
     const [selecting, setSelecting] = useState(false);
     const [confirmingBulk, setConfirmingBulk] = useState(false);
     const [deleting, setDeleting] = useState(false);
@@ -240,7 +243,7 @@ export default function MediaLibraryPage() {
                     <div
                         className={
                             selectedId !== null
-                                ? 'grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]'
+                                ? 'grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]'
                                 : undefined
                         }
                     >
@@ -257,7 +260,7 @@ export default function MediaLibraryPage() {
                             onToggle={toggle}
                             onTogglePage={togglePage}
                         />
-                        {selectedId !== null && selected.data !== undefined && (
+                        {selectedId !== null && selected.data !== undefined && wide && (
                             <div className="xl:sticky xl:top-4 xl:self-start">
                                 <MediaDetails
                                     key={selected.data.id}
@@ -273,6 +276,26 @@ export default function MediaLibraryPage() {
                     </div>
                 </div>
             </div>
+
+            {!wide && selected.data !== undefined && (
+                <DetailsSheet
+                    open={selectedId !== null}
+                    title={selected.data.name}
+                    onClose={() => setSelectedId(null)}
+                >
+                    {selectedId !== null && (
+                        <MediaDetails
+                            key={selected.data.id}
+                            media={selected.data}
+                            folders={folders.data ?? []}
+                            canUpload={canUpload}
+                            onClose={() => setSelectedId(null)}
+                            onDeleted={() => setSelectedId(null)}
+                            onCropped={(copy) => open(copy)}
+                        />
+                    )}
+                </DetailsSheet>
+            )}
 
             <ConfirmDialog
                 open={confirmingBulk}
