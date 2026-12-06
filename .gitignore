@@ -29,3 +29,7 @@ Homestead.yaml
 Thumbs.db
 /public/media/*
 !/public/media/.htaccess
+
+# Written by the sitemap job (task 1.18)
+/public/sitemap.xml
+/public/sitemap-*.xml

@@ -830,6 +830,7 @@ export const en = {
             seo: {
                 home_description: 'Home page description',
                 default_og_image_id: 'Default sharing image',
+                robots_txt: 'robots.txt',
                 entity_type: 'This site represents',
             },
             reading: {
@@ -857,6 +858,8 @@ export const en = {
                 default_og_image_id:
                     'For shared links of pages without their own image. Ideally 1200 by 630 pixels.',
                 entity_type: 'Used in the structured data search engines read from the home page.',
+                robots_txt:
+                    'What crawlers may visit. Empty: keep them out of the admin, the API and search results. The address of the sitemap is added for you.',
             },
             reading: {
                 front_page_id:

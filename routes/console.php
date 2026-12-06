@@ -3,6 +3,7 @@
 use App\Core\Content\Jobs\PublishScheduledEntries;
 use App\Core\Media\Jobs\PruneMediaUploads;
 use App\Core\Redirects\Jobs\PruneNotFoundLog;
+use App\Core\Seo\Jobs\BuildSitemapsJob;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -26,5 +27,11 @@ Schedule::job(new PruneMediaUploads)
 // The 404 log keeps the 5,000 paths seen most recently, none older than 90 days (task 1.17).
 Schedule::job(new PruneNotFoundLog)
     ->name('prune-not-found-log')
+    ->daily()
+    ->withoutOverlapping();
+
+// A daily rebuild catches what events miss: scheduled posts, a changed front page, new terms.
+Schedule::job(new BuildSitemapsJob)
+    ->name('build-sitemaps')
     ->daily()
     ->withoutOverlapping();

@@ -29,6 +29,7 @@ final class SeoSettings extends SettingsGroup
         return [
             'home_description' => SettingDefinition::string(null, ['nullable', 'max:300'], false, 'textarea'),
             'default_og_image_id' => SettingDefinition::integer(null, ['nullable', 'integer', 'exists:media,id'], 'media'),
+            'robots_txt' => SettingDefinition::string(null, ['nullable', 'string', 'max:5000'], false, 'code'),
             'entity_type' => SettingDefinition::string(self::ORGANIZATION, ['required', 'in:'.self::ORGANIZATION.','.self::PERSON])
                 ->withOptions(fn (): array => [
                     ['value' => self::ORGANIZATION, 'label' => __('An organization or business')],
