@@ -35,6 +35,16 @@ Every deploy or theme change ends with `php artisan page-cache:clear` (guest pag
 
 **Web installer (ADR 0009):** after uploading, open the site; it redirects to `/install`. Copy the setup token from `storage/app/install-token.txt` (cPanel File Manager), then follow the steps. Afterwards `/install` answers 404. A site set up by hand (development, SSH) runs `php artisan installer:lock` once instead; `composer setup` already does.
 
+## Releases (task 2.2)
+`.github/workflows/release.yml` runs on every tag `vX.Y.Z` (and by hand as a dry run that publishes nothing). It runs `npm run build`, then `scripts/release/build-release.sh <version>`, which:
+- exports the files tracked by git at the tag (`git archive`, so no `.env`, `node_modules` or local files), removes tests, dev tooling, docs, front-end sources and the demo seeders, runs `composer install --no-dev --optimize-autoloader`, and adds `public/build`;
+- refuses to build if `config/walnut.php` does not say the tag's version, if `public/hot` exists, or if a dev package, `.env`, a lock/token file or any file in `storage` is in the package;
+- writes `walnut-<version>.zip` (sorted entries, fixed dates and permissions, so the same input gives the same bytes), `.zip.sha256` and `.zip.sig`.
+
+The signature is Ed25519 (libsodium), detached, over the zip's bytes, as base64. One-time setup: `php scripts/release/sign.php keygen`, keep the secret as the repository secret `RELEASE_SIGNING_KEY` (never in the repository), and ship the public key in the app for the updater (task 3.9). Check a download with `sha256sum -c walnut-X.zip.sha256` and `php scripts/release/sign.php verify walnut-X.zip walnut-X.zip.sig <public key>`. A tag build fails without the secret. The GitHub release lists the commit subjects since the previous tag; tags with a suffix (`1.0.0-rc.1`) are marked pre-release.
+
+Bump `version` in `config/walnut.php` in the commit that gets tagged.
+
 ## Compatibility matrix tested in CI
 PHP 8.3 and 8.4; MySQL 8 and MariaDB 10.6 / 10.11; GD and Imagick image drivers.
 

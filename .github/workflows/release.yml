@@ -1,0 +1,114 @@
+name: Release
+
+# On a tag like v1.2.3: build the assets, install production dependencies, make the release zip,
+# its SHA-256 checksum and Ed25519 signature, and publish them as a GitHub release (docs/08).
+# Run by hand ("Run workflow") it does a dry run: it builds and keeps the files as a workflow
+# artifact, signs only if the secret exists, and publishes nothing.
+#
+# One-time setup: `php scripts/release/sign.php keygen`, store the secret as the repository
+# secret RELEASE_SIGNING_KEY, and keep the public key for the updater (task 3.9).
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build, as in config/walnut.php (for example 0.1.0)'
+        required: true
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build the release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # publish the GitHub release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the release notes list commits since the previous tag
+
+      - name: Work out the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="${INPUT_VERSION#v}"
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, gd, bcmath, fileinfo, zip, sodium
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build the admin and theme assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build, checksum and sign the zip
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          REQUIRE_SIGNATURE: ${{ github.ref_type == 'tag' && '1' || '0' }}
+        run: bash scripts/release/build-release.sh "${{ steps.version.outputs.version }}" dist
+
+      - name: Release notes from commits
+        if: github.ref_type == 'tag'
+        run: |
+          previous="$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          range="${previous:+${previous}..}${GITHUB_REF_NAME}"
+          {
+            echo "## Changes"
+            echo
+            git log --no-merges --pretty='- %s' "$range"
+            echo
+            echo "## Verify the download"
+            echo
+            echo '```'
+            echo "sha256sum -c walnut-${{ steps.version.outputs.version }}.zip.sha256"
+            echo '```'
+            echo
+            echo "The \`.sig\` file is an Ed25519 signature (base64) over the zip."
+          } > dist/RELEASE_NOTES.md
+
+      - name: Publish the GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          flags=()
+          [[ "$version" == *-* ]] && flags+=(--prerelease)
+          gh release create "${GITHUB_REF_NAME}" \
+            "dist/walnut-${version}.zip" \
+            "dist/walnut-${version}.zip.sha256" \
+            "dist/walnut-${version}.zip.sig" \
+            --title "Walnut ${version}" \
+            --notes-file dist/RELEASE_NOTES.md \
+            "${flags[@]}"
+
+      - name: Keep the files from a dry run
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: walnut-release-dry-run
+          path: dist/walnut-*
+          retention-days: 7
