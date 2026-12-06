@@ -5,3 +5,12 @@ import { twMerge } from 'tailwind-merge';
 export function cn(...inputs: ClassValue[]): string {
     return twMerge(clsx(inputs));
 }
+
+/**
+ * The `dir` of a text field whose direction follows its content. An empty field has no content,
+ * and browsers then treat `dir="auto"` as left to right, which would flip the placeholder. So an
+ * empty field gets no `dir` and inherits the page direction; typed text switches to `auto`.
+ */
+export function autoDir(value: unknown): 'auto' | undefined {
+    return typeof value === 'string' && value !== '' ? 'auto' : undefined;
+}

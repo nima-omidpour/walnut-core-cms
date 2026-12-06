@@ -234,3 +234,15 @@
         animation-duration: 1ms !important;
     }
 }
+
+/* Sileo toasts (components/ui/toaster) position the pill and its header for a left-to-right frame, which
+   breaks under an RTL page. The toast frame stays LTR; only its text follows the page direction. */
+[data-sileo-viewport] {
+    direction: ltr;
+}
+[dir='rtl'] [data-sileo-viewport] :is([data-sileo-header-inner], [data-sileo-description]) {
+    direction: rtl;
+}
+[data-sileo-viewport] [data-sileo-description] {
+    text-align: start;
+}

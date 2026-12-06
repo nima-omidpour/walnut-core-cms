@@ -18,7 +18,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { ChevronDown, ChevronUp, Copy, GripVertical, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
+import { toast } from '../../components/ui/toaster';
 import { Button } from '../../components/ui/button';
 import { displayDigits } from '../../lib/digits';
 import type { BlockTypeData } from '../../types/generated';

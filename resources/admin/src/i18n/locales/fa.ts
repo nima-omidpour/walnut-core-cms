@@ -2,6 +2,7 @@
 // fall back to these strings.
 export const fa = {
     app: { name: 'والنات' },
+    toast: { success: 'انجام شد', error: 'مشکلی پیش آمد', info: 'توجه' },
     common: {
         close: 'بستن',
         save: 'ذخیره',
@@ -421,6 +422,7 @@ export const fa = {
             empty: 'هنوز چیزی اینجا نیست.',
             partial:
                 '{{done}} مورد انجام شد و {{failed}} مورد انجام نشد. یا اجازه تغییر آن‌ها را ندارید، یا وضعیتشان اجازه نمی‌دهد.',
+            partialReasons: '{{done}} مورد انجام شد و {{failed}} مورد نه: {{reasons}}',
             done: {
                 publish: '{{count}} مورد منتشر شد.',
                 trash: '{{count}} مورد به زباله‌دان رفت.',
@@ -629,6 +631,10 @@ export const fa = {
         empty: 'هنوز فایلی اینجا نیست. فایل‌ها را بالا رها کنید.',
         bulk: {
             label: 'کارهای گروهی',
+            all: 'انتخاب همه',
+            none: 'لغو همه',
+            tick: 'انتخاب {{name}}',
+            selectHint: 'چند فایل را انتخاب کنید. نکته: روی یک فایل نگه دارید.',
             hint: 'روی فایل‌ها بزنید تا انتخاب شوند',
             select: 'انتخاب',
             cancel: 'انصراف',

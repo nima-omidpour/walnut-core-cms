@@ -1,5 +1,6 @@
 export const en = {
     app: { name: 'Walnut' },
+    toast: { success: 'Done', error: 'Something went wrong', info: 'Note' },
     common: {
         close: 'Close',
         save: 'Save',
@@ -419,6 +420,7 @@ export const en = {
             empty: 'Nothing here yet.',
             partial:
                 '{{done}} done, {{failed}} not done. You may not change them, or their status does not allow it.',
+            partialReasons: '{{done}} done, {{failed}} not: {{reasons}}',
             done: { publish: '{{count}} published.', trash: '{{count}} moved to the trash.' },
             bulk: { publish: 'Publish selected', trash: 'Move selected to trash' },
             trashTitle: 'Move {{count}} to the trash?',
@@ -625,6 +627,10 @@ export const en = {
         empty: 'No files here yet. Drop files above.',
         bulk: {
             label: 'Bulk actions',
+            all: 'Select all',
+            none: 'Deselect all',
+            tick: 'Select {{name}}',
+            selectHint: 'Select several files. Tip: press and hold a file.',
             hint: 'Tap files to select them',
             select: 'Select',
             cancel: 'Cancel',

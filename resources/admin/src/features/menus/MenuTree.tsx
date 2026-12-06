@@ -221,7 +221,7 @@ function MenuRow({
                 paddingInlineStart: `${item.depth * INDENT_WIDTH + 8}px`,
             }}
             className={cn(
-                'flex items-center gap-2 bg-background py-1.5 pe-2',
+                'flex items-center gap-2 bg-background py-1.5 pe-2 first:rounded-t-md last:rounded-b-md',
                 isDragging && 'relative z-10 opacity-80 shadow-md',
             )}
         >

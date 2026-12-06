@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { autoDir } from '../../lib/utils';
 import { Checkbox } from '../../components/ui/checkbox';
 import { Input } from '../../components/ui/input';
 import type { BlockFieldData } from '../../types/generated';
@@ -80,7 +81,7 @@ function GenericField({
             control = (
                 <textarea
                     id={id}
-                    dir="auto"
+                    dir={autoDir(value)}
                     rows={3}
                     className={CONTROL}
                     value={typeof value === 'string' ? value : ''}

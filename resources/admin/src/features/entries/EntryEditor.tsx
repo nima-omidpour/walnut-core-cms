@@ -109,6 +109,8 @@ export function EntryEditor({
     const navigate = useNavigate();
 
     const [entry, setEntryState] = useState<EntryData | null>(loadedEntry);
+    // Back and "deleted" lead to the list of this kind of entry, not to the dashboard.
+    const listPath = (entry?.type ?? type) === 'page' ? '/pages' : '/posts';
     // Read by saves that are already running, so they always send the latest updated_at.
     const entryRef = useRef(entry);
     const [status, setStatus] = useState<SaveStatus>({ kind: 'idle' });
@@ -297,7 +299,7 @@ export function EntryEditor({
             await trashEntry(current.id);
             setTrashOpen(false);
             toast.success(t('editor.trash.done'));
-            await navigate({ to: '/', ignoreBlocker: true });
+            await navigate({ to: listPath, ignoreBlocker: true });
         });
     }
 
@@ -392,7 +394,7 @@ export function EntryEditor({
             <div className="flex min-h-screen flex-col bg-background">
                 <header className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b bg-card px-4 py-2.5 text-card-foreground">
                     <Button variant="ghost" asChild>
-                        <Link to="/">
+                        <Link to={listPath}>
                             <ArrowRight className="size-4 ltr:rotate-180" aria-hidden="true" />
                             {t('editor.back')}
                         </Link>

@@ -1,9 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckSquare, Trash2, X } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { serverMessage } from '../../components/form/server-errors';
-import { Button } from '../../components/ui/button';
 import { toast } from '../../components/ui/toaster';
 import { ConfirmDialog } from '../entries/ConfirmDialog';
 import { PageHeader } from '../../components/layout/PageHeader';
@@ -29,7 +27,7 @@ import {
     type FolderFilter,
 } from './FolderTree';
 import { formatBytes } from './format';
-import { MEDIA_FILTERS, MediaBrowser, useMediaView } from './MediaBrowser';
+import { MEDIA_FILTERS, MediaBrowser, useMediaView, type MediaSelection } from './MediaBrowser';
 import { MediaDetails } from './MediaDetails';
 import { UploadPanel } from './UploadPanel';
 import { useUploads } from './use-uploads';
@@ -127,14 +125,41 @@ export default function MediaLibraryPage() {
         }
     };
 
-    const startSelecting = () => {
+    const startSelecting = useCallback((first?: MediaData) => {
         setSelectedId(null);
         setSelecting(true);
-    };
-    const stopSelecting = () => {
+        setChecked(first === undefined ? new Map() : new Map([[first.id, first]]));
+    }, []);
+    function stopSelecting() {
         setSelecting(false);
         setChecked(new Map());
-    };
+    }
+
+    // Esc leaves select mode, unless the delete confirmation is open (it closes first).
+    useEffect(() => {
+        if (!selecting || confirmingBulk) {
+            return;
+        }
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setSelecting(false);
+                setChecked(new Map());
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [selecting, confirmingBulk]);
+
+    const selection: MediaSelection | undefined = selecting
+        ? {
+              checked: checkedIds,
+              deletable: deletable.length,
+              onToggle: toggle,
+              onTogglePage: togglePage,
+              onDelete: () => setConfirmingBulk(true),
+              onCancel: stopSelecting,
+          }
+        : undefined;
 
     const selectedSet = useMemo(
         () => new Set(selectedId === null ? [] : [selectedId]),
@@ -188,58 +213,6 @@ export default function MediaLibraryPage() {
                         />
                     )}
 
-                    {selecting && (
-                        <div
-                            role="region"
-                            aria-label={t('media.bulk.label')}
-                            className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm"
-                        >
-                            <span className="font-medium">
-                                {checked.size === 0
-                                    ? t('media.bulk.hint')
-                                    : t('media.bulk.count', {
-                                          count: displayDigits(checked.size, i18n.language),
-                                      })}
-                            </span>
-                            {deletable.length > 0 && (
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    className="text-destructive"
-                                    onClick={() => setConfirmingBulk(true)}
-                                >
-                                    <Trash2 className="size-4" aria-hidden="true" />
-                                    {t('media.bulk.delete')}
-                                </Button>
-                            )}
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="ms-auto"
-                                onClick={stopSelecting}
-                            >
-                                <X className="size-4" aria-hidden="true" />
-                                {t('media.bulk.cancel')}
-                            </Button>
-                        </div>
-                    )}
-
-                    {!selecting && canDelete && (
-                        <div className="flex">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={startSelecting}
-                            >
-                                <CheckSquare className="size-4" aria-hidden="true" />
-                                {t('media.bulk.select')}
-                            </Button>
-                        </div>
-                    )}
-
                     <div
                         className={
                             selectedId !== null
@@ -253,12 +226,10 @@ export default function MediaLibraryPage() {
                             view={view}
                             onViewChange={setView}
                             selected={selectedSet}
-                            onItemClick={selecting ? toggle : open}
+                            onItemClick={open}
                             selectionLabel={(media) => t('media.showDetails', { name: media.name })}
-                            selecting={selecting}
-                            checked={checkedIds}
-                            onToggle={toggle}
-                            onTogglePage={togglePage}
+                            selection={selection}
+                            onStartSelect={canDelete ? startSelecting : undefined}
                         />
                         {selectedId !== null && selected.data !== undefined && wide && (
                             <div className="xl:sticky xl:top-4 xl:self-start">

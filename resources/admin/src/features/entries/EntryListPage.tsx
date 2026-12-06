@@ -81,12 +81,28 @@ export function EntryListPage({ type }: { type: EntryType }) {
                 queryClient.invalidateQueries({ queryKey: ['entries'] }),
             ]);
             if (result.failed.length > 0) {
-                toast.error(
-                    t('entries.list.partial', {
-                        done: result.succeeded.length,
-                        failed: result.failed.length,
-                    }),
-                );
+                // The server says why each one failed; show that instead of a vague guess.
+                const reasons = [
+                    ...new Set(result.failed.map((item) => item.message).filter((m) => m !== '')),
+                ];
+                if (reasons.length === 0) {
+                    toast.error(
+                        t('entries.list.partial', {
+                            done: result.succeeded.length,
+                            failed: result.failed.length,
+                        }),
+                    );
+                } else if (result.succeeded.length === 0) {
+                    toast.error(reasons.join(' '));
+                } else {
+                    toast.error(
+                        t('entries.list.partialReasons', {
+                            done: result.succeeded.length,
+                            failed: result.failed.length,
+                            reasons: reasons.join(' '),
+                        }),
+                    );
+                }
             } else {
                 toast.success(t(`entries.list.done.${action}`, { count: result.succeeded.length }));
             }
