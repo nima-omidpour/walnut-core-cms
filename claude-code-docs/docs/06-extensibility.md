@@ -35,7 +35,7 @@ v1.0 contains no commerce code, but the core guarantees a later module can turn 
 - Modules bring their own tables, migrations, permissions, admin screens, settings and API endpoints, and can be enabled per site.
 - Custom content types and taxonomies let a module define products and product categories that reuse slugs, SEO, media, revisions and search.
 - Users already have a mobile number column, so customer accounts and SMS login can be added later.
-- Events and hooks let a module react to core actions and add blocks, menu items and dashboard widgets.
+- Events and hooks let a module react to core actions and add blocks, menu items and dashboard widgets. Dashboard widgets: implement `DashboardWidget` and register it in a service provider with `DashboardWidgets::register()`; the registry only offers it to users who hold its permission.
 - Adapter interfaces (mail, SMS, storage, search) set the pattern a future module follows for its own services.
 - Themes can add new templates and blocks for module pages without forking the theme.
 - The admin API is versioned, so new modules add endpoints without breaking existing ones.

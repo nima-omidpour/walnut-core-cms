@@ -60,6 +60,26 @@ prev_page_url: string | null,
 },
 };
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
+export type DashboardData = {
+waiting: number,
+widgets: DashboardWidgetData[],
+};
+export type DashboardEntryData = {
+id: number,
+type: EntryType,
+title: string,
+at: string | null,
+};
+export type DashboardWidgetData = {
+key: string,
+column: unknown,
+data: Record<string, any>,
+};
+export type DraftsCardData = {
+entries: DashboardEntryData[],
+total: number,
+};
+export type EmptyCardData = object;
 export type EntryAbilitiesData = {
 update: boolean,
 publish: boolean,
@@ -129,6 +149,15 @@ slug: string,
 taxonomy: string,
 };
 export type EntryType = 'page' | 'post';
+export type HealthCardData = {
+checks: HealthCheckData[],
+};
+export type HealthCheckData = {
+key: string,
+status: unknown,
+count: number | null,
+at: string | null,
+};
 export type LengthAwarePaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],
 links: {
@@ -239,6 +268,13 @@ name: string,
 location: string | null,
 items_count: number,
 };
+export type NeedsActionCardData = {
+items: NeedsActionItemData[],
+};
+export type NeedsActionItemData = {
+kind: string,
+count: number,
+};
 export type NotFoundLogData = {
 id: number,
 path: string,
@@ -280,6 +316,9 @@ export type RoleSummaryData = {
 id: number,
 name: string,
 level: number,
+};
+export type ScheduledCardData = {
+entries: DashboardEntryData[],
 };
 export type SeoMetaData = {
 title: string | null,

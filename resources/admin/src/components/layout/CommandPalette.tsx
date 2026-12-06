@@ -1,20 +1,35 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { FilePlus2, LogOut, Moon, Search, Sun, UserRound, type LucideIcon } from 'lucide-react';
-import { useId, useState, type KeyboardEvent } from 'react';
+import {
+    FilePlus2,
+    FileText,
+    Image,
+    LogOut,
+    Moon,
+    Newspaper,
+    Search,
+    Sun,
+    UserRound,
+    type LucideIcon,
+} from 'lucide-react';
+import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logout } from '../../features/auth/api';
+import { API_BASE, http } from '../../lib/http';
 import { normalizeSearch } from '../../lib/search';
 import { cn } from '../../lib/utils';
-import type { CurrentUserData } from '../../types/generated';
+import type { ApiPage } from '../../types/api';
+import type { CurrentUserData, EntrySummaryData, MediaData } from '../../types/generated';
 import { useTheme } from '../theme-provider';
 import { visibleNav } from './nav';
 
 type Command = {
     id: string;
-    group: 'actions' | 'goTo';
+    group: 'actions' | 'goTo' | 'content' | 'media';
     label: string;
+    /** A short note after the label (the kind of content). */
+    hint?: string;
     icon: LucideIcon;
     run: () => void | Promise<void>;
 };
@@ -22,8 +37,9 @@ type Command = {
 export { normalizeSearch };
 
 /**
- * Ctrl+K command search (docs/05): jump to any screen the user may open, or run an action.
- * Content search (entries, pages, media) joins it in task 1.21.
+ * Ctrl+K command search (docs/05): jump to any screen the user may open, run an action, or find
+ * an entry, page or file by typing two letters or more (task 1.21; the server searches, and
+ * only what the user's permissions allow is asked for).
  */
 export function CommandPalette({
     open,
@@ -58,6 +74,9 @@ function PaletteBody({ user, close }: { user: CurrentUserData; close: () => void
     const [query, setQuery] = useState('');
     const [active, setActive] = useState(0);
     const listId = useId();
+    const typed = useDebounced(query.trim(), 250);
+    const searching = typed.length >= 2;
+    const found = useContentSearch(typed, searching, user);
 
     const commands: Command[] = [
         ...visibleNav(user).flatMap((group) =>
@@ -110,8 +129,23 @@ function PaletteBody({ user, close }: { user: CurrentUserData; close: () => void
     ];
 
     const needle = normalizeSearch(query);
-    const results = commands.filter((command) => normalizeSearch(command.label).includes(needle));
-    const groups = (['goTo', 'actions'] as const)
+    // Screens and actions are filtered here; content and files were already searched by the server.
+    const results = [
+        ...commands.filter((command) => normalizeSearch(command.label).includes(needle)),
+        ...found.map<Command>((result) => ({
+            ...result,
+            run: () => {
+                if (result.group === 'content') {
+                    return navigate({
+                        to: '/entries/$entryId',
+                        params: { entryId: result.id.slice('entry:'.length) },
+                    });
+                }
+                return navigate({ to: '/media' });
+            },
+        })),
+    ];
+    const groups = (['goTo', 'actions', 'content', 'media'] as const)
         .map((group) => ({ group, items: results.filter((command) => command.group === group) }))
         .filter((section) => section.items.length > 0);
     // The order on screen, so arrow keys follow what the user sees.
@@ -205,7 +239,12 @@ function PaletteBody({ user, close }: { user: CurrentUserData; close: () => void
                                         className="size-[18px] text-muted-foreground"
                                         aria-hidden="true"
                                     />
-                                    {command.label}
+                                    <span className="min-w-0 flex-1 truncate">{command.label}</span>
+                                    {command.hint !== undefined && (
+                                        <span className="shrink-0 text-xs text-muted-foreground">
+                                            {command.hint}
+                                        </span>
+                                    )}
                                 </div>
                             );
                         })}
@@ -227,4 +266,69 @@ function PaletteBody({ user, close }: { user: CurrentUserData; close: () => void
             </div>
         </>
     );
+}
+
+/** The value after it stopped changing for `delay` ms, so typing does not search on every key. */
+function useDebounced(value: string, delay: number): string {
+    const [debounced, setDebounced] = useState(value);
+    useEffect(() => {
+        const timer = setTimeout(() => setDebounced(value), delay);
+        return () => clearTimeout(timer);
+    }, [value, delay]);
+
+    return debounced;
+}
+
+type FoundCommand = Omit<Command, 'run'>;
+
+/**
+ * Entries and media matching the text, five of each, for the permissions the user holds. The
+ * title and file name are user text; React escapes them.
+ */
+function useContentSearch(text: string, enabled: boolean, user: CurrentUserData): FoundCommand[] {
+    const { t } = useTranslation();
+    const entries = useQuery({
+        queryKey: ['palette', 'entries', text],
+        enabled: enabled && user.permissions.includes('content.view'),
+        retry: false,
+        staleTime: 30_000,
+        queryFn: async () =>
+            (
+                await http.get<ApiPage<EntrySummaryData>>(`${API_BASE}/entries`, {
+                    params: { 'filter[search]': text, 'page[size]': 5 },
+                })
+            ).data.data,
+    });
+    const media = useQuery({
+        queryKey: ['palette', 'media', text],
+        enabled: enabled && user.permissions.includes('media.view'),
+        retry: false,
+        staleTime: 30_000,
+        queryFn: async () =>
+            (
+                await http.get<ApiPage<MediaData>>(`${API_BASE}/media`, {
+                    params: { 'filter[search]': text, 'page[size]': 5 },
+                })
+            ).data.data,
+    });
+
+    if (!enabled) {
+        return [];
+    }
+
+    return [
+        ...(entries.data ?? []).map<FoundCommand>((entry) => ({
+            id: `entry:${entry.id}`,
+            group: 'content',
+            label: entry.title,
+            hint: t(`dashboard.type.${entry.type}`),
+            icon: entry.type === 'post' ? Newspaper : FileText,
+        })),
+        ...(media.data ?? []).map<FoundCommand>((file) => ({
+            id: `media:${file.id}`,
+            group: 'media',
+            label: file.name,
+            icon: Image,
+        })),
+    ];
 }

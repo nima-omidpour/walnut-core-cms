@@ -33,7 +33,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 | Milestone | Timing | Tasks | Effort (L / M / H) | Done |
 | --- | --- | --- | --- | --- |
 | [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 17/17 |
-| [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 19/21 |
+| [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 20/21 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 0/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
 | [M4 Platform](#m4-platform-months-6-12-after-v10) | months 6-12, after v1.0 | 5 | 1 / 1 / 3 | 0/5 |
@@ -301,7 +301,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - Build and run our own website on the CMS
   - Log every bug and missing feature as tasks
 
-- [ ] **1.21 Action-focused dashboard** · 🔵 _Sonnet 5.5_ · Effort **M**
+- [x] **1.21 Action-focused dashboard** · 🔵 _Sonnet 5.5_ · Effort **M**
   - Do this before 1.20
   - Dashboard as designed in 0.17 (docs/05, Approved designs): greeting with the Jalali date, quick actions, continue-writing drafts, items that need the user, scheduled posts, site health, quick draft
   - Dashboard widget registry so modules add cards; each card checks its own permission

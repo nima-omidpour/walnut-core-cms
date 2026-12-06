@@ -3,6 +3,7 @@
 use App\Core\Api\ApiServiceProvider;
 use App\Core\Auth\AuthServiceProvider;
 use App\Core\Content\ContentServiceProvider;
+use App\Core\Dashboard\DashboardServiceProvider;
 use App\Core\Hooks\HookServiceProvider;
 use App\Core\Media\MediaServiceProvider;
 use App\Core\Modules\ModuleServiceProvider;
@@ -28,6 +29,7 @@ return [
     MediaServiceProvider::class,
     NavigationServiceProvider::class,
     PageCacheServiceProvider::class,
+    DashboardServiceProvider::class,
     SeoServiceProvider::class,
     RedirectsServiceProvider::class,
     ThemeServiceProvider::class,

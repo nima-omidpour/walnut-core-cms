@@ -131,5 +131,10 @@ Every route needs `menus.manage` (Admin and Editor by default).
 | `PUT /menus/{id}/items` | `{ items: [{ key, parent_key, label, type, entry_id?, url?, new_tab }] }`, every item in tree order (a parent before its children), replacing the saved list. At most 300 items and three levels; URLs pass the scheme allow-list (docs/07); entries must exist. Errors are 422 on `items.{index}.{field}`. Answers `MenuData` |
 | `DELETE /menus/{id}` | Deletes the menu and its items. 204 |
 
+### Dashboard
+| Endpoint | Permission | Notes |
+|---|---|---|
+| `GET /dashboard` | any signed-in user | `{ data: { waiting, widgets: [{ key, column, data }] } }`. Only the cards the user may see are sent: each widget checks its own permission (drafts and scheduled need `content.view`, items that need the user check `content.publish` and `redirects.manage` per item, site health needs `settings.view`, quick draft needs `content.create`). `waiting` is the number of things waiting for the user. The site health card reads a scheduler heartbeat written every minute by the scheduler |
+
 ## Tests required for every endpoint
 Happy path, validation errors, unauthenticated (401), permission denied (403), not found, and conflict (409) where it applies. Object-level checks get their own test (for example, an Author cannot update another author's entry). A route-walking permission-matrix test fails if any `/api/admin/v1` route has no permission-denied test.
