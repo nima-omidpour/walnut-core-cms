@@ -151,6 +151,7 @@ ADR 0010 records where each point lives and what is accepted. In short:
 - **Server-side fetching:** `App\Core\Security\Http\SafeFetcher` (SSRF guard).
 - **Logs:** the `RedactLogSecrets` tap on every channel, plus `#[\SensitiveParameter]`.
 - **Retention:** daily `activitylog:clean`, `auth:clear-resets`, `queue:prune-failed --hours=720` and `model:prune`.
+- **Activity log (task 2.6):** `App\Core\Activity` writes users, roles, entries, terms, media, folders, menus, redirects, permission and role changes, menu saves and settings changes, each with its fields before and after. Only the fields listed in `TrackedModels` are stored, so passwords and bodies never are. The screen (`/admin/activity`, `activity.view`) filters by user, module and period and is read-only.
 - **Media folder:** the hourly `ProbeMediaFolder` probe.
 - **Health card warnings:** debug, `APP_ENV`, installer lock, HTTPS, media probe and cron.
 - **Wrong document root:** a deny-all `.htaccess` in the project root.

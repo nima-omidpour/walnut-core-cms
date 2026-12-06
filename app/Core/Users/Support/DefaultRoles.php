@@ -50,6 +50,8 @@ final class DefaultRoles
                 'menus.manage', 'redirects.manage',
                 // Site settings; header and footer scripts are Admin-only (docs/07).
                 'settings.view', 'settings.update', 'settings.scripts',
+                // The activity log, read-only (task 2.6).
+                'activity.view',
             ]],
             self::EDITOR => ['level' => 50, 'permissions' => [
                 ...self::EDITOR_CONTENT, ...self::EDITOR_MEDIA, 'menus.manage', 'redirects.manage',

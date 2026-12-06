@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Activity\ActivityServiceProvider;
 use App\Core\Api\ApiServiceProvider;
 use App\Core\Auth\AuthServiceProvider;
 use App\Core\Content\ContentServiceProvider;
@@ -26,6 +27,7 @@ return [
     HookServiceProvider::class,
     SettingsServiceProvider::class,
     ModuleServiceProvider::class,
+    ActivityServiceProvider::class,
     ApiServiceProvider::class,
     AuthServiceProvider::class,
     UsersServiceProvider::class,

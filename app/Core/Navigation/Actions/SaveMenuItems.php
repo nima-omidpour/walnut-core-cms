@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Navigation\Actions;
 
+use App\Core\Activity\Support\ActivityLog;
 use App\Core\Content\Blocks\SafeUrl;
 use App\Core\Content\Models\Entry;
 use App\Core\Navigation\Enums\MenuLinkType;
@@ -43,7 +44,17 @@ final class SaveMenuItems
         $this->database->transaction(function () use ($menu, $items): void {
             // Locked, so two people saving the same menu take turns.
             Menu::query()->whereKey($menu->id)->lockForUpdate()->first();
+
+            // The activity log records each save with the item count before and after (task 2.6).
+            $previous = MenuItem::query()->where('menu_id', $menu->id)->count();
             MenuItem::query()->where('menu_id', $menu->id)->delete();
+            ActivityLog::record(
+                ActivityLog::NAVIGATION,
+                'items_saved',
+                $menu,
+                $menu->name,
+                ActivityLog::diff(['items' => $previous], ['items' => count($items)]),
+            );
 
             $ids = [];
             $positions = [];

@@ -4,24 +4,32 @@ declare(strict_types=1);
 
 namespace App\Core\Settings\Actions;
 
+use App\Core\Activity\Support\ActivityLog;
 use App\Core\Settings\Policies\SettingsPolicy;
 use App\Core\Settings\SettingsManager;
+use App\Core\Settings\SettingsRegistry;
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Saves some values of a settings group. Script changes are written to the activity log (log
- * name "settings") with the before and after values, as docs/07 requires; other groups are
- * logged by the settings.updated hook.
+ * Saves some values of a settings group. Every change is written to the activity log (module
+ * "settings") with the before and after values, as docs/07 requires. Header and footer script
+ * changes use their own event. Secret settings are logged as changed, never with their values.
  */
 final class SaveSettingsGroup
 {
-    public const LOG_NAME = 'settings';
+    /** Kept for the existing screens and tests: the event of script changes. */
+    public const LOG_NAME = ActivityLog::SETTINGS;
 
     public const SCRIPTS_CHANGED = 'scripts_changed';
 
+    public const SETTINGS_CHANGED = 'settings_changed';
+
+    private const SECRET_MASK = '••••';
+
     public function __construct(
         private readonly SettingsManager $settings,
+        private readonly SettingsRegistry $registry,
     ) {}
 
     /**
@@ -32,22 +40,29 @@ final class SaveSettingsGroup
      */
     public function handle(User $actor, string $group, array $values): array
     {
-        $before = $group === SettingsPolicy::SCRIPTS_GROUP ? $this->settings->all($group) : [];
+        $before = $this->settings->all($group);
 
         $changed = $this->settings->update($group, $values);
 
-        if ($group === SettingsPolicy::SCRIPTS_GROUP && $changed !== []) {
+        if ($changed !== []) {
             $after = $this->settings->all($group);
-            $details = [];
+            $definitions = $this->registry->definitions($group);
+
+            $changes = [];
             foreach ($changed as $key) {
-                $details[$key] = ['before' => $before[$key] ?? null, 'after' => $after[$key] ?? null];
+                $changes[$key] = ($definitions[$key]->secret ?? false) === true
+                    ? ['before' => self::SECRET_MASK, 'after' => self::SECRET_MASK]
+                    : ['before' => ActivityLog::value($before[$key] ?? null), 'after' => ActivityLog::value($after[$key] ?? null)];
             }
 
-            activity(self::LOG_NAME)
-                ->event(self::SCRIPTS_CHANGED)
-                ->causedBy($actor)
-                ->withProperties(['group' => $group, 'changes' => $details])
-                ->log(self::SCRIPTS_CHANGED);
+            ActivityLog::record(
+                ActivityLog::SETTINGS,
+                $group === SettingsPolicy::SCRIPTS_GROUP ? self::SCRIPTS_CHANGED : self::SETTINGS_CHANGED,
+                null,
+                $group,
+                $changes,
+                $actor,
+            );
         }
 
         return $changed;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Users\Actions;
 
+use App\Core\Activity\Support\ActivityLog;
 use App\Core\Api\Exceptions\EditConflict;
 use App\Core\Api\Support\OptimisticLock;
 use App\Core\Auth\Notifications\PasswordChangedNotification;
@@ -68,7 +69,7 @@ final class UpdateUser
 
         $passwordChange = isset($data['password']);
 
-        $this->database->transaction(function () use ($target, $data, $roles, $rolesChange, $passwordChange): void {
+        $this->database->transaction(function () use ($actor, $target, $data, $roles, $rolesChange, $passwordChange): void {
             // Refuse to overwrite a save that happened after the client loaded the user (409).
             OptimisticLock::check(
                 User::query()->lockForUpdate()->findOrFail($target->id),
@@ -84,7 +85,20 @@ final class UpdateUser
             $target->forceFill($attributes)->save();
 
             if ($rolesChange) {
+                // The activity log shows which roles the user gained or lost (task 2.6).
+                $before = $target->roles()->pluck('name')->sort()->values()->all();
                 $target->syncRoles($roles);
+                $after = $target->roles()->pluck('name')->sort()->values()->all();
+
+                $changes = ActivityLog::diff(['roles' => $before], ['roles' => $after]);
+                if ($changes !== []) {
+                    ActivityLog::record(ActivityLog::USERS, 'roles_changed', $target, $target->name, $changes, $actor);
+                }
+            }
+
+            // Only the fact is logged, never the password (docs/07).
+            if ($passwordChange) {
+                ActivityLog::record(ActivityLog::USERS, 'password_changed', $target, $target->name, [], $actor);
             }
         });
 

@@ -1,6 +1,7 @@
 import {
     FileText,
     FolderTree,
+    History,
     Images,
     LayoutDashboard,
     ListTree,
@@ -22,6 +23,7 @@ export type NavTarget =
     | '/menus'
     | '/settings'
     | '/redirects'
+    | '/activity'
     | '/users'
     | '/roles'
     | '/profile';
@@ -67,6 +69,12 @@ export const navGroups: NavGroup[] = [
                 labelKey: 'nav.redirects',
                 icon: Signpost,
                 permission: 'redirects.manage',
+            },
+            {
+                to: '/activity',
+                labelKey: 'nav.activity',
+                icon: History,
+                permission: 'activity.view',
             },
             { to: '/users', labelKey: 'nav.users', icon: Users, permission: 'users.view' },
             { to: '/roles', labelKey: 'nav.roles', icon: Shield, permission: 'roles.view' },

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Users\Actions;
 
+use App\Core\Activity\Support\ActivityLog;
 use App\Core\Api\Exceptions\EditConflict;
 use App\Core\Api\Support\OptimisticLock;
 use App\Core\Users\Exceptions\PrivilegeEscalation;
@@ -62,7 +63,7 @@ final class UpdateRole
             $permissions = Permission::query()->whereIn('name', $data['permissions'])->get();
         }
 
-        $this->database->transaction(function () use ($role, $data, $permissions): void {
+        $this->database->transaction(function () use ($actor, $role, $data, $permissions): void {
             // Refuse to overwrite a save that happened after the client loaded the role (409).
             OptimisticLock::check(
                 Role::query()->lockForUpdate()->findOrFail($role->id),
@@ -78,7 +79,15 @@ final class UpdateRole
             $role->save();
 
             if ($permissions !== null) {
+                // The activity log shows which permissions a role gained or lost (task 2.6).
+                $before = $role->permissions()->pluck('name')->sort()->values()->all();
                 $role->syncPermissions($permissions);
+                $after = $role->permissions()->pluck('name')->sort()->values()->all();
+
+                $changes = ActivityLog::diff(['permissions' => $before], ['permissions' => $after]);
+                if ($changes !== []) {
+                    ActivityLog::record(ActivityLog::USERS, 'permissions_changed', $role, $role->name, $changes, $actor);
+                }
             }
         });
 

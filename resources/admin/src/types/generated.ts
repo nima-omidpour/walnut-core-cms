@@ -1,3 +1,18 @@
+export type ActivityChangeData = {
+field: string,
+before: string | null,
+after: string | null,
+};
+export type ActivityData = {
+id: number,
+module: string,
+event: string,
+created_at: string,
+user_id: number | null,
+user_name: string | null,
+subject: string | null,
+changes: ActivityChangeData[],
+};
 export type AutosaveResultData = {
 target: AutosaveTarget,
 saved_at: string,
