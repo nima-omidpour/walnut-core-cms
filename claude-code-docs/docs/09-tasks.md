@@ -34,7 +34,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 | --- | --- | --- | --- | --- |
 | [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 17/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 20/21 |
-| [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 4/10 |
+| [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 5/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 0/14 |
 | [M4 Platform](#m4-platform-months-6-12-after-v10) | months 6-12, after v1.0 | 5 | 1 / 1 / 3 | 0/5 |
 
@@ -328,7 +328,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 - [x] **2.4 Performance pass** · 🟣 _Opus 5.5_ · Effort **M**
   - Add missing indexes, remove N+1 queries, enable preventLazyLoading in tests, measure TTFB and query counts against the performance targets, Lighthouse 90+ on the default theme
 
-- [ ] **2.5 Security hardening** · 🟣 _Opus 5.5_ · Effort **H**
+- [x] **2.5 Security hardening** · 🟣 _Opus 5.5_ · Effort **H**
   - Work through every point of the Security section in docs/07: security headers, admin CSP, HSTS toggle, upload-folder probe check, SSRF guard for server-side fetches, log redaction, data retention pruning, health-screen warnings (debug on, installer unlocked, no HTTPS)
   - Review all policies against the permission test matrix
   - Record accepted risks in an ADR

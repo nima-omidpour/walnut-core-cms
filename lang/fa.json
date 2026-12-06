@@ -249,5 +249,6 @@
     "Go to the admin panel": "رفتن به پنل مدیریت",
     "View the site": "دیدن سایت",
     "Storage is not writable": "پوشه storage قابل نوشتن نیست",
+    "Open the admin over https:// first: this can only be turned on from a secure connection.": "اول پنل مدیریت را با https://‎ باز کنید: این گزینه را فقط از یک اتصال امن می‌توان روشن کرد.",
     "The installer cannot write to the storage folder, so it cannot keep its setup token. In your host's file manager, give the storage and bootstrap/cache folders write permission (755, or 775 on some hosts), then reload this page.": "نصب‌کننده نمی‌تواند در پوشه storage بنویسد و کد نصب را نگه دارد. در مدیر فایل هاست به پوشه‌های storage و bootstrap/cache دسترسی نوشتن بدهید (۷۵۵ یا در برخی هاست‌ها ۷۷۵) و این صفحه را دوباره باز کنید."
 }

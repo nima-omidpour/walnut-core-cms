@@ -9,6 +9,7 @@ use App\Core\Settings\Groups\GeneralSettings;
 use App\Core\Settings\Groups\MaintenanceSettings;
 use App\Core\Settings\Groups\ReadingSettings;
 use App\Core\Settings\Groups\ScriptsSettings;
+use App\Core\Settings\Groups\SecuritySettings;
 use App\Core\Settings\Groups\SeoSettings;
 use App\Core\Settings\Policies\SettingsPolicy;
 use App\Models\User;
@@ -29,6 +30,7 @@ final class SettingsServiceProvider extends ServiceProvider
             $registry->register(ReadingSettings::class);
             $registry->register(SeoSettings::class);
             $registry->register(MaintenanceSettings::class);
+            $registry->register(SecuritySettings::class);
             $registry->register(ScriptsSettings::class);
 
             return $registry;
@@ -42,6 +44,7 @@ final class SettingsServiceProvider extends ServiceProvider
     {
         $this->app->make(PermissionRegistry::class)->register('Settings', SettingsPolicy::PERMISSIONS);
 
+        Gate::define('settings.viewAny', fn (User $user): bool => $this->policy()->viewAny($user));
         Gate::define('settings.view', fn (User $user, string $group): bool => $this->policy()->view($user, $group));
         Gate::define('settings.update', fn (User $user, string $group): bool => $this->policy()->update($user, $group));
         Gate::define('settings.scripts.update', fn (User $user): bool => $this->policy()->update($user, SettingsPolicy::SCRIPTS_GROUP));

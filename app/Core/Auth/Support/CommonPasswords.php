@@ -13,7 +13,7 @@ final class CommonPasswords
     /** @var array<string, true>|null */
     private static ?array $list = null;
 
-    public static function contains(string $password): bool
+    public static function contains(#[\SensitiveParameter] string $password): bool
     {
         return isset(self::load()[mb_strtolower(trim($password))]);
     }

@@ -21,7 +21,7 @@ final class ConfirmPassword
     /**
      * @throws ValidationException when the password is wrong
      */
-    public function handle(Request $request, User $user, string $password): void
+    public function handle(Request $request, User $user, #[\SensitiveParameter] string $password): void
     {
         if (! $this->hasher->check($password, $user->password)) {
             throw ValidationException::withMessages(['password' => [__('auth.password')]]);

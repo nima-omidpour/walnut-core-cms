@@ -56,9 +56,12 @@ final readonly class SettingDefinition
         return new self(SettingType::Float, $default, $rules);
     }
 
-    public static function boolean(bool $default = false): self
+    /**
+     * @param  list<string|Rule|ValidationRule|\Closure>  $rules
+     */
+    public static function boolean(bool $default = false, array $rules = []): self
     {
-        return new self(SettingType::Boolean, $default, [], false, 'switch');
+        return new self(SettingType::Boolean, $default, $rules, false, 'switch');
     }
 
     /**

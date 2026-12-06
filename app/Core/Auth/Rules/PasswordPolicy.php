@@ -21,7 +21,7 @@ final class PasswordPolicy implements ValidationRule
 
     public const BCRYPT_MAX_BYTES = 72;
 
-    public function validate(string $attribute, mixed $value, Closure $fail): void
+    public function validate(string $attribute, #[\SensitiveParameter] mixed $value, Closure $fail): void
     {
         if (! is_string($value)) {
             $fail(__('The password must be text.'));

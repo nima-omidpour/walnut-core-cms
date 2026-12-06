@@ -42,7 +42,7 @@ final class Installation
         return $this->readOrCreate(self::TOKEN_FILE, static fn (): string => bin2hex(random_bytes(16)));
     }
 
-    public function tokenMatches(string $given): bool
+    public function tokenMatches(#[\SensitiveParameter] string $given): bool
     {
         $given = trim($given);
 

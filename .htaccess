@@ -1,0 +1,19 @@
+# Walnut CMS: this folder is the application, not the website (docs/07 "Shared-hosting hardening").
+# The web server's document root must be the public/ folder. If this file is ever served because
+# the whole package was uploaded into public_html, it refuses every request, so .env, the logs,
+# the database settings and the code can never be downloaded.
+#
+# Fix: point the domain's document root to public/, or use the split layout from the cPanel guide
+# (the application above public_html, only the contents of public/ inside it).
+
+Options -Indexes
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+ErrorDocument 403 "Walnut CMS: the document root must point to the public folder. See the installation guide."

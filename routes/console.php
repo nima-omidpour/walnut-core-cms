@@ -4,6 +4,7 @@ use App\Core\Content\Jobs\PublishScheduledEntries;
 use App\Core\Dashboard\Widgets\HealthWidget;
 use App\Core\Media\Jobs\PruneMediaUploads;
 use App\Core\Redirects\Jobs\PruneNotFoundLog;
+use App\Core\Security\Jobs\ProbeMediaFolderJob;
 use App\Core\Seo\Jobs\BuildSitemapsJob;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
@@ -42,6 +43,36 @@ Schedule::job(new BuildSitemapsJob)
     ->name('build-sitemaps')
     ->daily()
     ->withoutOverlapping();
+
+// Data retention (docs/07, task 2.5): nothing personal or sensitive is kept longer than needed.
+// Activity log entries after config('activitylog.delete_records_older_than_days') (365 days),
+// expired password reset tokens, failed jobs after 30 days (their payloads can hold personal
+// data), and models that declare their own retention with the Prunable trait (such as form
+// submissions after 180 days, once forms exist).
+Schedule::command('activitylog:clean', ['--force'])
+    ->name('prune-activity-log')
+    ->daily()
+    ->withoutOverlapping();
+
+Schedule::command('auth:clear-resets')
+    ->name('prune-password-resets')
+    ->daily()
+    ->withoutOverlapping();
+
+Schedule::command('queue:prune-failed', ['--hours=720'])
+    ->name('prune-failed-jobs')
+    ->daily()
+    ->withoutOverlapping();
+
+Schedule::command('model:prune')
+    ->name('prune-models')
+    ->daily()
+    ->withoutOverlapping();
+
+// The site health card's media folder check: proves an uploaded .php file cannot run (docs/07).
+Schedule::job(new ProbeMediaFolderJob)
+    ->name('probe-media-folder')
+    ->hourly();
 
 // Shared hosting cannot keep a queue worker running, so the cron line also works the queue
 // (docs/08, docs/11): a worker starts every minute, handles what is waiting (image conversions,

@@ -17,7 +17,7 @@ final readonly class DatabaseCredentials
         public int $port,
         public string $database,
         public string $username,
-        public string $password,
+        #[\SensitiveParameter] public string $password,
     ) {}
 
     /**

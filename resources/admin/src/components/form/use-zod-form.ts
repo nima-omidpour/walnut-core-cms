@@ -3,9 +3,13 @@ import { useForm, type FieldValues, type UseFormProps, type UseFormReturn } from
 import { z } from 'zod';
 import i18n from '../../i18n';
 
-/** Zod's built-in messages follow the UI language (schemas can still give their own). */
+/**
+ * Zod's built-in messages follow the UI language (schemas can still give their own). `jitless`:
+ * the admin's CSP forbids `eval`, so Zod must not even try its `new Function` fast path, which
+ * would only log a CSP violation before falling back (docs/07, task 2.5).
+ */
 function applyZodLocale(language: string): void {
-    z.config(language === 'fa' ? z.locales.fa() : z.locales.en());
+    z.config({ ...(language === 'fa' ? z.locales.fa() : z.locales.en()), jitless: true });
 }
 
 applyZodLocale(i18n.language);

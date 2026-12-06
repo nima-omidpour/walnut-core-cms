@@ -8,6 +8,8 @@ use App\Core\Dashboard\DashboardWidget;
 use App\Core\Dashboard\DashboardWidgets;
 use App\Core\Dashboard\Data\HealthCardData;
 use App\Core\Dashboard\Data\HealthCheckData;
+use App\Core\Installer\Installation;
+use App\Core\Security\Actions\ProbeMediaFolder;
 use App\Core\Seo\Actions\BuildSitemaps;
 use App\Core\Settings\Groups\MaintenanceSettings;
 use App\Core\Settings\SettingsManager;
@@ -20,8 +22,10 @@ use Spatie\LaravelData\Data;
 
 /**
  * "Site health": whether the scheduler and queue are running (the two things shared hosting
- * silently loses), whether the sitemap exists, and two settings that should not be left on
- * (debug outside local development, maintenance mode). For those who may view settings.
+ * silently loses), whether the sitemap exists, maintenance mode, and the production checks of
+ * docs/07 (task 2.5): debug mode off, APP_ENV=production, the installer locked, HTTPS, and an
+ * uploaded .php file unable to run in the media folder (ProbeMediaFolder, hourly). On a
+ * development machine the production checks warn too, on purpose. For those who may view settings.
  */
 final class HealthWidget implements DashboardWidget
 {
@@ -32,7 +36,10 @@ final class HealthWidget implements DashboardWidget
 
     private const QUEUE_BACKLOG = 100;
 
-    public function __construct(private readonly SettingsManager $settings) {}
+    public function __construct(
+        private readonly SettingsManager $settings,
+        private readonly Installation $installation,
+    ) {}
 
     public function key(): string
     {
@@ -61,6 +68,10 @@ final class HealthWidget implements DashboardWidget
             $this->queue(),
             $this->sitemap(),
             $this->debug(),
+            $this->environment(),
+            $this->installer(),
+            $this->https(),
+            ...$this->mediaProbe(),
             $this->maintenance(),
         ]);
     }
@@ -105,7 +116,49 @@ final class HealthWidget implements DashboardWidget
 
     private function debug(): HealthCheckData
     {
-        return new HealthCheckData('debug', config('app.debug') === true && app()->isProduction() ? 'warning' : 'ok');
+        return new HealthCheckData('debug', config('app.debug') === true ? 'warning' : 'ok');
+    }
+
+    private function environment(): HealthCheckData
+    {
+        return new HealthCheckData('environment', app()->isProduction() ? 'ok' : 'warning');
+    }
+
+    /** Locked, and the setup token and pre-install key files are gone (Installation::lock()). */
+    private function installer(): HealthCheckData
+    {
+        $leftovers = is_file(storage_path(Installation::TOKEN_FILE)) || is_file(storage_path(Installation::KEY_FILE));
+
+        return new HealthCheckData('installer', $this->installation->isInstalled() && ! $leftovers ? 'ok' : 'warning');
+    }
+
+    /** APP_URL is https://, so links, cookies (Secure) and redirects use HTTPS. */
+    private function https(): HealthCheckData
+    {
+        $secure = str_starts_with(strtolower((string) config('app.url')), 'https://');
+
+        return new HealthCheckData('https', $secure ? 'ok' : 'warning');
+    }
+
+    /**
+     * The hourly media folder probe; no line until it has run, or when the site cannot reach
+     * its own address.
+     *
+     * @return list<HealthCheckData>
+     */
+    private function mediaProbe(): array
+    {
+        $result = Cache::get(ProbeMediaFolder::CACHE_KEY);
+
+        if (! is_array($result) || ! in_array($result['status'] ?? null, ['ok', 'warning'], true) || ! is_int($result['at'] ?? null)) {
+            return [];
+        }
+
+        return [new HealthCheckData(
+            'media_probe',
+            $result['status'],
+            at: $result['status'] === 'ok' ? CarbonImmutable::createFromTimestampUTC($result['at'])->toIso8601String() : null,
+        )];
     }
 
     private function maintenance(): HealthCheckData

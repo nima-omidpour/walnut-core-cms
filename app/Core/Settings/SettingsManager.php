@@ -215,7 +215,7 @@ final class SettingsManager
         return $this->loaded[$group] ?? [];
     }
 
-    private function encode(SettingDefinition $definition, mixed $value): string
+    private function encode(SettingDefinition $definition, #[\SensitiveParameter] mixed $value): string
     {
         $json = json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 

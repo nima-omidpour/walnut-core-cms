@@ -90,7 +90,7 @@ final class WriteEnvironmentFile
     }
 
     /** A value as phpdotenv reads it back unchanged. */
-    public static function format(string $value): string
+    public static function format(#[\SensitiveParameter] string $value): string
     {
         if ($value === '') {
             return '';

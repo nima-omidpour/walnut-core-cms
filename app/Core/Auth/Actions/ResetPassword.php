@@ -31,7 +31,7 @@ final class ResetPassword
      * @throws ValidationException when the token is invalid, used or expired, or the email is
      *                             unknown (same message for all)
      */
-    public function handle(Request $request, string $email, string $token, string $password): void
+    public function handle(Request $request, string $email, #[\SensitiveParameter] string $token, #[\SensitiveParameter] string $password): void
     {
         $status = $this->passwords->broker()->reset(
             [

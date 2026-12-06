@@ -14,7 +14,9 @@ use Illuminate\Support\Facades\Route;
 $plain = array_values(array_diff(array_keys(app(SettingsRegistry::class)->groups()), ['scripts']));
 
 AdminApi::routes(function () use ($plain): void {
-    Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
+    Route::get('settings', [SettingsController::class, 'index'])
+        ->middleware('can:settings.viewAny')
+        ->name('settings.index');
 
     Route::patch('settings/scripts', [SettingsController::class, 'updateScripts'])
         ->middleware(['can:settings.scripts.update', 'password.confirm'])

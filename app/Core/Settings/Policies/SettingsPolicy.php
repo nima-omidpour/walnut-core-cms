@@ -17,6 +17,12 @@ final class SettingsPolicy
 
     public const SCRIPTS_GROUP = 'scripts';
 
+    /** The settings list: for those who may read at least one group (task 2.5). */
+    public function viewAny(User $actor): bool
+    {
+        return $actor->checkPermissionTo('settings.view') || $actor->checkPermissionTo('settings.scripts');
+    }
+
     public function view(User $actor, string $group): bool
     {
         return $actor->checkPermissionTo($this->permission($group, 'settings.view'));

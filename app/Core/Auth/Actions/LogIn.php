@@ -39,7 +39,7 @@ final class LogIn
      * @throws TooManyLoginAttempts when throttled or in cooldown
      * @throws ValidationException when the credentials are wrong (same message for unknown accounts)
      */
-    public function handle(Request $request, string $login, string $password): User
+    public function handle(Request $request, string $login, #[\SensitiveParameter] string $password): User
     {
         $identifier = LoginIdentifier::parse($login);
         $keys = $this->keys($identifier, (string) $request->ip());

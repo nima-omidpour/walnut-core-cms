@@ -142,3 +142,17 @@ Every point below is an acceptance criterion. A task that touches one of these a
 - **`SECURITY.md`:** a private disclosure address, the list of supported versions and the response times.
 - **Patching:** a regular monthly patch release. Critical security fixes ship out of cycle within 72 hours, and the admin dashboard shows a warning when a security release is available.
 - **Before v1.0:** a full security review against this section (Opus 5.5, plus an external penetration test if the budget allows). Findings are fixed or recorded as accepted risks in an ADR.
+
+### Status (task 2.5)
+ADR 0010 records where each point lives and what is accepted. In short:
+- **Headers and CSP:** the `SecurityHeaders` global middleware adds the headers and the admin and public CSP.
+- **HTTPS:** `ForceHttps` and HSTS are controlled by Settings → Security. Both can be switched on only over HTTPS.
+- **Absolute URLs:** in production they are built from `APP_URL` (`URL::forceRootUrl`).
+- **Server-side fetching:** `App\Core\Security\Http\SafeFetcher` (SSRF guard).
+- **Logs:** the `RedactLogSecrets` tap on every channel, plus `#[\SensitiveParameter]`.
+- **Retention:** daily `activitylog:clean`, `auth:clear-resets`, `queue:prune-failed --hours=720` and `model:prune`.
+- **Media folder:** the hourly `ProbeMediaFolder` probe.
+- **Health card warnings:** debug, `APP_ENV`, installer lock, HTTPS, media probe and cron.
+- **Wrong document root:** a deny-all `.htaccess` in the project root.
+
+Open: the permission matrix has rows only for users, roles, entries and taxonomies. ADR 0010 lists the other routes and their permissions for the owner to add.

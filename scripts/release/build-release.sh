@@ -74,7 +74,7 @@ for dev in pestphp phpunit larastan fakerphp mockery nunomaduro/collision larave
     laravel/pao laravel/telescope barryvdh/laravel-debugbar spatie/laravel-ignition; do
     [[ ! -e "vendor/$dev" ]] || fail "dev package vendor/$dev is in the release"
 done
-for required in .env.example composer.json artisan public/index.php public/.htaccess public/media/.htaccess \
+for required in .htaccess .env.example composer.json artisan public/index.php public/.htaccess public/media/.htaccess \
     vendor/autoload.php public/build/manifest.json resources/security/common-passwords.txt \
     themes/default/theme.json lang/fa.json; do
     [[ -e "$required" ]] || fail "$required is missing from the release"

@@ -76,6 +76,27 @@ export const en = {
             debug: {
                 ok: 'Debug mode is off',
                 warning: 'Debug mode is on',
+                hint: 'Error pages show code and settings to every visitor. Set APP_DEBUG=false in the .env file.',
+            },
+            environment: {
+                ok: 'Running in production mode',
+                warning: 'Not running in production mode',
+                hint: 'Set APP_ENV=production in the .env file of a live site.',
+            },
+            installer: {
+                ok: 'The installer is locked',
+                warning: 'The installer is not locked',
+                hint: 'Run "php artisan installer:lock", or delete install-token.txt and install.key from storage/app.',
+            },
+            https: {
+                ok: 'The site uses HTTPS',
+                warning: 'The site does not use HTTPS',
+                hint: 'Install a certificate (free in cPanel → SSL/TLS Status), set APP_URL to https://… in .env, then turn on "Force HTTPS" in Settings → Security.',
+            },
+            media_probe: {
+                ok: 'Uploaded files cannot run as code',
+                warning: 'PHP files can run in the media folder',
+                hint: 'The web server ignores public/media/.htaccess. On Nginx, add the rules from the deployment guide for /media; ask your host if this is shared hosting.',
             },
             maintenance: {
                 ok: 'The site is open',
@@ -889,6 +910,11 @@ export const en = {
                 description:
                     'While on, the public site shows the maintenance message. The admin keeps working.',
             },
+            security: {
+                title: 'Security',
+                description:
+                    'HTTPS for the whole site. Both switches can be turned on only while the admin is open over https://.',
+            },
             scripts: {
                 title: 'Header and footer scripts',
                 description:
@@ -924,6 +950,10 @@ export const en = {
                 mode: 'Maintenance mode is on',
                 message: 'Maintenance message',
             },
+            security: {
+                force_https: 'Force HTTPS',
+                hsts: 'Tell browsers to always use HTTPS (HSTS)',
+            },
             scripts: {
                 header_script: 'Header code (inside head)',
                 footer_script: 'Footer code (before the end of body)',
@@ -951,6 +981,10 @@ export const en = {
             },
             maintenance: {
                 message: 'The public site shows this text.',
+            },
+            security: {
+                force_https: 'Visitors who open an http:// address are sent to the https:// one.',
+                hsts: 'Browsers then refuse plain HTTP to this site for a year, even if the certificate later expires. Turn it on only once HTTPS has worked for a while.',
             },
         },
         none: {

@@ -5,6 +5,8 @@ use App\Core\Auth\Http\Middleware\EnforceSessionTimeouts;
 use App\Core\Auth\Http\Middleware\RequirePasswordConfirmation;
 use App\Core\Auth\Http\Middleware\TrustConfiguredProxies;
 use App\Core\Installer\Http\Middleware\RedirectToInstaller;
+use App\Core\Security\Http\Middleware\ForceHttps;
+use App\Core\Security\Http\Middleware\SecurityHeaders;
 use App\Core\Site\Http\Middleware\ShowMaintenancePage;
 use App\Core\Site\Http\NotFoundPage;
 use Illuminate\Foundation\Application;
@@ -43,6 +45,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Only the APP_URL host (and its subdomains) is accepted as Host header in production.
         $middleware->trustHosts();
+
+        // Security headers, admin and public CSP and HSTS on every response, installer redirects
+        // included, so outermost; the force-HTTPS redirect after the proxies are trusted (task 2.5).
+        $middleware->prepend(SecurityHeaders::class);
+        $middleware->append(ForceHttps::class);
 
         // The admin SPA handles the login screen.
         $middleware->redirectGuestsTo('/admin');

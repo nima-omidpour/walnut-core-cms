@@ -11,6 +11,7 @@ use App\Core\Modules\ModuleServiceProvider;
 use App\Core\Navigation\NavigationServiceProvider;
 use App\Core\PageCache\PageCacheServiceProvider;
 use App\Core\Redirects\RedirectsServiceProvider;
+use App\Core\Security\SecurityServiceProvider;
 use App\Core\Seo\SeoServiceProvider;
 use App\Core\Settings\SettingsServiceProvider;
 use App\Core\Themes\ThemeServiceProvider;
@@ -35,6 +36,7 @@ return [
     DashboardServiceProvider::class,
     SeoServiceProvider::class,
     RedirectsServiceProvider::class,
+    SecurityServiceProvider::class,
     ThemeServiceProvider::class,
     TypeScriptTransformerServiceProvider::class,
 ];

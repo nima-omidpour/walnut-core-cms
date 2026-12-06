@@ -6,6 +6,16 @@ import type { HealthCardData, HealthCheckData } from '../../../types/generated';
 import type { DashboardWidgetProps } from '../registry';
 import { CardList, DashboardCard } from './DashboardCard';
 
+/** Checks whose warning comes with a line on how to fix it (`dashboard.health.<key>.hint`). */
+const WITH_HINT = new Set([
+    'scheduler',
+    'debug',
+    'environment',
+    'installer',
+    'https',
+    'media_probe',
+]);
+
 /** "Site health": a line per check, with a coloured dot (never colour alone: the line says it too). */
 export function HealthCard({ data }: DashboardWidgetProps<HealthCardData>) {
     const { t, i18n } = useTranslation();
@@ -48,9 +58,9 @@ export function HealthCard({ data }: DashboardWidgetProps<HealthCardData>) {
                         >
                             {detail(check)}
                         </span>
-                        {check.key === 'scheduler' && check.status === 'warning' ? (
+                        {check.status === 'warning' && WITH_HINT.has(check.key) ? (
                             <p className="basis-full text-xs text-muted-foreground">
-                                {t('dashboard.health.scheduler.hint')}
+                                {t(`dashboard.health.${check.key}.hint`)}
                             </p>
                         ) : null}
                     </li>
