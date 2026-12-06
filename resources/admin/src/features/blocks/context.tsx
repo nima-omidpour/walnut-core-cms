@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import type { BlockTypeData } from '../../types/generated';
+import type { BlockTypeData, LibraryItemData } from '../../types/generated';
 import type { BlockRegistry } from './registry';
+import type { BlockNode } from './types';
 
 /** An item chosen in the media library. */
 export type MediaItem = { id: number; url: string; alt: string };
@@ -15,7 +16,19 @@ export type MediaSource = {
     thumbnail?: (id: number) => string | null;
 };
 
+/**
+ * The content library inside an entry editor (task 3.3): the reusable blocks to pick from, and
+ * how to save a group of blocks as a new one. Without it (a library item being edited, tests)
+ * the editor offers no reusable blocks.
+ */
+export type BlockLibrary = {
+    reusableBlocks: readonly LibraryItemData[];
+    /** Saves blocks as a new reusable block and resolves with it. */
+    saveReusable?: (name: string, blocks: BlockNode[]) => Promise<LibraryItemData>;
+};
+
 type BlockEditorContextValue = {
+    library: BlockLibrary | null;
     definitions: ReadonlyMap<string, BlockTypeData>;
     registry: BlockRegistry;
     media: MediaSource | null;
@@ -34,17 +47,19 @@ export function BlockEditorProvider({
     registry,
     media = null,
     permissions = null,
+    library = null,
     children,
 }: {
     definitions: ReadonlyMap<string, BlockTypeData>;
     registry: BlockRegistry;
     media?: MediaSource | null;
     permissions?: ReadonlySet<string> | null;
+    library?: BlockLibrary | null;
     children: ReactNode;
 }) {
     const value = useMemo(
-        () => ({ definitions, registry, media, permissions }),
-        [definitions, registry, media, permissions],
+        () => ({ definitions, registry, media, permissions, library }),
+        [definitions, registry, media, permissions, library],
     );
 
     return <BlockEditorContext.Provider value={value}>{children}</BlockEditorContext.Provider>;

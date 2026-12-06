@@ -130,6 +130,7 @@ export const en = {
         posts: 'Posts',
         pages: 'Pages',
         terms: 'Categories and tags',
+        library: 'Library',
         media: 'Media',
         menus: 'Menus',
         redirects: 'Redirects',
@@ -418,6 +419,17 @@ export const en = {
             widgets: 'Widgets',
         },
         inserter: { search: 'Search blocks', empty: 'No blocks found.' },
+        reusable: {
+            label: 'Reusable block',
+            group: 'Reusable blocks',
+            missing: 'This reusable block no longer exists. Remove it.',
+            hint: 'Changing it in the library changes every page that uses it.',
+            open: 'Open the library',
+            saveTitle: 'Save as reusable block',
+            saveDescription:
+                'This block is saved in the library and replaced here by a reference. Any change to it changes every page that uses it.',
+            saveConfirm: 'Save',
+        },
         actions: {
             label: 'Actions for block {{block}}',
             drag: 'Drag block {{block}}',
@@ -426,6 +438,7 @@ export const en = {
             insertAfter: 'Add a block after this one',
             duplicate: 'Duplicate',
             remove: 'Remove',
+            saveReusable: 'Save as reusable block',
         },
         drag: {
             instructions:
@@ -584,6 +597,41 @@ export const en = {
                 'They are taken off the site. You can restore them from the trash later.',
             trashConfirm: 'Move to trash',
         },
+    },
+    library: {
+        title: 'Library',
+        description: 'Reusable blocks and page templates.',
+        name: 'Name',
+        tabs: { 'reusable-blocks': 'Reusable blocks', 'page-templates': 'Page templates' },
+        new: { 'reusable-blocks': 'New reusable block', 'page-templates': 'New page template' },
+        edit: { 'reusable-blocks': 'Edit reusable block', 'page-templates': 'Edit page template' },
+        editHint: {
+            'reusable-blocks': 'Saving changes every page that uses this block.',
+            'page-templates': 'Changing a template does not change pages already made from it.',
+        },
+        empty: {
+            'reusable-blocks':
+                'No reusable blocks yet. In the editor, use "Save as reusable block" in a block\'s toolbar.',
+            'page-templates': 'No page templates yet. In the editor, use "Save as template".',
+        },
+        editItem: 'Edit {{name}}',
+        deleteItem: 'Delete {{name}}',
+        deleteTitle: 'Delete "{{name}}"?',
+        deleteDescription: {
+            'reusable-blocks': 'If it is used anywhere it is not deleted, and you are told where.',
+            'page-templates': 'Pages made from this template do not change.',
+        },
+        delete: 'Delete',
+        deleted: 'Deleted.',
+        save: 'Save',
+        saved: 'Saved.',
+        saveFailed: 'Could not save. Please try again.',
+        saveAsTemplate: 'Save as template',
+        saveAsTemplateHint:
+            'The blocks of this page are saved as a template that new pages can start from.',
+        templateSaved: 'Template saved.',
+        startFrom: 'Start from a template',
+        chooseTemplate: 'Choose a template',
     },
     revisions: {
         open: 'Revisions',

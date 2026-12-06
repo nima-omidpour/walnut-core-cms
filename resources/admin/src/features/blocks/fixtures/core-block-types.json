@@ -735,5 +735,29 @@
         "children": null,
         "parents": null,
         "permission": null
+    },
+    {
+        "name": "reusable",
+        "version": 1,
+        "label": "Reusable block",
+        "category": "widgets",
+        "fields": [
+            {
+                "name": "ref",
+                "type": "integer",
+                "label": "Reusable block",
+                "required": true,
+                "default": null,
+                "min": 1,
+                "max": null,
+                "pattern": null,
+                "options": null,
+                "marks": null,
+                "fields": null
+            }
+        ],
+        "children": null,
+        "parents": null,
+        "permission": null
     }
 ]

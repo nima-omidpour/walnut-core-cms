@@ -37,6 +37,9 @@ $this->app->make(ContentTypeRegistry::class)->register(new ContentType(
 - When the module is switched off its entries stay in the database but leave the public site, sitemaps and search.
 - `app/Modules/Portfolio` is a complete example, switched off: `php artisan module:enable Portfolio && php artisan migrate`.
 
+## Content library (task 3.3, ADR 0013)
+The core block `reusable` (`ReusableBlockType`) renders a reusable block of the library from its id. A theme overrides it with `blocks/reusable.blade.php` (the view gets `$html`, the rendered blocks). Page templates are data, not code. Modules that show entries' content use `BlockRenderer`/`RenderEntryContent`, which handle the reference; code that reads `entries.content` directly sees only `{ ref }`.
+
 ## Themes
 - A theme is a folder with `theme.json` (name, version, settings schema, menu locations, supported blocks), Blade layouts and partials, block view overrides and pre-built assets.
 - Child themes override individual views. Theme settings (colours, fonts, header style) are editable in the admin without code.

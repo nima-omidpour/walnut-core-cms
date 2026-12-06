@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { BlockTypeData } from '../../types/generated';
 import { BlockList } from './BlockList';
-import { BlockEditorProvider, type MediaSource } from './context';
+import { BlockEditorProvider, type BlockLibrary, type MediaSource } from './context';
 import { blockRegistry } from './default-registry';
 import type { BlockRegistry } from './registry';
 import type { BlockNode } from './types';
@@ -18,6 +18,7 @@ export function BlockDocumentEditor({
     registry,
     media = null,
     permissions = null,
+    library = null,
 }: {
     value: BlockNode[];
     onChange: (update: (blocks: BlockNode[]) => BlockNode[]) => void;
@@ -26,6 +27,8 @@ export function BlockDocumentEditor({
     media?: MediaSource | null;
     /** The signed-in user's permissions: blocks needing others are not offered or editable. */
     permissions?: ReadonlySet<string> | null;
+    /** Reusable blocks to insert and save (task 3.3); none inside the library itself. */
+    library?: BlockLibrary | null;
 }) {
     const { t } = useTranslation();
 
@@ -35,6 +38,7 @@ export function BlockDocumentEditor({
             registry={registry ?? blockRegistry}
             media={media}
             permissions={permissions}
+            library={library}
         >
             <BlockList
                 blocks={value}

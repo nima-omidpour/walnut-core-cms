@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
     ArrowRight,
@@ -6,6 +6,7 @@ import {
     History,
     PanelLeftClose,
     PanelLeftOpen,
+    LayoutTemplate,
     SlidersHorizontal,
     X,
 } from 'lucide-react';
@@ -31,6 +32,13 @@ import {
     DialogHeader,
     DialogTitle,
 } from '../../components/ui/dialog';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '../../components/ui/select';
 import { toast } from '../../components/ui/toaster';
 import { displayDigits, formatNumber } from '../../lib/digits';
 import { timeOfDay } from '../../lib/jalali';
@@ -40,12 +48,17 @@ import type {
     EntryAutosaveData,
     ContentTypeData,
     EntryData,
+    LibraryItemData,
     TaxonomyData,
 } from '../../types/generated';
 import { can } from '../auth/current-user';
 import { editorType, type EntryType } from '../content-types/api';
 import { BlockDocumentEditor } from '../blocks/BlockDocumentEditor';
+import { SaveReusableDialog } from '../blocks/SaveReusableDialog';
+import { cloneWithNewIds } from '../blocks/operations';
+import { createLibraryItem, libraryKeys, libraryQuery } from '../library/api';
 import type { MediaSource } from '../blocks/context';
+import { loadBlocks } from '../blocks/schema';
 import type { BlockNode } from '../blocks/types';
 import {
     autosaveEntry,
@@ -152,6 +165,7 @@ export function EntryEditor({
     const [publishOpen, setPublishOpen] = useState(false);
     const [trashOpen, setTrashOpen] = useState(false);
     const [revisionsOpen, setRevisionsOpen] = useState(false);
+    const [templateOpen, setTemplateOpen] = useState(false);
     const [busy, setBusy] = useState(false);
     const saving = useRef<Promise<EntryData> | null>(null);
 
@@ -168,6 +182,36 @@ export function EntryEditor({
     });
 
     const permissions = useMemo(() => new Set(user.permissions), [user.permissions]);
+
+    // The content library (task 3.3): reusable blocks to insert, page templates to start from.
+    const canCreateLibrary = can(user, 'content.create');
+    const reusableBlocks = useQuery({
+        ...libraryQuery('reusable-blocks'),
+        enabled: can(user, 'content.view'),
+    });
+    const startsEmpty = loadedEntry === null;
+    const templates = useQuery({
+        ...libraryQuery('page-templates'),
+        enabled: can(user, 'content.view') && (startsEmpty || canCreateLibrary),
+    });
+    const blockLibrary = useMemo(
+        () => ({
+            reusableBlocks: reusableBlocks.data ?? [],
+            saveReusable: canCreateLibrary
+                ? async (name: string, blocks: BlockNode[]) => {
+                      const item = await createLibraryItem('reusable-blocks', {
+                          name,
+                          content: blocks,
+                      });
+                      await queryClient.invalidateQueries({
+                          queryKey: libraryKeys.kind('reusable-blocks'),
+                      });
+                      return item;
+                  }
+                : undefined,
+        }),
+        [reusableBlocks.data, canCreateLibrary, queryClient],
+    );
     const trashed = entry?.deleted_at !== null && entry?.deleted_at !== undefined;
     const readOnly = trashed || (entry !== null && !entry.abilities.update);
     const canPublish = entry === null ? can(user, 'content.publish') : entry.abilities.publish;
@@ -463,6 +507,19 @@ export function EntryEditor({
                             <Eye className="size-4" aria-hidden="true" />
                             <span className="hidden sm:inline">{t('editor.preview')}</span>
                         </Button>
+                        {canCreateLibrary && !readOnly && (content as BlockNode[]).length > 0 && (
+                            <Button
+                                variant="outline"
+                                aria-label={t('library.saveAsTemplate')}
+                                onClick={() => setTemplateOpen(true)}
+                                disabled={busy}
+                            >
+                                <LayoutTemplate className="size-4" aria-hidden="true" />
+                                <span className="hidden lg:inline">
+                                    {t('library.saveAsTemplate')}
+                                </span>
+                            </Button>
+                        )}
                         {entry !== null && !readOnly && (
                             <Button
                                 variant="outline"
@@ -552,6 +609,18 @@ export function EntryEditor({
                         >
                             <legend className="sr-only">{t('editor.content')}</legend>
                             <TitleField />
+                            {entry === null &&
+                                (content as BlockNode[]).length === 0 &&
+                                (templates.data?.length ?? 0) > 0 && (
+                                    <TemplateStarter
+                                        templates={templates.data ?? []}
+                                        onPick={(blocks) =>
+                                            form.setValue('content', blocks.map(cloneWithNewIds), {
+                                                shouldDirty: true,
+                                            })
+                                        }
+                                    />
+                                )}
                             <div className="text-[18px] leading-[1.8]">
                                 <BlockDocumentEditor
                                     value={content as BlockNode[]}
@@ -565,6 +634,7 @@ export function EntryEditor({
                                     definitions={definitions}
                                     media={media}
                                     permissions={permissions}
+                                    library={blockLibrary}
                                 />
                             </div>
                             <p className="text-xs text-muted-foreground">
@@ -608,6 +678,23 @@ export function EntryEditor({
                 publishedAt={publishedAt ?? null}
                 busy={busy}
                 onConfirm={() => void confirmPublish()}
+            />
+            <SaveReusableDialog
+                open={templateOpen}
+                onOpenChange={setTemplateOpen}
+                title={t('library.saveAsTemplate')}
+                description={t('library.saveAsTemplateHint')}
+                confirmLabel={t('library.saveAsTemplate')}
+                onSave={async (name) => {
+                    await createLibraryItem('page-templates', {
+                        name,
+                        content: form.getValues('content') as BlockNode[],
+                    });
+                    await queryClient.invalidateQueries({
+                        queryKey: libraryKeys.kind('page-templates'),
+                    });
+                    toast.success(t('library.templateSaved'));
+                }}
             />
             {entry !== null && (
                 <RevisionsDialog
@@ -708,4 +795,44 @@ function FormFieldTitle({ label, placeholder }: { label: string; placeholder: st
 
 function useFormContextTyped() {
     return useFormContext<EntryFormValues>();
+}
+
+/**
+ * "Start from a template" for a new, empty entry (task 3.3): picking one copies its blocks in.
+ * The copy is independent: changing the template later does not change this entry.
+ */
+function TemplateStarter({
+    templates,
+    onPick,
+}: {
+    templates: LibraryItemData[];
+    onPick: (blocks: BlockNode[]) => void;
+}) {
+    const { t } = useTranslation();
+
+    return (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 text-base leading-normal">
+            <span className="text-sm font-medium">{t('library.startFrom')}</span>
+            <Select
+                value=""
+                onValueChange={(value) => {
+                    const template = templates.find((item) => String(item.id) === value);
+                    if (template !== undefined) {
+                        onPick(loadBlocks(template.content));
+                    }
+                }}
+            >
+                <SelectTrigger className="w-64" aria-label={t('library.startFrom')}>
+                    <SelectValue placeholder={t('library.chooseTemplate')} />
+                </SelectTrigger>
+                <SelectContent>
+                    {templates.map((item) => (
+                        <SelectItem key={item.id} value={String(item.id)}>
+                            {item.name}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        </div>
+    );
 }

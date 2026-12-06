@@ -4,6 +4,7 @@ import {
     FolderTree,
     History,
     Images,
+    Library,
     LayoutDashboard,
     ListTree,
     Newspaper,
@@ -21,6 +22,7 @@ export type NavTarget =
     | '/posts'
     | '/pages'
     | '/terms'
+    | '/library'
     | '/media'
     | '/menus'
     | '/settings'
@@ -60,6 +62,7 @@ export const navGroups: NavGroup[] = [
             { to: '/posts', labelKey: 'nav.posts', icon: Newspaper, permission: 'content.view' },
             { to: '/pages', labelKey: 'nav.pages', icon: FileText, permission: 'content.view' },
             { to: '/terms', labelKey: 'nav.terms', icon: FolderTree, permission: 'content.terms' },
+            { to: '/library', labelKey: 'nav.library', icon: Library, permission: 'content.view' },
             { to: '/media', labelKey: 'nav.media', icon: Images, permission: 'media.view' },
         ],
     },

@@ -9,6 +9,7 @@ import { htmlEditor } from './core/html';
 import { imageEditor } from './core/image';
 import { paragraphEditor } from './core/paragraph';
 import { quoteEditor } from './core/quote';
+import { reusableEditor } from './core/reusable';
 import { videoEditor } from './core/video';
 import { BlockRegistry } from './registry';
 
@@ -27,6 +28,7 @@ export function registerCoreBlockEditors(registry: BlockRegistry): BlockRegistry
     registry.register(faqEditor);
     registry.register(ctaEditor);
     registry.register(dividerEditor);
+    registry.register(reusableEditor);
 
     return registry;
 }

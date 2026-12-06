@@ -65,6 +65,7 @@ const LazyPosts = lazy(() => import('./pages/PostsPage'));
 const LazyPages = lazy(() => import('./pages/PagesPage'));
 const LazyContentType = lazy(() => import('./pages/ContentTypePage'));
 const LazyTerms = lazy(() => import('./pages/TermsPage'));
+const LazyLibrary = lazy(() => import('./pages/LibraryPage'));
 const LazyMedia = lazy(() => import('./pages/MediaPage'));
 const LazyMenus = lazy(() => import('./pages/MenusPage'));
 const LazySettings = lazy(() => import('./pages/SettingsPage'));
@@ -103,6 +104,11 @@ const termsRoute = createRoute({
     getParentRoute: () => layoutRoute,
     path: '/terms',
     component: LazyTerms,
+});
+const libraryRoute = createRoute({
+    getParentRoute: () => layoutRoute,
+    path: '/library',
+    component: LazyLibrary,
 });
 const mediaRoute = createRoute({
     getParentRoute: () => layoutRoute,
@@ -179,6 +185,7 @@ export const routeTree = rootRoute.addChildren([
             pagesRoute,
             contentTypeRoute,
             termsRoute,
+            libraryRoute,
             mediaRoute,
             menusRoute,
             settingsRoute,

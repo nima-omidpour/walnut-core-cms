@@ -8,9 +8,13 @@ use App\Core\Content\Http\Controllers\EntryAutosaveController;
 use App\Core\Content\Http\Controllers\EntryController;
 use App\Core\Content\Http\Controllers\EntryPreviewController;
 use App\Core\Content\Http\Controllers\EntryRevisionController;
+use App\Core\Content\Http\Controllers\PageTemplateController;
+use App\Core\Content\Http\Controllers\ReusableBlockController;
 use App\Core\Content\Http\Controllers\TaxonomyController;
 use App\Core\Content\Http\Controllers\TermController;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Models\PageTemplate;
+use App\Core\Content\Models\ReusableBlock;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +35,25 @@ AdminApi::routes(function (): void {
     // The content types (task 3.2): page, post and the ones enabled modules declare.
     Route::get('content-types', ContentTypeController::class)
         ->middleware('can:viewAny,'.Entry::class)->name('content-types.index');
+
+    // The content library (task 3.3): reusable blocks and page templates (LibraryPolicy).
+    Route::get('reusable-blocks', [ReusableBlockController::class, 'index'])
+        ->middleware('can:viewAny,'.ReusableBlock::class)->name('reusable-blocks.index');
+    Route::post('reusable-blocks', [ReusableBlockController::class, 'store'])
+        ->middleware('can:create,'.ReusableBlock::class)->name('reusable-blocks.store');
+    Route::patch('reusable-blocks/{reusableBlock}', [ReusableBlockController::class, 'update'])
+        ->middleware('can:update,reusableBlock')->name('reusable-blocks.update');
+    Route::delete('reusable-blocks/{reusableBlock}', [ReusableBlockController::class, 'destroy'])
+        ->middleware('can:delete,reusableBlock')->name('reusable-blocks.destroy');
+
+    Route::get('page-templates', [PageTemplateController::class, 'index'])
+        ->middleware('can:viewAny,'.PageTemplate::class)->name('page-templates.index');
+    Route::post('page-templates', [PageTemplateController::class, 'store'])
+        ->middleware('can:create,'.PageTemplate::class)->name('page-templates.store');
+    Route::patch('page-templates/{pageTemplate}', [PageTemplateController::class, 'update'])
+        ->middleware('can:update,pageTemplate')->name('page-templates.update');
+    Route::delete('page-templates/{pageTemplate}', [PageTemplateController::class, 'destroy'])
+        ->middleware('can:delete,pageTemplate')->name('page-templates.destroy');
 
     Route::get('entries', [EntryController::class, 'index'])
         ->middleware('can:viewAny,'.Entry::class)->name('entries.index');

@@ -20,18 +20,23 @@ use App\Core\Content\Blocks\Types\HtmlBlock;
 use App\Core\Content\Blocks\Types\ImageBlock;
 use App\Core\Content\Blocks\Types\ParagraphBlock;
 use App\Core\Content\Blocks\Types\QuoteBlock;
+use App\Core\Content\Blocks\Types\ReusableBlockType;
 use App\Core\Content\Blocks\Types\VideoBlock;
 use App\Core\Content\Events\EntryEvent;
 use App\Core\Content\Events\EntryRestored;
 use App\Core\Content\Events\EntryTrashed;
 use App\Core\Content\Events\EntryUpdated;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Models\PageTemplate;
+use App\Core\Content\Models\ReusableBlock;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
 use App\Core\Content\Policies\EntryPolicy;
+use App\Core\Content\Policies\LibraryPolicy;
 use App\Core\Content\Policies\TaxonomyPolicy;
 use App\Core\Content\Policies\TermPolicy;
 use App\Core\Content\Support\ContentHtmlSanitizer;
+use App\Core\Content\Support\ReusableBlocks;
 use App\Core\Content\Types\ContentTypeRegistry;
 use App\Core\Modules\PermissionRegistry;
 use Illuminate\Support\Facades\Event;
@@ -59,10 +64,14 @@ final class ContentServiceProvider extends ServiceProvider
         FaqBlock::class,
         CtaBlock::class,
         DividerBlock::class,
+        ReusableBlockType::class,
     ];
 
     public function register(): void
     {
+        // Reusable blocks of the content library (task 3.3), read once per request.
+        $this->app->singleton(ReusableBlocks::class);
+
         $this->app->singleton(BlockRegistry::class, function (): BlockRegistry {
             $registry = new BlockRegistry;
             foreach (self::CORE_BLOCKS as $block) {
@@ -85,6 +94,8 @@ final class ContentServiceProvider extends ServiceProvider
         $this->app->make(PermissionRegistry::class)->register('Content', EntryPolicy::PERMISSIONS);
 
         Gate::policy(Entry::class, EntryPolicy::class);
+        Gate::policy(ReusableBlock::class, LibraryPolicy::class);
+        Gate::policy(PageTemplate::class, LibraryPolicy::class);
         Gate::policy(Taxonomy::class, TaxonomyPolicy::class);
         Gate::policy(Term::class, TermPolicy::class);
 

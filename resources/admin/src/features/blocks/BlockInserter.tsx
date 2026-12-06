@@ -1,10 +1,11 @@
-import { Box, Search } from 'lucide-react';
+import { Box, Link2, Search } from 'lucide-react';
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '../../components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '../../components/ui/popover';
 import { normalizeSearch } from '../../lib/search';
 import type { BlockTypeData } from '../../types/generated';
+import type { BlockAttrs } from './types';
 import { useBlockLabel } from './BlockEdit';
 import { useBlockEditor } from './context';
 import { fits } from './schema';
@@ -23,7 +24,7 @@ export function BlockInserter({
     children,
 }: {
     parent: BlockTypeData | null;
-    onSelect: (type: string) => void;
+    onSelect: (type: string, attrs?: BlockAttrs) => void;
     open: boolean;
     onOpenChange: (open: boolean) => void;
     /** The trigger button. */
@@ -36,9 +37,9 @@ export function BlockInserter({
                 {open && (
                     <InserterList
                         parent={parent}
-                        onSelect={(type) => {
+                        onSelect={(type, attrs) => {
                             onOpenChange(false);
-                            onSelect(type);
+                            onSelect(type, attrs);
                         }}
                     />
                 )}
@@ -52,11 +53,11 @@ function InserterList({
     onSelect,
 }: {
     parent: BlockTypeData | null;
-    onSelect: (type: string) => void;
+    onSelect: (type: string, attrs?: BlockAttrs) => void;
 }) {
     const { t } = useTranslation();
     const id = useId();
-    const { definitions, registry, permissions } = useBlockEditor();
+    const { definitions, registry, permissions, library } = useBlockEditor();
     const labelOf = useBlockLabel();
     const [query, setQuery] = useState('');
 
@@ -90,6 +91,14 @@ function InserterList({
             normalizeSearch(choice.label).includes(needle) ||
             choice.definition.name.includes(needle),
     );
+    // Saved reusable blocks (task 3.3), when the `reusable` block may go here.
+    const reusableDefinition = definitions.get('reusable');
+    const reusable =
+        library === null || reusableDefinition === undefined || !fits(reusableDefinition, parent)
+            ? []
+            : library.reusableBlocks.filter(
+                  (item) => needle === '' || normalizeSearch(item.name).includes(needle),
+              );
     const groups = [
         ...CATEGORIES,
         ...new Set(
@@ -126,7 +135,7 @@ function InserterList({
                     }}
                 />
             </div>
-            {groups.length === 0 && (
+            {groups.length === 0 && reusable.length === 0 && (
                 <p className="p-2 text-sm text-muted-foreground">{t('blocks.inserter.empty')}</p>
             )}
             <div className="max-h-80 space-y-2 overflow-y-auto">
@@ -162,6 +171,32 @@ function InserterList({
                         </div>
                     </div>
                 ))}
+                {reusable.length > 0 && (
+                    <div role="group" aria-labelledby={`${id}-reusable`}>
+                        <p
+                            id={`${id}-reusable`}
+                            className="px-2 py-1 text-xs text-muted-foreground"
+                        >
+                            {t('blocks.reusable.group')}
+                        </p>
+                        <div className="grid grid-cols-1 gap-1">
+                            {reusable.map((item) => (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => onSelect('reusable', { ref: item.id })}
+                                    className="flex min-h-11 items-center gap-2 rounded-md px-2 text-start text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
+                                    <Link2
+                                        className="size-4 shrink-0 text-muted-foreground"
+                                        aria-hidden
+                                    />
+                                    <span className="truncate">{item.name}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );

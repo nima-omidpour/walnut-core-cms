@@ -241,6 +241,14 @@ to: number | null,
 },
 };
 export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type LibraryItemData = {
+id: number,
+name: string,
+content: any[],
+author: EntryAuthorData | null,
+created_at: string | null,
+updated_at: string | null,
+};
 export type Locale = 'fa' | 'en';
 export type MediaAbilitiesData = {
 update: boolean,

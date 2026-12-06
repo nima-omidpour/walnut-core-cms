@@ -9,6 +9,7 @@ use App\Core\Content\Blocks\BlockRenderer;
 use App\Core\Content\Blocks\BlockType;
 use App\Core\Content\Blocks\Media\MediaResolver;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Support\ReusableBlocks;
 use App\Core\Themes\ThemeManager;
 use App\Core\Themes\ThemeManifest;
 use Illuminate\Contracts\Cache\Repository as Cache;
@@ -35,6 +36,7 @@ final class RenderEntryContent
         private readonly ThemeManager $themes,
         private readonly BlockRegistry $registry,
         private readonly MediaResolver $media,
+        private readonly ReusableBlocks $library,
     ) {}
 
     public function handle(Entry $entry): HtmlString
@@ -102,6 +104,8 @@ final class RenderEntryContent
             implode(',', array_map(fn (ThemeManifest $theme): string => $theme->slug.'@'.$theme->version, $this->themes->chain())),
             implode(',', array_map(fn (BlockType $type): string => $type->name().'@'.$type->version(), $this->registry->all())),
             implode(',', (array) config('walnut.video_providers', [])),
+            // Any change to a reusable block renders the entries that use it again (task 3.3).
+            $this->library->version(),
         ]));
     }
 }

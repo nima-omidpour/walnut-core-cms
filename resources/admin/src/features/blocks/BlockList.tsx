@@ -15,7 +15,7 @@ import {
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ChevronDown, ChevronUp, Copy, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Copy, GripVertical, Link2, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '../../components/ui/toaster';
@@ -24,6 +24,7 @@ import { displayDigits } from '../../lib/digits';
 import type { BlockTypeData } from '../../types/generated';
 import { BlockEdit, useBlockLabel } from './BlockEdit';
 import { BlockInserter } from './BlockInserter';
+import { SaveReusableDialog } from './SaveReusableDialog';
 import { useBlockEditor } from './context';
 import {
     cloneWithNewIds,
@@ -37,7 +38,7 @@ import {
 import { plainText } from './rich-text';
 import { createBlockWith, fits } from './schema';
 import { Toolbar, ToolbarButton, ToolbarSeparator } from './Toolbar';
-import type { BlockNode, RichText } from './types';
+import type { BlockAttrs, BlockNode, RichText } from './types';
 
 /** Where focus goes after a change: a new block's first field, a block, or the end of a block's text. */
 type FocusRequest = { id: string; mode: 'new' | 'frame' | 'last-field'; seq: number };
@@ -46,11 +47,16 @@ type ListActions = {
     move: (id: string, offset: number) => void;
     duplicate: (id: string) => void;
     remove: (id: string) => void;
-    insertAfter: (type: string, afterId: string | null) => void;
-    replace: (id: string, type: string) => void;
+    insertAfter: (type: string, afterId: string | null, attrs?: BlockAttrs) => void;
+    replace: (id: string, type: string, attrs?: BlockAttrs) => void;
     update: (id: string, update: (block: BlockNode) => BlockNode) => void;
     removeEmpty: (id: string) => void;
 };
+
+/** Whether the block is, or contains, a reference to a reusable block. */
+function holdsReusable(block: BlockNode): boolean {
+    return block.type === 'reusable' || (block.children ?? []).some(holdsReusable);
+}
 
 const FIELDS = '[contenteditable="true"], input, textarea, select';
 
@@ -142,19 +148,23 @@ export function BlockList({
                 },
             );
         },
-        insertAfter: (type, afterId) => {
-            const block = createBlockWith(type, definitions, registry);
-            if (block === null) {
+        insertAfter: (type, afterId, attrs) => {
+            const made = createBlockWith(type, definitions, registry);
+            if (made === null) {
                 return;
             }
+            const block =
+                attrs === undefined ? made : { ...made, attrs: { ...made.attrs, ...attrs } };
             onChange((current) => insertBlock(current, block, afterId));
             request(block.id, 'new');
         },
-        replace: (id, type) => {
-            const block = createBlockWith(type, definitions, registry);
-            if (block === null) {
+        replace: (id, type, attrs) => {
+            const made = createBlockWith(type, definitions, registry);
+            if (made === null) {
                 return;
             }
+            const block =
+                attrs === undefined ? made : { ...made, attrs: { ...made.attrs, ...attrs } };
             onChange((current) => replaceBlock(current, id, block));
             request(block.id, 'new');
         },
@@ -225,7 +235,7 @@ export function BlockList({
                     parent={parent}
                     open={appendOpen}
                     onOpenChange={setAppendOpen}
-                    onSelect={(type) => actions.insertAfter(type, null)}
+                    onSelect={(type, attrs) => actions.insertAfter(type, null, attrs)}
                 >
                     <Button variant="ghost" size="sm" className="text-muted-foreground">
                         <Plus className="size-4" aria-hidden />
@@ -258,8 +268,13 @@ function SortableBlock({
     paragraphFits: boolean;
 }) {
     const { t } = useTranslation();
-    const { definitions, registry } = useBlockEditor();
+    const { definitions, registry, library } = useBlockEditor();
     const labelOf = useBlockLabel();
+    const [savingReusable, setSavingReusable] = useState(false);
+    const saveReusable = library?.saveReusable;
+    // A reusable block never holds another one, so blocks that do are not offered.
+    const canSaveReusable =
+        saveReusable !== undefined && definitions.has('reusable') && !holdsReusable(block);
     const {
         attributes,
         listeners,
@@ -357,16 +372,24 @@ function SortableBlock({
                     parent={parent}
                     open={inserter !== null}
                     onOpenChange={(open) => setInserter(open ? (inserter ?? 'after') : null)}
-                    onSelect={(type) =>
+                    onSelect={(type, attrs) =>
                         inserter === 'replace'
-                            ? actions.replace(block.id, type)
-                            : actions.insertAfter(type, block.id)
+                            ? actions.replace(block.id, type, attrs)
+                            : actions.insertAfter(type, block.id, attrs)
                     }
                 >
                     <ToolbarButton label={t('blocks.actions.insertAfter')}>
                         <Plus className="size-4" aria-hidden />
                     </ToolbarButton>
                 </BlockInserter>
+                {canSaveReusable && (
+                    <ToolbarButton
+                        label={t('blocks.actions.saveReusable')}
+                        onClick={() => setSavingReusable(true)}
+                    >
+                        <Link2 className="size-4" aria-hidden />
+                    </ToolbarButton>
+                )}
                 <ToolbarButton
                     label={t('blocks.actions.duplicate')}
                     shortcut="Ctrl+Shift+D"
@@ -414,6 +437,17 @@ function SortableBlock({
                     block.type === 'paragraph' ? () => actions.removeEmpty(block.id) : undefined
                 }
             />
+            {canSaveReusable && (
+                <SaveReusableDialog
+                    open={savingReusable}
+                    onOpenChange={setSavingReusable}
+                    onSave={async (name) => {
+                        const item = await saveReusable(name, [block]);
+                        // The block becomes a reference to the new reusable block.
+                        actions.replace(block.id, 'reusable', { ref: item.id });
+                    }}
+                />
+            )}
         </div>
     );
 }
