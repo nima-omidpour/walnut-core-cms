@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowRight, Eye, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ArrowRight, Eye, PanelLeftClose, PanelLeftOpen, SlidersHorizontal, X } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import {
     FormProvider,
@@ -51,6 +51,8 @@ import {
     trashEntry,
     updateEntry,
 } from './api';
+import { DetailsSheet } from '../media/DetailsSheet';
+import { useMediaQuery } from '../../lib/use-media-query';
 import { EditorSidebar } from './EditorSidebar';
 import { EntryStatusBadge } from './EntryStatusBadge';
 import {
@@ -118,6 +120,9 @@ export function EntryEditor({
     const [copy, setCopy] = useState<EntryAutosaveData | null>(autosave);
     const [copyOffered, setCopyOffered] = useState(autosave !== null);
     const [sidebarOpen, setSidebarOpen] = useState(true);
+    // On a phone the settings open in a bottom sheet instead of stacking under the text.
+    const wide = useMediaQuery('(min-width: 768px)');
+    const [sheetOpen, setSheetOpen] = useState(false);
     const [publishOpen, setPublishOpen] = useState(false);
     const [trashOpen, setTrashOpen] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -411,21 +416,37 @@ export function EntryEditor({
                         <ThemeToggle />
                         <Button
                             variant="outline"
+                            aria-label={t('editor.preview')}
                             onClick={() => void preview()}
                             disabled={conflict}
                         >
                             <Eye className="size-4" aria-hidden="true" />
-                            {t('editor.preview')}
+                            <span className="hidden sm:inline">{t('editor.preview')}</span>
                         </Button>
                         <Button
                             variant="ghost"
                             size="icon"
-                            aria-label={sidebarOpen ? t('editor.hidePanel') : t('editor.showPanel')}
-                            aria-expanded={sidebarOpen}
-                            aria-controls="editor-panel"
-                            onClick={() => setSidebarOpen((open) => !open)}
+                            aria-label={
+                                wide
+                                    ? sidebarOpen
+                                        ? t('editor.hidePanel')
+                                        : t('editor.showPanel')
+                                    : t('editor.panel')
+                            }
+                            aria-expanded={wide ? sidebarOpen : sheetOpen}
+                            aria-controls={wide ? 'editor-panel' : undefined}
+                            onClick={() =>
+                                wide ? setSidebarOpen((open) => !open) : setSheetOpen(true)
+                            }
                         >
-                            <SidebarIcon className="size-4 ltr:-scale-x-100" aria-hidden="true" />
+                            {wide ? (
+                                <SidebarIcon
+                                    className="size-4 ltr:-scale-x-100"
+                                    aria-hidden="true"
+                                />
+                            ) : (
+                                <SlidersHorizontal className="size-4" aria-hidden="true" />
+                            )}
                         </Button>
                         <Button onClick={() => setPublishOpen(true)} disabled={publishDisabled}>
                             {t(`editor.publish.${plan}.button`)}
@@ -508,7 +529,7 @@ export function EntryEditor({
                             )}
                         </fieldset>
                     </main>
-                    {sidebarOpen && (
+                    {wide && sidebarOpen && (
                         <aside
                             id="editor-panel"
                             aria-label={t('editor.panel')}
@@ -553,6 +574,41 @@ export function EntryEditor({
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+            {!wide && (
+                <DetailsSheet
+                    open={sheetOpen}
+                    title={t('editor.panel')}
+                    onClose={() => setSheetOpen(false)}
+                >
+                    <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-card px-4 py-2">
+                        <h2 className="text-sm font-semibold">{t('editor.panel')}</h2>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={t('common.close')}
+                            onClick={() => setSheetOpen(false)}
+                        >
+                            <X className="size-4" aria-hidden="true" />
+                        </Button>
+                    </div>
+                    <EditorSidebar
+                        entry={entry}
+                        type={entry?.type ?? type}
+                        taxonomies={taxonomies}
+                        canPublish={canPublish}
+                        readOnly={readOnly}
+                        media={media}
+                        onUnpublish={() => {
+                            setSheetOpen(false);
+                            void unpublish();
+                        }}
+                        onTrash={() => {
+                            setSheetOpen(false);
+                            setTrashOpen(true);
+                        }}
+                    />
+                </DetailsSheet>
+            )}
             <UnsavedChangesGuard when={isDirty && !readOnly} />
         </FormProvider>
     );
