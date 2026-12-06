@@ -2,6 +2,7 @@ import { Check, LayoutGrid, List } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/button';
+import { Checkbox } from '../../components/ui/checkbox';
 import {
     Select,
     SelectContent,
@@ -71,6 +72,10 @@ export function MediaBrowser({
     selected,
     onItemClick,
     selectionLabel,
+    selecting = false,
+    checked,
+    onToggle,
+    onTogglePage,
     enabled = true,
 }: {
     state: TableState;
@@ -81,6 +86,12 @@ export function MediaBrowser({
     onItemClick: (media: MediaData) => void;
     /** The accessible name of a file's button, such as "Show details of {{name}}". */
     selectionLabel: (media: MediaData) => string;
+    /** Selection mode (library page only): checkboxes show and a click ticks a file. */
+    selecting?: boolean;
+    /** The ticked files: the ticked files, one toggle, and "all on this page". */
+    checked?: ReadonlySet<number>;
+    onToggle?: (media: MediaData) => void;
+    onTogglePage?: (items: MediaData[], select: boolean) => void;
     enabled?: boolean;
 }) {
     const { t, i18n } = useTranslation();
@@ -88,6 +99,10 @@ export function MediaBrowser({
     const months = useMemo(() => recentMonths(12, i18n.language), [i18n.language]);
     const items = page.data?.data ?? [];
     const filtered = Object.keys(state.filters).some((key) => key !== 'folder');
+    const bulk =
+        selecting && checked !== undefined && onToggle !== undefined && onTogglePage !== undefined;
+    const tickedOnPage = checked === undefined ? 0 : items.filter((i) => checked.has(i.id)).length;
+    const allTicked = items.length > 0 && tickedOnPage === items.length;
     const setSearch = useCallback((value: string) => actions.setFilter('search', value), [actions]);
 
     return (
@@ -219,40 +234,73 @@ export function MediaBrowser({
                     {filtered ? t('table.emptyFiltered') : t('media.empty')}
                 </p>
             ) : view === 'grid' ? (
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
-                    {items.map((item) => {
-                        const active = selected.has(item.id);
-                        return (
-                            <li key={item.id}>
-                                <button
-                                    type="button"
-                                    aria-pressed={active}
-                                    aria-label={selectionLabel(item)}
-                                    onClick={() => onItemClick(item)}
-                                    className={cn(
-                                        'group relative block w-full overflow-hidden rounded-lg border bg-card text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                        active && 'border-primary ring-2 ring-primary',
-                                    )}
-                                >
-                                    <MediaThumb media={item} className="aspect-square" />
-                                    <span dir="auto" className="block truncate px-2 py-1.5 text-xs">
-                                        {item.name}
-                                    </span>
-                                    {active && (
-                                        <span className="absolute end-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                                            <Check className="size-4" aria-hidden="true" />
+                <>
+                    {bulk && (
+                        <label className="mb-3 flex w-fit items-center gap-2 text-sm">
+                            <Checkbox
+                                checked={allTicked}
+                                indeterminate={tickedOnPage > 0 && !allTicked}
+                                onChange={() => onTogglePage(items, !allTicked)}
+                            />
+                            {t('table.selectAll')}
+                        </label>
+                    )}
+                    <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
+                        {items.map((item) => {
+                            const active = selected.has(item.id);
+                            return (
+                                <li key={item.id} className="relative">
+                                    <button
+                                        type="button"
+                                        aria-pressed={active}
+                                        aria-label={selectionLabel(item)}
+                                        onClick={() => onItemClick(item)}
+                                        className={cn(
+                                            'group relative block w-full overflow-hidden rounded-lg border bg-card text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                            active && 'border-primary ring-2 ring-primary',
+                                        )}
+                                    >
+                                        <MediaThumb media={item} className="aspect-square" />
+                                        <span
+                                            dir="auto"
+                                            className="block truncate px-2 py-1.5 text-xs"
+                                        >
+                                            {item.name}
                                         </span>
+                                        {active && (
+                                            <span className="absolute end-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                                                <Check className="size-4" aria-hidden="true" />
+                                            </span>
+                                        )}
+                                    </button>
+                                    {bulk && (
+                                        <Checkbox
+                                            aria-label={t('table.selectRow')}
+                                            checked={checked.has(item.id)}
+                                            onChange={() => onToggle(item)}
+                                            className="absolute start-1.5 top-1.5 size-5 bg-background"
+                                        />
                                     )}
-                                </button>
-                            </li>
-                        );
-                    })}
-                </ul>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </>
             ) : (
                 <div className="overflow-x-auto rounded-lg border">
                     <Table>
                         <TableHeader>
                             <TableRow>
+                                {bulk && (
+                                    <TableHead className="w-10">
+                                        <Checkbox
+                                            aria-label={t('table.selectAll')}
+                                            checked={allTicked}
+                                            indeterminate={tickedOnPage > 0 && !allTicked}
+                                            onChange={() => onTogglePage(items, !allTicked)}
+                                        />
+                                    </TableHead>
+                                )}
                                 <TableHead className="w-14">
                                     <span className="sr-only">{t('media.list.preview')}</span>
                                 </TableHead>
@@ -270,8 +318,20 @@ export function MediaBrowser({
                                     <TableRow
                                         key={item.id}
                                         aria-selected={active}
-                                        className={cn(active && 'bg-accent')}
+                                        // The whole row opens the details; the name button below is
+                                        // the keyboard route and its click bubbles up to here.
+                                        onClick={() => onItemClick(item)}
+                                        className={cn('cursor-pointer', active && 'bg-accent')}
                                     >
+                                        {bulk && (
+                                            <TableCell onClick={(event) => event.stopPropagation()}>
+                                                <Checkbox
+                                                    aria-label={t('table.selectRow')}
+                                                    checked={checked.has(item.id)}
+                                                    onChange={() => onToggle(item)}
+                                                />
+                                            </TableCell>
+                                        )}
                                         <TableCell>
                                             <div className="size-10 overflow-hidden rounded">
                                                 <MediaThumb
@@ -285,7 +345,6 @@ export function MediaBrowser({
                                                 type="button"
                                                 aria-pressed={active}
                                                 aria-label={selectionLabel(item)}
-                                                onClick={() => onItemClick(item)}
                                                 className="block max-w-full truncate text-start font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                 dir="auto"
                                             >
