@@ -39,7 +39,7 @@ export function SelectContent({
             <SelectPrimitive.Content
                 position={position}
                 className={cn(
-                    'relative z-50 max-h-72 min-w-32 overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md',
+                    'popup-panel relative z-50 max-h-72 min-w-32 overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md',
                     position === 'popper' && 'w-(--radix-select-trigger-width)',
                     className,
                 )}

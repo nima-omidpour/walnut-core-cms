@@ -175,3 +175,62 @@
         animation-duration: 1ms !important;
     }
 }
+
+/* The file details sheet on phones (features/media/DetailsSheet): it rises from the bottom. */
+@keyframes walnut-sheet-in {
+    from {
+        transform: translateY(100%);
+    }
+}
+@keyframes walnut-sheet-out {
+    to {
+        transform: translateY(100%);
+    }
+}
+.sheet-panel[data-state='open'] {
+    animation: walnut-sheet-in 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.sheet-panel[data-state='closed'] {
+    animation: walnut-sheet-out 220ms ease-in forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .sheet-panel {
+        animation-duration: 1ms !important;
+    }
+}
+
+/* Dialogs, the quick search and pop-ups fade and grow a little. Only opacity and the separate
+   scale property are animated, so the centring translate of dialogs is left alone. */
+@keyframes walnut-pop-in {
+    from {
+        opacity: 0;
+        scale: 0.96;
+    }
+}
+@keyframes walnut-pop-out {
+    to {
+        opacity: 0;
+        scale: 0.96;
+    }
+}
+.modal-overlay[data-state='open'] {
+    animation: walnut-fade-in 200ms ease-out;
+}
+.modal-overlay[data-state='closed'] {
+    animation: walnut-fade-out 150ms ease-in forwards;
+}
+.modal-panel[data-state='open'],
+.popup-panel[data-state='open'] {
+    animation: walnut-pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.modal-panel[data-state='closed'],
+.popup-panel[data-state='closed'] {
+    animation: walnut-pop-out 150ms ease-in forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .modal-overlay,
+    .modal-panel,
+    .popup-panel {
+        animation-duration: 1ms !important;
+    }
+}

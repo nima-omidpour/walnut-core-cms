@@ -53,10 +53,10 @@ export function CommandPalette({
     return (
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
             <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/45" />
+                <DialogPrimitive.Overlay className="modal-overlay fixed inset-0 z-50 bg-black/45" />
                 <DialogPrimitive.Content
                     aria-describedby={undefined}
-                    className="fixed start-1/2 top-24 z-50 w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-2xl ltr:-translate-x-1/2 rtl:translate-x-1/2"
+                    className="modal-panel fixed start-1/2 top-24 z-50 w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-2xl ltr:-translate-x-1/2 rtl:translate-x-1/2"
                 >
                     {/* Mounted only while open, so every opening starts with an empty search. */}
                     <PaletteBody user={user} close={() => onOpenChange(false)} />
