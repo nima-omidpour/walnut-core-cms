@@ -8,6 +8,7 @@ export const en = {
     language: { fa: 'فارسی', en: 'English' },
     shell: {
         viewSite: 'View site',
+        menu: 'Open menu',
         search: 'Search or jump to…',
     },
     palette: {
@@ -622,6 +623,16 @@ export const en = {
         pageDescription: 'Images, videos and files of the site.',
         stats: '{{files}} files · {{size}} used',
         empty: 'No files here yet. Drop files above.',
+        bulk: {
+            label: 'Bulk actions',
+            hint: 'Tap files to select them',
+            select: 'Select',
+            cancel: 'Cancel',
+            count: '{{count}} selected',
+            delete: 'Delete selected',
+            deleteTitle: 'Delete {{count}} files?',
+            deleted: '{{count}} files deleted.',
+        },
         showDetails: 'Show details of {{name}}',
         kinds: { image: 'Image', video: 'Video', audio: 'Audio', document: 'Document' },
         sorts: {

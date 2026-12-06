@@ -10,6 +10,7 @@ export const fa = {
     language: { fa: 'فارسی', en: 'English' },
     shell: {
         viewSite: 'مشاهده سایت',
+        menu: 'باز کردن منو',
         search: 'جستجو یا رفتن به…',
     },
     palette: {
@@ -626,6 +627,16 @@ export const fa = {
         pageDescription: 'تصویرها، ویدیوها و فایل‌های سایت.',
         stats: '{{files}} فایل · {{size}} فضای استفاده‌شده',
         empty: 'هنوز فایلی اینجا نیست. فایل‌ها را بالا رها کنید.',
+        bulk: {
+            label: 'کارهای گروهی',
+            hint: 'روی فایل‌ها بزنید تا انتخاب شوند',
+            select: 'انتخاب',
+            cancel: 'انصراف',
+            count: '{{count}} مورد انتخاب شده',
+            delete: 'حذف انتخاب‌شده‌ها',
+            deleteTitle: '{{count}} فایل حذف شود؟',
+            deleted: '{{count}} فایل حذف شد.',
+        },
         showDetails: 'نمایش جزئیات {{name}}',
         kinds: { image: 'تصویر', video: 'ویدیو', audio: 'صدا', document: 'سند' },
         sorts: {
