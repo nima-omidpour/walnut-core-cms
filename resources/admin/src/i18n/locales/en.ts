@@ -59,6 +59,7 @@ export const en = {
             scheduler: {
                 ok: 'Scheduler last ran',
                 warning: 'The scheduler is not running',
+                hint: 'Scheduled posts, images and emails wait until the cron job runs. In cPanel → Cron Jobs, add "php artisan schedule:run" every minute.',
             },
             queue: {
                 ok: 'Background jobs waiting',

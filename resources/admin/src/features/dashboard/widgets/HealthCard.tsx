@@ -26,7 +26,7 @@ export function HealthCard({ data }: DashboardWidgetProps<HealthCardData>) {
                 {data.checks.map((check) => (
                     <li
                         key={check.key}
-                        className="flex items-center justify-between gap-3 py-3 text-sm"
+                        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3 text-sm"
                     >
                         <span className="flex items-center gap-2.5">
                             <span
@@ -48,6 +48,11 @@ export function HealthCard({ data }: DashboardWidgetProps<HealthCardData>) {
                         >
                             {detail(check)}
                         </span>
+                        {check.key === 'scheduler' && check.status === 'warning' ? (
+                            <p className="basis-full text-xs text-muted-foreground">
+                                {t('dashboard.health.scheduler.hint')}
+                            </p>
+                        ) : null}
                     </li>
                 ))}
             </CardList>

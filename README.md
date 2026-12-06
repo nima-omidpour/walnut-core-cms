@@ -57,7 +57,7 @@ Then open:
 
 This account exists only in a local database where it was created by hand. Never use these credentials on a live site: create the first admin there with its own strong password (see Setup).
 
-Scheduled posts are published by the scheduler. Locally, keep `php artisan schedule:work` running in another terminal; on a server, add the cron entry `* * * * * php artisan schedule:run`.
+Scheduled posts are published by the scheduler. Locally, keep `php artisan schedule:work` running in another terminal; on a server, add the cron entry `* * * * * php artisan schedule:run` (it also runs the queue; see `claude-code-docs/docs/11-cpanel-cron-guide.md`).
 
 ## Stopping it and freeing the ports
 
