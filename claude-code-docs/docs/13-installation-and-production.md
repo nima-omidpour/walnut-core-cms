@@ -1,0 +1,208 @@
+# 13 Installation on cPanel and going to production
+
+This guide takes Walnut from your development machine to a live site on cPanel shared hosting. Follow it in order. Related guides: [11 cron](11-cpanel-cron-guide.md), [12 backups](12-backup-restore.md), [ADR 0009 installer](adr/0009-web-installer.md), [ADR 0010 security](adr/0010-security-hardening.md).
+
+Placeholders: `ACCOUNT` is your cPanel username, `example.ir` is your domain.
+
+## 1. What you need
+
+| Item | Requirement |
+| --- | --- |
+| PHP | 8.3 or newer, for the website and for the command line (cron) |
+| PHP extensions | ctype, dom, exif, fileinfo, filter, hash, json, libxml, mbstring, openssl, pcre, pdo, pdo_mysql, session, simplexml, tokenizer, zlib, and gd or imagick. Also enable intl (the System screen warns without it). |
+| Database | MySQL 8.0+ or MariaDB 10.6+ (SQLite is for development only) |
+| cPanel features | File Manager, MySQL Databases, Cron Jobs, SSL/TLS Status. Terminal (SSH) helps but is optional. |
+| Domain | Pointed at the host, with an SSL certificate (free AutoSSL / Let's Encrypt is enough) |
+
+Ask the host before buying if you are not sure about PHP 8.3, MySQL 8 or a once-per-minute cron.
+
+## 2. Build the release zip
+
+The server has no Node.js or Composer, so you upload a ready-made zip. Until releases are published from tags (docs/08 "Releases"), build it on your machine, in WSL, from the project folder:
+
+```bash
+git pull                      # build from current main
+npm ci
+npm run build
+bash scripts/release/build-release.sh 0.1.0
+```
+
+- The version must match `'version'` in `config/walnut.php`.
+- Your local PHP needs the `zip` and `sodium` extensions.
+- "warning: RELEASE_SIGNING_KEY is not set" is expected for a local build.
+- The result is `dist/walnut-0.1.0.zip`. It contains `vendor/` and the built admin, and never your `.env`, local database or uploads.
+
+Never upload your development folder: it holds your local `.env`, `node_modules` and test data.
+
+## 3. Prepare cPanel
+
+### 3.1 PHP version and extensions
+1. Open **Select PHP Version** (or **MultiPHP Manager**) and choose **8.3** or newer for the domain.
+2. Under **Extensions**, tick the extensions from section 1.
+3. Under **Options** (if offered), set at least:
+
+   | Option | Value |
+   | --- | --- |
+   | `memory_limit` | 256M |
+   | `max_execution_time` | 120 |
+   | `upload_max_filesize` and `post_max_size` | 16M or more (large media uploads are sent in 2 MB pieces, so this is enough) |
+
+### 3.2 Database
+1. Open **MySQL Databases**.
+2. Create a database, for example `ACCOUNT_walnut`.
+3. Create a user with a long random password.
+4. **Add User To Database** with **ALL PRIVILEGES**.
+5. Write down the database name, user name and password. The host is usually `localhost`.
+
+### 3.3 SSL certificate
+Open **SSL/TLS Status** and run **AutoSSL** for the domain (or install the certificate your host gives you). Check that `https://example.ir` opens without a browser warning before you install. Installing straight on https saves changing the address later.
+
+## 4. Upload and set the document root
+
+The web server must serve **only** the `public/` folder. Everything else (`.env`, `storage`, `vendor`) must stay unreachable from the web.
+
+### 4.1 Upload
+1. In **File Manager**, go to your home folder `/home/ACCOUNT` (not `public_html`).
+2. Create a folder `walnut`, upload the zip into it and **Extract** it there.
+3. You should now have `/home/ACCOUNT/walnut/artisan` and `/home/ACCOUNT/walnut/public/index.php`.
+
+If you extract into `public_html` by mistake, the site answers *"Walnut CMS: the document root must point to the public folder"*. That is a safety lock: move the files out.
+
+### 4.2 Point the domain at `walnut/public`
+Pick the option your host allows.
+
+**A. Addon domain or subdomain (easiest).** In **Domains**, create or **Manage** the domain and set **Document Root** to `walnut/public`.
+
+**B. Main domain, with Terminal.** The main domain's root is usually fixed to `public_html`. Replace that folder with a link to `walnut/public`:
+
+```bash
+cd ~
+mv public_html public_html.old      # keep the old content; delete later if empty
+ln -s /home/ACCOUNT/walnut/public public_html
+```
+
+**C. Main domain, without Terminal.** Ask the host's support: "Please set the document root of example.ir to /home/ACCOUNT/walnut/public, or make public_html a symlink to it."
+
+Do not try to move the contents of `public/` into `public_html`: Walnut does not support that layout yet (its paths to `vendor/` and the media folder would break).
+
+### 4.3 Folder permissions
+Folders `755`, files `644`. These must be writable by PHP (the installer checks them): `storage/` (all of it), `bootstrap/cache`, `public/media`, `public/themes`, and the `walnut` folder itself, so the installer can create `.env`. Never use `777`.
+
+## 5. Run the web installer
+
+Open `https://example.ir`. Every page redirects to `/install`.
+
+1. **Setup token.** In File Manager open `walnut/storage/app/install-token.txt` and paste its code. This proves you control the server.
+2. **Requirements.** Fix anything red (PHP extensions in **Select PHP Version**, permissions in File Manager) and click **Check again**.
+3. **Database.** Enter the details from step 3.2. The connection is tested before you go on.
+4. **Site and admin.** Site name, site address (`https://example.ir`; it must use the domain you opened the installer with) and the first Super Admin. The password needs 12+ characters; keep it in a password manager.
+
+Installing takes up to a minute; do not close the page. The installer then:
+- writes `.env` (production, debug off, a new `APP_KEY`, warning-level logs) with mode 0640;
+- checks that `.env`, the log and `composer.json` cannot be downloaded, and refuses to finish if they can;
+- creates the tables, roles, your admin account and the theme files;
+- locks itself: `/install` now answers 404.
+
+If it stops, the message names the step and the details are in `walnut/storage/logs/laravel.log`. Fix the cause and run it again; finished steps are safe to repeat.
+
+If it says it *could not request the site's own address*, the server cannot reach its own domain (DNS not pointing at this server yet, or the host blocks it). Ask the host to allow it.
+
+## 6. Right after installing
+
+Do these in the same session.
+
+1. **Sign in** at `https://example.ir/admin` and set up two-factor authentication (required for Super Admin and Admin). Store the recovery codes outside your phone.
+2. **Cron job** (scheduled posts, image sizes, sitemap, backups and emails depend on it). In **Cron Jobs**, once per minute:
+
+   ```
+   /usr/local/bin/php /home/ACCOUNT/walnut/artisan schedule:run >> /dev/null 2>&1
+   ```
+
+   The PHP path may differ (for example `/opt/cpanel/ea-php83/root/usr/bin/php`). Details and troubleshooting: [11-cpanel-cron-guide.md](11-cpanel-cron-guide.md).
+3. **Save the secrets off the server.** Open `walnut/.env` in File Manager and copy `APP_KEY` into your password manager. Without it, a restored backup cannot read 2FA secrets or encrypted settings.
+4. **Backups.** In `.env` set:
+
+   ```
+   BACKUP_ARCHIVE_PASSWORD=<random, at least 16 characters>
+   ```
+
+   Save this password with `APP_KEY`. Then in the admin, **Backups → Back up now** and check that a file appears. Plan an off-site copy and a restore test: [12-backup-restore.md](12-backup-restore.md).
+5. **Email.** The installer leaves mail on `log`, so password-reset, login-warning and 2FA emails are only written to the log. Create a mailbox in **Email Accounts** (for example `no-reply@example.ir`) and set in `.env`:
+
+   ```
+   MAIL_MAILER=smtp
+   MAIL_SCHEME=smtps
+   MAIL_HOST=mail.example.ir
+   MAIL_PORT=465
+   MAIL_USERNAME=no-reply@example.ir
+   MAIL_PASSWORD=<mailbox password>
+   MAIL_FROM_ADDRESS=no-reply@example.ir
+   ```
+
+   Your host's **Connect Devices** page shows the exact host and port. Avoid `${` in passwords.
+6. **HTTPS.** Sign in over `https://`, open **Settings → Security** and turn on **Force HTTPS**. Turn on **HSTS** only after HTTPS has worked for a few weeks: browsers then refuse plain http for a year, even if the certificate lapses.
+7. **CDN (only if you use one, such as ArvanCloud).** Put the CDN's published IP ranges in `TRUSTED_PROXIES` (comma-separated), so rate limits and logs see real visitor IPs. Never use `*`. Leave it empty without a CDN.
+8. **Site settings.** In the admin: site name, logo, favicon, contact details, menus, front page (**Settings → Reading**), and **Settings → Search engines**.
+9. **Check health.** Open **System** (and the dashboard's **Site health**). Nothing should be red. Wait two minutes after adding the cron line for the scheduler line to turn green.
+
+Edits to `.env` apply on the next request; Walnut does not cache its configuration on shared hosting. After any edit, check that the site still opens.
+
+## 7. Production checklist
+
+Tick every line before announcing the site.
+
+| Check | How to verify |
+| --- | --- |
+| Document root is `walnut/public` | `https://example.ir/.env` and `https://example.ir/composer.json` give 404, not a download |
+| `APP_ENV=production`, `APP_DEBUG=false` | System screen: no debug or environment warning |
+| `APP_URL` starts with `https://` | System screen: no HTTPS warning |
+| Installer locked | `https://example.ir/install` gives 404 |
+| Cron runs every minute | Scheduler line green on the System screen |
+| `APP_KEY` and `BACKUP_ARCHIVE_PASSWORD` saved off the server | In your password manager |
+| A backup exists and was downloaded once | Backups page |
+| Mail works | Create a test user with your own second address, have it set up 2FA, then turn its 2FA off from **Users**: an email arrives. Delete the test user afterwards. |
+| Force HTTPS on | `http://example.ir` redirects to `https://` |
+| 2FA set up for every Super Admin and Admin | Users list, two-factor column |
+| At least two Super Admin accounts | So one locked-out owner can be helped |
+| Permissions 644 / 755, `.env` 640 | File Manager, **Permissions** column; nothing is 777 |
+| Media cannot run code | System screen: no media probe warning (appears after the cron has run) |
+| No test content or test users | Pages, Posts, Users |
+| Search engines can see the site | **Settings → Search engines**: robots.txt does not block everything; `https://example.ir/sitemap.xml` opens |
+
+## 8. Updating to a new version
+
+The in-app updater is not built yet (task 3.9). Until then:
+
+1. **Backups → Back up now**, then download the file.
+2. Turn on **Settings → Maintenance mode**.
+3. Build the new zip (section 2), upload it into `walnut/` and extract it over the old files. This keeps `.env`, `storage/` and `public/media`, which are not in the zip.
+4. Run the update commands. With **Terminal**:
+
+   ```bash
+   cd ~/walnut
+   php artisan migrate --force
+   php artisan optimize:clear
+   php artisan page-cache:clear
+   ```
+
+   Without Terminal, add a one-off cron job with the same commands joined by `&&` (each starting with the full PHP path and `artisan` path), wait a minute, then **delete** that cron job.
+5. Turn maintenance mode off and check the System screen.
+
+After restoring or importing a database, also run `php artisan walnut:search-index`.
+
+## 9. Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| "the document root must point to the public folder" | The domain points at `walnut/` or the files are in `public_html`. Redo section 4.2. |
+| 500 error, blank page | Read `walnut/storage/logs/laravel.log`. Usually a missing PHP extension or a folder that is not writable. |
+| Installer: requirement red | **Select PHP Version → Extensions**, or fix permissions (section 4.3), then **Check again**. |
+| Installer: database user or password wrong | Re-check in **MySQL Databases** that the user was added to the database with all privileges. |
+| Admin login loops back to the login page | `APP_URL` must be exactly the address in the browser (https, with or without `www`, as you use it). |
+| Images upload but stay without smaller sizes | The cron job is not running. |
+| Changes do not show on the site | **System → Clear cache**. |
+| HTTP 508 under load | The host's process limit (entry processes). Keep the page cache on (default in production) or move to a bigger plan or a VPS (docs/08). |
+
+## Moving to a VPS later
+
+Walnut moves by configuration only: Redis for cache, queue and sessions, Supervisor or Horizon for the queue, Nginx with the media rules from docs/08. See docs/08 "Deployment targets" and "Production configuration checklist".
