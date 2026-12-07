@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Actions;
 
+use App\Core\Content\Jobs\RebuildSearchIndexJob;
 use App\Core\Content\Models\ReusableBlock;
 use App\Core\Content\Support\ReusableBlocks;
 use App\Core\PageCache\PageCache;
@@ -41,6 +42,8 @@ final class SaveReusableBlock
 
         $this->library->changed();
         $this->pages->flush();
+        // Its text is part of the search text of the entries that use it (task 3.5).
+        RebuildSearchIndexJob::dispatch(reusableOnly: true)->afterCommit();
 
         return $item;
     }

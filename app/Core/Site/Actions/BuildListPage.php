@@ -196,9 +196,13 @@ final class BuildListPage
             return ['query' => '', 'heading' => __('Search'), 'title' => __('Search'), 'description' => null, 'cards' => [], 'paginator' => null, 'pages' => null, 'breadcrumbs' => $trail, 'seo' => $this->seo->search(__('Search'))];
         }
 
+        $results = $this->search->handle($query, $page);
+
         return [
             'query' => $query,
-            ...$this->page($this->search->handle($query, $page), __('Search results for “:query”', ['query' => $query]), null, $trail, self::SEARCH),
+            'total' => $results->total(),
+            'count' => PublicFormat::number($results->total()),
+            ...$this->page($results, __('Search results for “:query”', ['query' => $query]), null, $trail, self::SEARCH),
         ];
     }
 

@@ -31,6 +31,8 @@ Local (Laravel Sail or Herd), staging (a VPS that mirrors a typical cPanel setup
 | cPanel shared hosting | Upload the release zip or use the web installer; document root points to `public/`; cron `* * * * * php artisan schedule:run`; the scheduler runs `queue:work --stop-when-empty --max-time=50` every minute (setup guide: `11-cpanel-cron-guide.md`); updates through the in-app updater |
 | VPS | Scripted provisioning (Nginx, PHP-FPM, MySQL, Redis, Supervisor); zero-downtime deploys (Deployer); Redis for cache, queue and sessions (and `PAGE_CACHE_STORE=redis`); Horizon |
 
+Site search (task 3.5, ADR 0014) is indexed by the queue worker. After restoring or importing a database, run `php artisan walnut:search-index`.
+
 Every deploy or theme change ends with `php artisan page-cache:clear` (guest page cache, docs/07).
 
 **Web installer (ADR 0009):** after uploading, open the site; it redirects to `/install`. Copy the setup token from `storage/app/install-token.txt` (cPanel File Manager), then follow the steps. Afterwards `/install` answers 404. A site set up by hand (development, SSH) runs `php artisan installer:lock` once instead; `composer setup` already does.

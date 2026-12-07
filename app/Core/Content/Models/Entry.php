@@ -24,12 +24,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Laravel\Scout\Attributes\SearchUsingFullText;
+use Laravel\Scout\Searchable;
 
 /**
  * A page, post or custom-type item (docs/03). Trashing is a soft delete.
  *
  * @property int $id
- * @property string $type the content type's name: page, post or a registered custom type (task 3.2)
+ * @property string $type
+ * @property string|null $search_text normalised text for the site search (IndexEntry) the content type's name: page, post or a registered custom type (task 3.2)
  * @property Locale $locale
  * @property string $title
  * @property string $slug normalised, unique per type and locale (task 1.2)
@@ -53,7 +56,19 @@ use Illuminate\Support\Carbon;
 final class Entry extends Model implements HasSeoMeta
 {
     /** @use HasFactory<EntryFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, Searchable, SoftDeletes;
+
+    /**
+     * What Scout searches (task 3.5): the normalised text IndexEntry writes. The database driver
+     * reads the keys as column names and uses the FULLTEXT index in boolean mode.
+     *
+     * @return array<string, string>
+     */
+    #[SearchUsingFullText(['search_text'], ['mode' => 'boolean'])]
+    public function toSearchableArray(): array
+    {
+        return ['search_text' => (string) $this->search_text];
+    }
 
     protected static function booted(): void
     {

@@ -275,5 +275,6 @@
     "Reusable block": "بلوک بازاستفاده‌پذیر",
     "This reusable block no longer exists.": "این بلوک بازاستفاده‌پذیر دیگر وجود ندارد.",
     "A reusable block cannot contain another reusable block.": "بلوک بازاستفاده‌پذیر نمی‌تواند بلوک بازاستفاده‌پذیر دیگری را در خود داشته باشد.",
-    "This reusable block is used in :count entry. Remove it from there first.|This reusable block is used in :count entries. Remove it from there first.": "این بلوک در :count مطلب استفاده شده است. ابتدا آن را از آنجا بردارید.|این بلوک در :count مطلب استفاده شده است. ابتدا آن را از آنجا بردارید."
+    "This reusable block is used in :count entry. Remove it from there first.|This reusable block is used in :count entries. Remove it from there first.": "این بلوک در :count مطلب استفاده شده است. ابتدا آن را از آنجا بردارید.|این بلوک در :count مطلب استفاده شده است. ابتدا آن را از آنجا بردارید.",
+    ":count result|:count results": ":count نتیجه|:count نتیجه"
 }

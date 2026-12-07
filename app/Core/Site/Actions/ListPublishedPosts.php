@@ -50,7 +50,18 @@ final class ListPublishedPosts
      */
     public static function visible(): Builder
     {
-        return Entry::query()->published()->ofRegisteredType()->where('locale', app()->getLocale());
+        return self::constrain(Entry::query());
+    }
+
+    /**
+     * The rules of {@see visible()} on an existing query (Scout builds the search's own).
+     *
+     * @param  Builder<Entry>  $query
+     * @return Builder<Entry>
+     */
+    public static function constrain(Builder $query): Builder
+    {
+        return $query->published()->ofRegisteredType()->where('locale', app()->getLocale());
     }
 
     public function perPage(): int

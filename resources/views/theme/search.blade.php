@@ -12,6 +12,9 @@
     </header>
 
     @if ($query !== '')
+        @if (($total ?? 0) > 0)
+            <p class="search-count" role="status">{{ trans_choice(':count result|:count results', $total, ['count' => $count]) }}</p>
+        @endif
         @include('theme::partials.entry-list', ['empty' => __('Nothing matched your search. Try other words.')])
     @endif
 @endsection

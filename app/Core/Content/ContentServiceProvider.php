@@ -22,10 +22,12 @@ use App\Core\Content\Blocks\Types\ParagraphBlock;
 use App\Core\Content\Blocks\Types\QuoteBlock;
 use App\Core\Content\Blocks\Types\ReusableBlockType;
 use App\Core\Content\Blocks\Types\VideoBlock;
+use App\Core\Content\Console\RebuildSearchIndexCommand;
 use App\Core\Content\Events\EntryEvent;
 use App\Core\Content\Events\EntryRestored;
 use App\Core\Content\Events\EntryTrashed;
 use App\Core\Content\Events\EntryUpdated;
+use App\Core\Content\Jobs\IndexEntryJob;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Models\PageTemplate;
 use App\Core\Content\Models\ReusableBlock;
@@ -104,6 +106,17 @@ final class ContentServiceProvider extends ServiceProvider
             [EntryUpdated::class, EntryTrashed::class, EntryRestored::class],
             fn (EntryEvent $event) => $this->app->make(RenderEntryContent::class)->forget((int) $event->entry->id),
         );
+
+        // The search text follows what visitors read (task 3.5), whatever saved the entry.
+        Entry::saved(function (Entry $entry): void {
+            if ($entry->wasRecentlyCreated || $entry->wasChanged(['title', 'excerpt', 'content', 'fields'])) {
+                IndexEntryJob::dispatch((int) $entry->id)->afterCommit();
+            }
+        });
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([RebuildSearchIndexCommand::class]);
+        }
 
         if (! $this->app->routesAreCached()) {
             $this->loadRoutesFrom(__DIR__.'/routes.php');

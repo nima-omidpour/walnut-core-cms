@@ -471,6 +471,12 @@ figcaption,
     margin-block-end: 2rem;
 }
 
+.search-count {
+    margin-block-end: 1rem;
+    font-size: 0.9rem;
+    opacity: 0.75;
+}
+
 .archive-header h1,
 .entry__title,
 .not-found h1,
