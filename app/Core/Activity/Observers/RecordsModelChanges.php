@@ -55,6 +55,11 @@ final class RecordsModelChanges
     /** A soft delete moves the model to the trash. */
     public function deleted(Model $model): void
     {
+        // A permanent delete fires this too; forceDeleted() records it.
+        if (method_exists($model, 'isForceDeleting') && $model->isForceDeleting()) {
+            return;
+        }
+
         ActivityLog::record($this->module, method_exists($model, 'trashed') ? 'trashed' : 'deleted', $model, $this->labelOf($model));
     }
 

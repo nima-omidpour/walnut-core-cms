@@ -47,7 +47,7 @@ final class ReadingSettings extends SettingsGroup
             ->ofType(ContentType::PAGE)
             ->orderBy('title')
             ->limit(self::MAX_PAGE_CHOICES)
-            ->get(['id', 'title', 'status', 'published_at'])
+            ->get(['id', 'type', 'title', 'status', 'published_at'])
             ->map(fn (Entry $page): array => [
                 'value' => (int) $page->id,
                 'label' => $page->isPublished() ? $page->title : $page->title.' ('.__('not published').')',

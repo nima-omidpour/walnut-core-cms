@@ -8,6 +8,7 @@ use App\Core\Activity\Observers\RecordsModelChanges;
 use App\Core\Activity\Policies\ActivityPolicy;
 use App\Core\Activity\Support\TrackedModels;
 use App\Core\Modules\PermissionRegistry;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Activitylog\Models\Activity;
@@ -26,7 +27,13 @@ final class ActivityServiceProvider extends ServiceProvider
         Gate::policy(Activity::class, ActivityPolicy::class);
 
         foreach (TrackedModels::all() as $class => $config) {
-            $class::observe(new RecordsModelChanges($config['module'], $config['attributes'], $config['label']));
+            $observer = new RecordsModelChanges($config['module'], $config['attributes'], $config['label']);
+
+            // Not Model::observe(): it keeps only the class name and rebuilds the observer from the
+            // container, which cannot supply these constructor arguments.
+            foreach (['created', 'updated', 'deleted', 'forceDeleted'] as $event) {
+                Event::listen("eloquent.{$event}: {$class}", $observer->{$event}(...));
+            }
         }
 
         if (! $this->app->routesAreCached()) {
