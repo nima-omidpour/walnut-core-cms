@@ -61,6 +61,8 @@ Copy the core view you want to change from `resources/views/theme` and edit it. 
 | `$theme->setting('key')` | The value of a theme setting |
 | `$theme->lang()`, `$theme->direction()` | Language and `rtl` / `ltr` |
 | `$theme->year()` | This year (Jalali with Persian digits in Persian) |
+| `$theme->digits($value)` | The value with Persian digits on a Persian page |
+| `$theme->telUrl($phone)` | A `tel:` link for a typed phone number, or `null` |
 | `$theme->head()`, `$theme->footer()` | Required, see below |
 
 `$site` holds `name`, `tagline`, `logo` (an image or `null`) and the favicon URL.

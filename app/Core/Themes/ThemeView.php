@@ -136,6 +136,23 @@ final readonly class ThemeView
         return $links;
     }
 
+    /** A number or a text holding numbers, with the page language's digits (Persian in Persian). */
+    public function digits(string|int $value): string
+    {
+        return str_starts_with($this->lang(), 'fa') ? Digits::toPersian($value) : (string) $value;
+    }
+
+    /**
+     * A `tel:` link for a phone number as someone typed it (Persian digits, spaces, dashes), or
+     * null when it holds no number.
+     */
+    public function telUrl(string $phone): ?string
+    {
+        $number = preg_replace('/[^0-9+]/', '', Digits::toLatin($phone)) ?? '';
+
+        return $number === '' ? null : 'tel:'.$number;
+    }
+
     /** This year for the footer: Jalali with Persian digits in Persian, Gregorian otherwise. */
     public function year(): string
     {
