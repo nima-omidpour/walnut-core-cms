@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/button';
+import { useDocumentTitle } from '../../lib/use-document-title';
 import { logout } from '../auth/api';
 import { TwoFactorSetup } from './TwoFactorSetup';
 
@@ -14,9 +15,10 @@ export default function TwoFactorRequiredPage() {
     const { t } = useTranslation();
     const queryClient = useQueryClient();
     const navigate = useNavigate();
+    useDocumentTitle(t('twoFactor.requiredTitle'));
 
     return (
-        <div className="flex min-h-screen items-center justify-center p-6">
+        <main className="flex min-h-screen items-center justify-center p-6">
             <div className="w-full max-w-lg space-y-4 rounded-lg border bg-card p-6 text-card-foreground">
                 <div className="flex items-center gap-2">
                     <ShieldCheck className="size-6 text-primary" aria-hidden="true" />
@@ -35,6 +37,6 @@ export default function TwoFactorRequiredPage() {
                     </Button>
                 </div>
             </div>
-        </div>
+        </main>
     );
 }

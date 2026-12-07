@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useDocumentTitle } from '../../lib/use-document-title';
 
 /**
  * The top of every screen (docs/05): title, a one-line description, and the primary action
@@ -13,6 +14,8 @@ export function PageHeader({
     description?: string;
     actions?: ReactNode;
 }) {
+    useDocumentTitle(title);
+
     return (
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>

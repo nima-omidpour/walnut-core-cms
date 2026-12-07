@@ -1,33 +1,10 @@
-import { sileo, Toaster as Sileo } from 'sileo';
-import 'sileo/styles.css';
-import i18n from '../../i18n';
+import { lazy, Suspense, useSyncExternalStore } from 'react';
 import { useTheme } from '../theme-provider';
+import { announcement, requested, show, subscribe, type ToastOptions } from './toast-store';
 
-type ToastOptions = {
-    /** A button on the toast, such as "Undo". */
-    action?: { label: string; onClick: () => void };
-    /** How long it stays, in milliseconds. */
-    duration?: number;
-};
-
-type Kind = 'success' | 'error' | 'info';
-
-function show(kind: Kind, message: string, options: ToastOptions = {}): string {
-    const { action, duration } = options;
-    const base = {
-        // The title is a short heading by kind; the message itself is the expanded text.
-        title: i18n.t(`toast.${kind}`),
-        description: message,
-        duration: duration ?? (kind === 'error' ? 7000 : 4500),
-    };
-    if (action !== undefined) {
-        return sileo.action({
-            ...base,
-            button: { title: action.label, onClick: action.onClick },
-        });
-    }
-    return sileo[kind](base);
-}
+// The toast library and its animation engine are large, so they load with the first toast and stay
+// out of the initial bundle (docs/05).
+const ToastHost = lazy(() => import('./toast-host'));
 
 /** Show a toast from anywhere: `toast.success(text)`, `toast.error(text)` or `toast(text, { action })`. */
 export const toast = Object.assign(
@@ -38,9 +15,27 @@ export const toast = Object.assign(
     },
 );
 
-/** Toast host: top and centre, following the light or dark theme. Toasts come from `toast(...)`. */
+/**
+ * Toast host: top and centre, following the light or dark theme. Toasts come from `toast(...)`.
+ * The toast library announces nothing, so the message is also put in a live region that exists
+ * before the first toast (WCAG 4.1.3).
+ */
 export function Toaster() {
     const { resolvedTheme } = useTheme();
+    const isRequested = useSyncExternalStore(subscribe, requested);
+    const message = useSyncExternalStore(subscribe, announcement);
 
-    return <Sileo position="top-center" theme={resolvedTheme} />;
+    return (
+        <>
+            <div role="status" className="sr-only">
+                {/* A new key replaces the node, so the same message twice is read twice. */}
+                {message !== null && <p key={message.id}>{message.text}</p>}
+            </div>
+            {isRequested && (
+                <Suspense fallback={null}>
+                    <ToastHost theme={resolvedTheme} />
+                </Suspense>
+            )}
+        </>
+    );
 }

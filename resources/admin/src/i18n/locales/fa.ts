@@ -11,6 +11,7 @@ export const fa = {
     language: { fa: 'فارسی', en: 'English' },
     shell: {
         viewSite: 'مشاهده سایت',
+        skipToContent: 'رفتن به محتوای اصلی',
         menu: 'باز کردن منو',
         search: 'جستجو یا رفتن به…',
     },

@@ -9,6 +9,7 @@ import { Input } from '../components/ui/input';
 import { login, passTwoFactorChallenge } from '../features/auth/api';
 import { toLatinDigits } from '../lib/digits';
 import type { ApiError } from '../types/api';
+import { useDocumentTitle } from '../lib/use-document-title';
 
 /** The server's message for a failed request (it never reveals whether the account exists). */
 function errorMessage(caught: unknown): string | undefined {
@@ -77,11 +78,13 @@ export default function LoginPage() {
         setError(null);
     }
 
+    useDocumentTitle(challenge ? t('twoFactor.challengeTitle') : t('auth.title'));
+
     const formClass =
         'w-full max-w-sm space-y-4 rounded-lg border bg-card p-6 text-card-foreground';
 
     return (
-        <div className="flex min-h-screen items-center justify-center p-6">
+        <main className="flex min-h-screen items-center justify-center p-6">
             {challenge ? (
                 <form key="code" onSubmit={(event) => void submitCode(event)} className={formClass}>
                     <h1 className="text-xl font-bold">{t('twoFactor.challengeTitle')}</h1>
@@ -172,6 +175,6 @@ export default function LoginPage() {
                     </Button>
                 </form>
             )}
-        </div>
+        </main>
     );
 }

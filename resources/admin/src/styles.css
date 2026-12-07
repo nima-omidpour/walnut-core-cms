@@ -36,7 +36,8 @@
     --destructive: #b91c1c;
     --destructive-foreground: #ffffff;
     --border: #e4e4e7;
-    --input: #e4e4e7;
+    /* Control borders need 3:1 against the page (WCAG 1.4.11); dividers use --border. */
+    --input: #8a8a93;
     --ring: #0f766e;
     /* Status badges (docs/05): waiting for review amber, scheduled blue. */
     --warning: #fef3c7;
@@ -66,7 +67,7 @@
     --destructive: #f87171;
     --destructive-foreground: #0c0c0e;
     --border: #2c2c31;
-    --input: #2c2c31;
+    --input: #6b6b74;
     --ring: #2dd4bf;
     --warning: #3a2a0a;
     --warning-foreground: #fcd34d;

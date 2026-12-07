@@ -8,6 +8,7 @@
         "lint": "eslint . && prettier --check . && node scripts/ci/check-admin-rtl.mjs",
         "format": "prettier --write .",
         "typecheck": "tsc --noEmit",
+        "budget": "node scripts/ci/check-bundle-budget.mjs",
         "test": "vitest run --passWithNoTests",
         "prepare": "husky"
     },

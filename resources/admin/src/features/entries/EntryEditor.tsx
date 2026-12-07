@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../../lib/use-document-title';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
@@ -180,6 +181,8 @@ export function EntryEditor({
         control: form.control,
         name: ['title', 'content', 'published_at'],
     });
+    const screenTitle = title.trim() === '' ? t('editor.content') : title.trim();
+    useDocumentTitle(screenTitle);
 
     const permissions = useMemo(() => new Set(user.permissions), [user.permissions]);
 
@@ -603,6 +606,8 @@ export function EntryEditor({
 
                 <div className="flex flex-1 flex-col md:flex-row">
                     <main className="min-w-0 flex-1 px-4 py-10">
+                        {/* The title is a borderless input, so the screen's heading is for screen readers. */}
+                        <h1 className="sr-only">{screenTitle}</h1>
                         <fieldset
                             disabled={readOnly}
                             className="mx-auto w-full max-w-[720px] space-y-6"
@@ -782,7 +787,7 @@ function FormFieldTitle({ label, placeholder }: { label: string; placeholder: st
                 placeholder={placeholder}
                 aria-invalid={message !== undefined}
                 aria-describedby={message !== undefined ? 'entry-title-error' : undefined}
-                className="w-full bg-transparent text-3xl leading-snug font-bold placeholder:text-muted-foreground focus-visible:outline-none"
+                className="w-full bg-transparent text-3xl leading-snug font-bold placeholder:text-muted-foreground rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             {message !== undefined && (
                 <p id="entry-title-error" role="alert" className="mt-1 text-sm text-destructive">

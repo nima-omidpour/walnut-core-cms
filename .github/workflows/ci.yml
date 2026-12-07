@@ -110,6 +110,9 @@ jobs:
       - name: Vite build
         run: npm run build
 
+      - name: Admin bundle budget (initial load)
+        run: npm run budget
+
   security:
     name: Security gates
     runs-on: ubuntu-latest

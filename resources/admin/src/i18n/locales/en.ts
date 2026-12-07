@@ -9,6 +9,7 @@ export const en = {
     language: { fa: 'فارسی', en: 'English' },
     shell: {
         viewSite: 'View site',
+        skipToContent: 'Skip to content',
         menu: 'Open menu',
         search: 'Search or jump to…',
     },

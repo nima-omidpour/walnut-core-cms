@@ -85,7 +85,11 @@ The mockups load Vazirmatn from Google Fonts only to render; the admin itself se
 - Editor screen: block editor in the centre, SEO panel with Google preview, unsaved-changes guard, preview in a new tab.
 - RTL and Persian: `dir="rtl"` on `<html>` for Persian; Tailwind logical utilities only (`ms-`, `pe-`, `start-`), no `left`/`right`; Vazirmatn self-hosted; numbers displayed with Persian digits but inputs accept both.
 - Permissions: a `<Can permission="content.publish">` component and route guards driven by `/me`.
-- Performance: route-level code splitting; the editor bundle loads only on edit screens; initial JS under about 250 KB gzipped, enforced in CI.
+- Performance: route-level code splitting; the editor bundle loads only on edit screens; the toast library loads with the first toast. The initial load (entry JS and CSS, gzipped, without the font) must stay within 250 KB: `npm run budget` after a build, run in CI.
 - Accessibility: keyboard-usable menus and dialogs (Radix), visible focus, labels on every input; WCAG 2.1 AA target.
+  - A "skip to content" link is the first Tab stop; changing screen moves focus to the main area.
+  - Every screen names the browser tab: `PageHeader` does it, other screens call `useDocumentTitle()`.
+  - Toasts are repeated in a live region (the toast library announces nothing).
+  - Control borders use `--input` (3:1 against the page); dividers and cards use `--border`.
 - Extensibility: modules register routes, sidebar items, dashboard widgets and editor blocks through a small registry (`registerAdminModule({...})`).
 - No foreign runtime calls: no Google Fonts, CDNs or analytics in the admin bundle.
