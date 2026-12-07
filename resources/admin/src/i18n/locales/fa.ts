@@ -126,7 +126,11 @@ export const fa = {
     nav: {
         system: 'سیستم',
         label: 'منوی اصلی',
-        groups: { daily: 'کار روزانه', appearance: 'ظاهر سایت', manage: 'مدیریت' },
+        groups: { content: 'محتوا', appearance: 'ظاهر سایت', manage: 'مدیریت' },
+        pinned: 'سنجاق‌شده',
+        pin: 'سنجاق کردن {{name}}',
+        unpin: 'برداشتن سنجاق {{name}}',
+        pinLimit: 'حداکثر پنج مورد را می‌توانید سنجاق کنید.',
         settings: 'تنظیمات',
         dashboard: 'داشبورد',
         users: 'کاربران',

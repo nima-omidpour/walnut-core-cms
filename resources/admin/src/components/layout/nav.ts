@@ -1,4 +1,5 @@
 import {
+    Brush,
     DatabaseBackup,
     FileText,
     FolderTree,
@@ -10,9 +11,11 @@ import {
     ListTree,
     Newspaper,
     Palette,
+    PenLine,
     Settings,
     Shield,
     Signpost,
+    SlidersHorizontal,
     Users,
     type LucideIcon,
 } from 'lucide-react';
@@ -53,14 +56,16 @@ export type NavItem = {
 
 export type NavGroup = {
     labelKey: string;
+    icon: LucideIcon;
     items: NavItem[];
 };
 
-// Grouped by job (docs/05): daily work, site appearance, management. Posts, pages, media,
+// Grouped by job (docs/05): content, site appearance, management. Posts, pages, media,
 // menus, theme and settings join their groups when their screens exist (M1 and later).
 export const navGroups: NavGroup[] = [
     {
-        labelKey: 'nav.groups.daily',
+        labelKey: 'nav.groups.content',
+        icon: PenLine,
         items: [
             { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard },
             { to: '/posts', labelKey: 'nav.posts', icon: Newspaper, permission: 'content.view' },
@@ -72,6 +77,7 @@ export const navGroups: NavGroup[] = [
     },
     {
         labelKey: 'nav.groups.appearance',
+        icon: Brush,
         items: [
             { to: '/menus', labelKey: 'nav.menus', icon: ListTree, permission: 'menus.manage' },
             {
@@ -84,6 +90,7 @@ export const navGroups: NavGroup[] = [
     },
     {
         labelKey: 'nav.groups.manage',
+        icon: SlidersHorizontal,
         items: [
             {
                 to: '/redirects',

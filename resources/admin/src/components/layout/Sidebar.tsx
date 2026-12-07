@@ -6,7 +6,8 @@ import { logout } from '../../features/auth/api';
 import { useContentTypes } from '../../features/content-types/api';
 import type { CurrentUserData } from '../../types/generated';
 import { cn } from '../../lib/utils';
-import { navKey, visibleNav } from './nav';
+import { visibleNav } from './nav';
+import { SidebarMenu } from './SidebarMenu';
 
 /** First letter of a name, for the round avatar and the brand mark. */
 function initial(text: string): string {
@@ -62,31 +63,7 @@ export function SidebarContent({
                 </span>
             </div>
 
-            {groups.map((group) => (
-                <div key={group.labelKey} className="flex flex-col gap-0.5">
-                    <p className="mb-1 px-2.5 text-xs text-muted-foreground">{t(group.labelKey)}</p>
-                    <ul className="flex flex-col gap-0.5">
-                        {group.items.map((item) => (
-                            <li key={navKey(item)}>
-                                <Link
-                                    to={item.to}
-                                    params={item.params as never}
-                                    onClick={onNavigate}
-                                    activeOptions={{ exact: item.to === '/' }}
-                                    className="flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm text-secondary-foreground hover:bg-accent hover:text-accent-foreground"
-                                    activeProps={{
-                                        className:
-                                            'bg-highlight font-semibold text-highlight-foreground hover:bg-highlight hover:text-highlight-foreground',
-                                    }}
-                                >
-                                    <item.icon className="size-[18px]" aria-hidden="true" />
-                                    {item.label ?? t(item.labelKey)}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            ))}
+            <SidebarMenu userId={user.id} groups={groups} onNavigate={onNavigate} />
 
             <div className="mt-auto flex items-center gap-1 rounded-xl border p-1.5">
                 <Link

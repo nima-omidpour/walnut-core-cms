@@ -19,7 +19,7 @@ resources/admin/src/
 
 ## UX direction
 1. **Calm and content-first:** neutral palette, one accent colour, Vazirmatn font, plenty of white space. Editors spend hours here.
-2. **Collapsible sidebar** grouped by job (Daily work: dashboard, posts, pages, media; Site appearance: menus, theme; Management: redirects, users, roles, settings), plus a Ctrl+K command search to jump anywhere.
+2. **Collapsible sidebar** grouped by job (Content: posts, pages, categories and tags, library, media; Site appearance: menus, theme; Management: redirects, users, roles, settings), plus a Ctrl+K command search to jump anywhere.
 3. **The same layout on every list screen:** filters on top, table, bulk actions, status tabs (Published, Draft, Scheduled).
 4. **Distraction-free editor:** content in the centre; status, publish date, slug, terms, featured image and SEO in a side panel; autosave every 30 seconds with a clear "Saved" indicator.
 4a. **Categories and tags** (`/terms`, needs `content.terms` in the menu; read-only with `content.view`): one tab per taxonomy; terms as a nested list. Rows move by dragging the handle (sideways drag nests or un-nests, kept to what the rows around allow) or with the up, down, indent and outdent buttons, which work from the keyboard; every move saves the whole order at once. A term dialog edits name, slug, description, parent and SEO (title, description, canonical, robots). Built-in taxonomies can only be renamed.
@@ -48,7 +48,7 @@ Status badges: published teal, draft neutral, waiting for review amber, schedule
 **Type and spacing.** Vazirmatn; body 14 px with line height 1.7; page title 24 px bold; card title 16 px semibold; small labels 12–13 px muted. Page padding 28 px, content max width 1180 px, cards 14 px radius with a 1 px border, controls 10 px radius. Every button, link row and input is at least 44 px tall; focus ring 2 px accent.
 
 **Shell.**
-- Sidebar (232–264 px, on the start side): brand mark, site name and "view site" link; the three groups with small muted group labels and a line icon per item; the active item in accent text on the active background; the signed-in user card (name, role, link to the profile) at the bottom. On narrow screens it stacks above the content.
+- Sidebar (232–264 px, on the start side): brand mark, site name and "view site" link; the dashboard link, then the user's pinned items (up to five, pinned with a button on any item of an expandable group, kept in the browser per user), then the three groups as menu buttons with a line icon and a chevron, their items sliding open underneath (one group open at a time; the group of the current screen opens itself; a group with a single item shows as a plain link; no animation with reduced motion); the active item in accent text on the active background; the signed-in user card (name, role, link to the profile) at the bottom. On narrow screens it stacks above the content.
 - Top bar: a search button showing `Ctrl K` that opens the command palette, then (end side) the light/dark toggle and "view site".
 - Command palette (Ctrl+K or the search button): one input, results grouped as Actions, Go to and recent or matching content; arrows and Enter to choose, Esc to close; it only offers destinations the user has permission for.
 

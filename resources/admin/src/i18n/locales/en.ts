@@ -124,7 +124,11 @@ export const en = {
     nav: {
         system: 'System',
         label: 'Main menu',
-        groups: { daily: 'Daily work', appearance: 'Site appearance', manage: 'Manage' },
+        groups: { content: 'Content', appearance: 'Site appearance', manage: 'Manage' },
+        pinned: 'Pinned',
+        pin: 'Pin {{name}}',
+        unpin: 'Unpin {{name}}',
+        pinLimit: 'You can pin up to five items.',
         settings: 'Settings',
         dashboard: 'Dashboard',
         users: 'Users',
