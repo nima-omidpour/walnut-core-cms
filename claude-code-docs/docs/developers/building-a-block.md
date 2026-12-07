@@ -103,6 +103,8 @@ Print everything with `{{ }}`. A theme overrides this view with `views/blocks/ev
 
 Modifiers: `label`, `required`, `default`, `min`, `max`, `pattern` (a regular expression valid in PHP and JavaScript, no delimiters or anchors) and `marks` (rich text: `Bold`, `Italic`, `Underline`, `Strike`, `Code`, `Link`).
 
+A default fills a new block, or a field that is left out of the request. A text, text area or link that the editor empties stays empty.
+
 ## Images and lists
 
 The editor's form handles both without any JavaScript of yours: a media picker for `Field::media`, and add, remove and reorder for `Field::list`.

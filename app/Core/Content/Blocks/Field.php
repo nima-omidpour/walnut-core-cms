@@ -291,7 +291,15 @@ final class Field
         $result = [];
         foreach ($fields as $field) {
             $known[$field->name] = true;
-            $result[$field->name] = $field->normalise($values[$field->name] ?? null, $path.'.'.$field->name, $errors);
+            $value = $values[$field->name] ?? null;
+
+            // Requests turn empty input into null. A text that was sent empty was cleared by the
+            // editor, so it must not come back as the field's default.
+            if ($value === null && array_key_exists($field->name, $values) && $field->isText()) {
+                $value = '';
+            }
+
+            $result[$field->name] = $field->normalise($value, $path.'.'.$field->name, $errors);
         }
 
         foreach (array_keys($values) as $key) {
@@ -343,6 +351,11 @@ final class Field
         }
 
         return $fields;
+    }
+
+    private function isText(): bool
+    {
+        return in_array($this->type, [BlockFieldType::String, BlockFieldType::Text, BlockFieldType::Url], true);
     }
 
     private function checkString(mixed $value, bool $multiline, string $path, BlockErrors $errors): string
