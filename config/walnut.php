@@ -97,8 +97,8 @@ return [
     | The public site renders with the active theme (a folder in `path`). If it
     | is missing or broken, `fallback` is used, then the core views alone.
     | Views resolve child theme, theme, core (ADR 0005). Assets are copied to
-    | `public_path` by `php artisan theme:publish`. Choosing the theme in the
-    | admin comes with the Appearance module (task 3.8).
+    | `public_path` by `php artisan theme:publish`. A theme chosen on the
+    | admin's theme screen wins over `active` (ADR 0016).
     |
     */
 

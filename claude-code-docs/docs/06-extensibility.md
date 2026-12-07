@@ -42,7 +42,21 @@ The core block `reusable` (`ReusableBlockType`) renders a reusable block of the 
 
 ## Themes
 - A theme is a folder with `theme.json` (name, version, settings schema, menu locations, supported blocks), Blade layouts and partials, block view overrides and pre-built assets.
-- Child themes override individual views. Theme settings (colours, fonts, header style) are editable in the admin without code.
+- Child themes override individual views. Theme settings (colours, fonts, header style) are editable in the admin without code (ADR 0016).
+- **Child theme:** a folder `themes/<name>` with a `theme.json` naming its `parent`, and only the files it changes, at the same paths as in the parent (for example `views/partials/footer.blade.php`). Everything else comes from the parent, then the core. An asset with the parent's path (`assets/css/theme.css`) replaces the parent's whole file.
+
+  ```json
+  { "name": "My child theme", "version": "1.0.0", "parent": "default" }
+  ```
+
+- **Theme settings:** declared under `settings` in `theme.json`; types `color`, `select`, `text`, `boolean`. Templates read them with `$theme->setting('key')`; a colour with `"css": "--accent"` (and optionally `"scheme": "light"` or `"dark"`) is printed as that CSS variable by `$theme->head()`, which every layout must call after its stylesheet.
+
+  ```json
+  "settings": {
+      "accent_color": { "type": "color", "label": "رنگ اصلی", "default": "#0f766e", "css": "--accent", "scheme": "light" },
+      "header_style": { "type": "select", "label": "سربرگ", "default": "inline", "options": { "inline": "یک ردیف", "centered": "وسط‌چین" } }
+  }
+  ```
 - Themes contain no business logic; logic belongs in modules.
 - Public templates (task 1.15; core versions in `resources/views/theme`, which a theme overrides by file name): `home` (latest posts), `entry` (page, post or custom type; an entry whose `template` is `x` uses `templates/x` when the theme has it, otherwise an entry of type `t` uses `entry-t` when the theme has it; the view gets `$type`, `$fields`, a list of `EntryFieldValue` (app/Core/Site/View) (label, plain text, URL or image, already formatted), and `$terms` grouped by taxonomy), `archive` (blog, category, tag, author, date, and a custom type's archive, which tries `archive-t` first and gets `$type`), `search`, `404`, `maintenance`, and the partials `breadcrumbs`, `pagination`, `entry-list`, `entry-card`, `search-form`. List data comes as `App\Core\Site\View\EntryCard` objects (plain text and URLs). Layouts print `<x-seo :page="$seo ?? null" />` in `<head>` in place of `<title>` (task 1.16: title, description, canonical, robots, Open Graph, Twitter card and one JSON-LD `@graph`; every public view gets `$seo`, an `App\Core\Seo\SeoPage`) and `{{ $theme->head() }}` at the end of `<head>` (favicon, header code) and `{{ $theme->footer() }}` before `</body>` (footer code). `$site` holds name, tagline, logo (a `MediaImage`) and the favicon URL.
 - View resolution order: child theme, theme, core.

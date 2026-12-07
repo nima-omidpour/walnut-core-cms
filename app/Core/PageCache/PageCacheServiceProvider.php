@@ -27,8 +27,9 @@ use Illuminate\Support\ServiceProvider;
 /**
  * The guest page cache (task 1.19): the `site.session` and `site.cache` middleware of the public
  * routes, and what makes cached pages stale. Entries and terms make their own pages and the lists
- * stale; settings, modules, media and author names make every page stale. Menus do it in their
- * actions; deploys and theme changes with `php artisan page-cache:clear`.
+ * stale; settings (the theme and its settings included), modules, media and author names make
+ * every page stale. Menus do it in their actions; deploys and changed theme files with
+ * `php artisan page-cache:clear`.
  */
 final class PageCacheServiceProvider extends ServiceProvider
 {

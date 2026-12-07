@@ -6,6 +6,9 @@
                 @include('theme::partials.menu-list', ['items' => $links])
             </nav>
         @endif
+        @if ($footerText = $theme->setting('footer_text'))
+            <p>{{ $footerText }}</p>
+        @endif
         <p>© {{ $theme->year() }} {{ $site['name'] }}</p>
     </div>
 </footer>

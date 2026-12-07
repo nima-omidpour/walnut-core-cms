@@ -1,4 +1,8 @@
-<header class="site-header">
+<header @class([
+    'site-header',
+    'site-header--centered' => $theme->setting('header_style') === 'centered',
+    'site-header--sticky' => $theme->setting('sticky_header') === true,
+])>
     <div class="container site-header__inner">
         <div class="site-brand">
             <a class="site-title" href="{{ url('/') }}">

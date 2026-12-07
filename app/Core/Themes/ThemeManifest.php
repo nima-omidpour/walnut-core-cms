@@ -19,7 +19,7 @@ use UnexpectedValueException;
  *         "parent": "default",                 // optional: makes this a child theme of that folder
  *         "requires": { "core": "^0.1" },      // optional: core version constraint
  *         "menu_locations": { "primary": "منوی اصلی" },  // optional: key => label
- *         "settings": {},                      // optional: settings schema (task 3.8)
+ *         "settings": {},                      // optional: editable in the admin (ThemeSetting)
  *         "supports": { "blocks": ["heading"] }  // optional
  *     }
  *
@@ -39,7 +39,7 @@ final readonly class ThemeManifest
 
     /**
      * @param  array<string, string>  $menuLocations  key => label
-     * @param  array<string, mixed>  $settings  settings schema, validated in task 3.8
+     * @param  array<string, ThemeSetting>  $settings  the settings the theme declares
      * @param  list<string>  $blocks
      */
     public function __construct(
@@ -175,9 +175,15 @@ final readonly class ThemeManifest
         $rawSettings = $data['settings'] ?? [];
         if (! is_array($rawSettings) || ($rawSettings !== [] && array_is_list($rawSettings))) {
             $errors[] = '"settings" must be an object';
+        } elseif (count($rawSettings) > ThemeSetting::MAX_SETTINGS) {
+            $errors[] = sprintf('"settings" declares more than %d settings', ThemeSetting::MAX_SETTINGS);
         } else {
-            /** @var array<string, mixed> $rawSettings */
-            $settings = $rawSettings;
+            foreach ($rawSettings as $key => $definition) {
+                $setting = ThemeSetting::parse((string) $key, $definition, $errors);
+                if ($setting !== null) {
+                    $settings[$setting->key] = $setting;
+                }
+            }
         }
 
         $blocks = [];

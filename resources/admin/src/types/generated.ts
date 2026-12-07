@@ -13,6 +13,12 @@ user_name: string | null,
 subject: string | null,
 changes: ActivityChangeData[],
 };
+export type AppearanceData = {
+themes: ThemeData[],
+active: string | null,
+settings: ThemeSettingData[],
+problems: string[],
+};
 export type AutosaveResultData = {
 target: AutosaveTarget,
 saved_at: string,
@@ -464,6 +470,27 @@ slug: string,
 description: string | null,
 position: number,
 seo: SeoMetaData,
+};
+export type ThemeData = {
+slug: string,
+name: string,
+version: string | null,
+description: string | null,
+parent: string | null,
+active: boolean,
+problems: string[],
+};
+export type ThemeOptionData = {
+value: string,
+label: string,
+};
+export type ThemeSettingData = {
+key: string,
+type: string,
+label: string,
+default: string | boolean,
+value: string | boolean,
+options: ThemeOptionData[],
 };
 export type TwoFactorSetupData = {
 secret: string,

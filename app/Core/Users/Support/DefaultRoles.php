@@ -54,6 +54,8 @@ final class DefaultRoles
                 'content.html',
                 ...self::EDITOR_MEDIA,
                 'menus.manage', 'redirects.manage',
+                // The theme and its settings (task 3.8).
+                'themes.manage',
                 // Site settings; header and footer scripts are Admin-only (docs/07).
                 'settings.view', 'settings.update', 'settings.scripts',
                 // The activity log, read-only (task 2.6).

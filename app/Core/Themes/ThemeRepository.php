@@ -17,6 +17,29 @@ final class ThemeRepository
     }
 
     /**
+     * Every folder in the themes folder, by name: the theme, or why it cannot be read.
+     *
+     * @return array<string, ThemeManifest|InvalidThemeException>
+     */
+    public function all(): array
+    {
+        $themes = [];
+
+        foreach (glob($this->path().DIRECTORY_SEPARATOR.'*', GLOB_ONLYDIR) ?: [] as $directory) {
+            $slug = basename($directory);
+            try {
+                $themes[$slug] = $this->find($slug);
+            } catch (InvalidThemeException $e) {
+                $themes[$slug] = $e;
+            }
+        }
+
+        ksort($themes);
+
+        return $themes;
+    }
+
+    /**
      * @throws InvalidThemeException when the theme does not exist or its theme.json is invalid
      */
     public function find(string $slug): ThemeManifest

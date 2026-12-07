@@ -8,6 +8,7 @@ import {
     LayoutDashboard,
     ListTree,
     Newspaper,
+    Palette,
     Settings,
     Shield,
     Signpost,
@@ -25,6 +26,7 @@ export type NavTarget =
     | '/library'
     | '/media'
     | '/menus'
+    | '/appearance'
     | '/settings'
     | '/redirects'
     | '/activity'
@@ -70,6 +72,12 @@ export const navGroups: NavGroup[] = [
         labelKey: 'nav.groups.appearance',
         items: [
             { to: '/menus', labelKey: 'nav.menus', icon: ListTree, permission: 'menus.manage' },
+            {
+                to: '/appearance',
+                labelKey: 'nav.appearance',
+                icon: Palette,
+                permission: 'themes.manage',
+            },
         ],
     },
     {

@@ -1,12 +1,55 @@
 {
     "name": "Walnut Default",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "قالب پیش‌فرض والنات: ساده، راست‌چین و بدون جاوااسکریپت.",
     "requires": { "core": "^0.1" },
     "menu_locations": {
         "primary": "منوی اصلی",
         "footer": "منوی پایین صفحه"
     },
-    "settings": {},
+    "settings": {
+        "accent_color": {
+            "type": "color",
+            "label": "رنگ اصلی (حالت روشن)",
+            "default": "#0f766e",
+            "css": "--accent",
+            "scheme": "light"
+        },
+        "accent_color_dark": {
+            "type": "color",
+            "label": "رنگ اصلی (حالت تیره)",
+            "default": "#2dd4bf",
+            "css": "--accent",
+            "scheme": "dark"
+        },
+        "font": {
+            "type": "select",
+            "label": "فونت",
+            "default": "vazirmatn",
+            "options": {
+                "vazirmatn": "وزیرمتن",
+                "system": "فونت دستگاه بازدیدکننده"
+            }
+        },
+        "header_style": {
+            "type": "select",
+            "label": "چیدمان سربرگ",
+            "default": "inline",
+            "options": {
+                "inline": "نام سایت و منو در یک ردیف",
+                "centered": "وسط‌چین"
+            }
+        },
+        "sticky_header": {
+            "type": "boolean",
+            "label": "سربرگ هنگام پیمایش بالای صفحه بماند",
+            "default": false
+        },
+        "footer_text": {
+            "type": "text",
+            "label": "متن پایین صفحه",
+            "default": ""
+        }
+    },
     "supports": { "blocks": [] }
 }

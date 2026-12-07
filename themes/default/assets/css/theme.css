@@ -1,9 +1,18 @@
 /*
  * Walnut default theme. Plain CSS, no build step and no JavaScript.
  * Logical properties only (margin-inline, padding-block, inset-inline-start...), so the same
- * rules work right-to-left and left-to-right. Vazirmatn is used when the visitor has it;
- * self-hosting it for the public site comes with the theme settings (task 3.8).
+ * rules work right-to-left and left-to-right. Colours are variables: the theme settings
+ * (theme.json) override --accent. Vazirmatn is served from this theme (SIL OFL 1.1,
+ * fonts/OFL.txt); the browser only downloads it when the "font" setting uses it.
  */
+
+@font-face {
+    font-family: 'Vazirmatn';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/Vazirmatn.woff2') format('woff2');
+}
 
 :root {
     color-scheme: light dark;
@@ -43,6 +52,16 @@ body {
         Tahoma,
         sans-serif;
     line-height: 1.8;
+}
+
+/* The "font" setting: the visitor's own font, so none is downloaded. */
+body.font-system {
+    font-family:
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        Tahoma,
+        sans-serif;
 }
 
 a {
@@ -93,6 +112,24 @@ a {
     margin: 0;
     color: var(--muted);
     font-size: 0.875rem;
+}
+
+/* The "header_style" and "sticky_header" settings. */
+.site-header--centered .site-header__inner {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+.site-header--centered .site-nav > ul {
+    justify-content: center;
+}
+
+.site-header--sticky {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    background: var(--bg);
 }
 
 .site-nav ul,

@@ -57,6 +57,16 @@ final class SettingsRegistry
     }
 
     /**
+     * The groups the settings screen and its API work with (internal groups left out).
+     *
+     * @return list<string> group names, sorted
+     */
+    public function editable(): array
+    {
+        return array_keys(array_filter($this->groups(), static fn (string $class): bool => ! $class::internal()));
+    }
+
+    /**
      * @return array<string, class-string<SettingsGroup>> group name => class, sorted by name
      */
     public function groups(): array

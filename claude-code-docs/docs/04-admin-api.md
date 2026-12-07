@@ -111,6 +111,16 @@ Groups come from the settings registry; a group is listed only when the user may
 
 Groups: `general` (site name, tagline, logo and favicon as media ids, contact details, social links), `reading` (`front_page_id`: an untrashed page or null for the latest posts, offered as a select of pages; `posts_per_page`: 1 to 50, default 10), `seo` (task 1.16: `home_description`, `default_og_image_id` as a media id, `entity_type`: `organization` or `person`, for the home page's structured data; task 1.18: `robots_txt`, up to 5,000 characters, empty for the defaults), `maintenance` (`mode`, `message`), `scripts` (`header_script`, `footer_script`). `settings.view` and `settings.update` cover all but `scripts`. Admin holds all three by default; Editor holds none.
 
+## Appearance
+
+The theme and its settings (task 3.8, ADR 0016). All need `themes.manage`.
+
+| Endpoint | Notes |
+| --- | --- |
+| `GET /appearance` | `AppearanceData`: the theme folders (`ThemeData`, broken ones with `problems`), `active`, the active theme's `settings` with values, and why a chosen theme is not in use |
+| `PUT /appearance/theme` | `{ theme }`: publishes its assets and switches; 422 when it cannot be used |
+| `PATCH /appearance/settings` | `{ theme, values: { key: value or null } }` for the active theme; 422 per `values.<key>`, or on `theme` when another theme became active |
+
 ## Redirects
 
 Every route needs `redirects.manage` (Admin and Editor by default; task 1.17).

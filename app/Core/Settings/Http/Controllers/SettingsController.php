@@ -21,7 +21,7 @@ final class SettingsController
     {
         $user = $this->actor();
         $data = [];
-        foreach (array_keys($registry->groups()) as $name) {
+        foreach ($registry->editable() as $name) {
             if (Gate::forUser($user)->denies('settings.view', $name)) {
                 continue;
             }

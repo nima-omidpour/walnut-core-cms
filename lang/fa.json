@@ -293,5 +293,10 @@
     "Two-factor authentication is already on.": "ورود دومرحله‌ای از قبل روشن است.",
     "Start the setup again: there is nothing to confirm.": "راه‌اندازی را از ابتدا شروع کنید: چیزی برای تأیید نیست.",
     "Two-factor authentication is off.": "ورود دومرحله‌ای خاموش است.",
-    "Set up two-factor authentication to continue.": "برای ادامه، ورود دومرحله‌ای را راه‌اندازی کنید."
+    "Set up two-factor authentication to continue.": "برای ادامه، ورود دومرحله‌ای را راه‌اندازی کنید.",
+    "This theme cannot be used: :problems": "این پوسته قابل استفاده نیست: :problems",
+    "The theme files could not be copied to the public folder. Check its permissions.": "فایل‌های پوسته در پوشهٔ عمومی کپی نشد. دسترسی‌های این پوشه را بررسی کنید.",
+    "The active theme has changed. Reload the page and try again.": "پوستهٔ فعال عوض شده است. صفحه را دوباره بارگذاری کنید و باز تلاش کنید.",
+    "This theme has no such setting.": "این پوسته چنین تنظیمی ندارد.",
+    "This value is not valid.": "این مقدار معتبر نیست."
 }

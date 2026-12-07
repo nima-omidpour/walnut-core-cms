@@ -102,6 +102,8 @@ final class RenderEntryContent
             $entry->updated_at?->getTimestamp() ?? 0,
             app()->getLocale(),
             implode(',', array_map(fn (ThemeManifest $theme): string => $theme->slug.'@'.$theme->version, $this->themes->chain())),
+            // A theme's block views may read its settings (task 3.8).
+            (string) json_encode($this->themes->settingValues()),
             implode(',', array_map(fn (BlockType $type): string => $type->name().'@'.$type->version(), $this->registry->all())),
             implode(',', (array) config('walnut.video_providers', [])),
             // Any change to a reusable block renders the entries that use it again (task 3.3).

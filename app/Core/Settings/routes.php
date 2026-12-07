@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 | group) have their own route, which also needs password confirmation (docs/07).
 */
 
-$plain = array_values(array_diff(array_keys(app(SettingsRegistry::class)->groups()), ['scripts']));
+$plain = array_values(array_diff(app(SettingsRegistry::class)->editable(), ['scripts']));
 
 AdminApi::routes(function () use ($plain): void {
     Route::get('settings', [SettingsController::class, 'index'])

@@ -11,7 +11,7 @@
     @stack('head')
     {{ $theme->head() }}
 </head>
-<body>
+<body class="font-{{ $theme->setting('font') ?? 'vazirmatn' }}">
     <a class="skip-link" href="#content">{{ __('Skip to content') }}</a>
     @include('theme::partials.header')
     <main id="content" class="site-main">

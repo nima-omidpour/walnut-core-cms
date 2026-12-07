@@ -22,6 +22,15 @@ abstract class SettingsGroup
     abstract public static function name(): string;
 
     /**
+     * True for a group that has its own screen and actions: the settings API neither lists nor
+     * saves it.
+     */
+    public static function internal(): bool
+    {
+        return false;
+    }
+
+    /**
      * The settings in this group, keyed by setting key.
      *
      * @return array<string, SettingDefinition>

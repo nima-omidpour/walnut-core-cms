@@ -22,7 +22,7 @@ One `entries` table holds pages, posts and custom types, so revisions, SEO, slug
 | `not_found_log` | id, path, hits, last_seen_at | One row per public path that answered 404 (GET/HEAD, without the query), counted with one upsert. Feeds "create redirect"; a redirect for the path removes its row. A daily job keeps the 5,000 seen most recently, none older than 90 days |
 | `forms` / `form_submissions` | form: id, name, fields (JSON), settings; submission: form_id, data (JSON), ip, user_agent | |
 | `users` + spatie permission tables | users: name, email, mobile, password, two_factor_secret, two_factor_recovery_codes, two_factor_confirmed_at, two_factor_last_used_step, locale, password_changed_at, last_login_at, last_login_ip. roles: level, is_system, requires_two_factor | Mobile for SMS login later. 2FA secret and recovery codes use the `encrypted` cast; `two_factor_last_used_step` blocks code replay; `requires_two_factor` is on for Super Admin and Admin by default (task 3.6, ADR 0015) |
-| `settings` | group, key, value (JSON), is_secret | Cached; typed via settings classes; secret values use the `encrypted` cast and are never returned by the API |
+| `settings` | group, key, value (JSON), is_secret | Cached; typed via settings classes; secret values use the `encrypted` cast and are never returned by the API. The internal `appearance` group holds the chosen theme and each theme's setting values (ADR 0016) |
 | `activity_log` | spatie/activitylog schema | |
 | `modules` | name, version, enabled, installed_at | Module registry |
 | `jobs`, `failed_jobs`, `cache`, `sessions` | Laravel defaults | Database drivers on shared hosting |

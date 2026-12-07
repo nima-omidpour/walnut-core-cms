@@ -30,14 +30,20 @@ final readonly class ThemeView
     ) {}
 
     /**
-     * What every layout prints at the end of `<head>` (like WordPress's wp_head): the favicon and
-     * the site's header code. The header code is raw HTML on purpose; only Admin can change it,
+     * What every layout prints at the end of `<head>` (like WordPress's wp_head): the theme's
+     * changed colours as CSS variables (after the stylesheet, so they win), the favicon and the
+     * site's header code. The header code is raw HTML on purpose; only Admin can change it,
      * after password confirmation, and every change is logged (task 1.14, docs/07).
      */
     public function head(): HtmlString
     {
         $site = $this->site->get();
         $html = '';
+
+        $css = $this->manager->settingsCss();
+        if ($css !== '') {
+            $html .= '<style>'.$css.'</style>'."\n";
+        }
 
         if ($site['favicon'] !== null) {
             $html .= '<link rel="icon" href="'.e($site['favicon']).'">'."\n";
@@ -55,6 +61,15 @@ final readonly class ThemeView
         $script = $this->site->get()['footer_script'];
 
         return new HtmlString($script === null ? '' : "<!-- footer code (settings) -->\n".$script."\n");
+    }
+
+    /**
+     * The value of a setting the theme declares in theme.json, or null when it declares none by
+     * that name. Print it escaped, like any other value.
+     */
+    public function setting(string $key): string|bool|null
+    {
+        return $this->manager->settingValues()[$key] ?? null;
     }
 
     /** URL of an asset in the active theme (or its parent), or null if neither has it. */

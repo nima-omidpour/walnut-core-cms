@@ -34,6 +34,7 @@ final class ThemeManager
         private readonly ViewFactory $views,
         private readonly MenuLocationRegistry $menuLocations,
         private readonly LoggerInterface $log,
+        private readonly ThemeOptions $options,
     ) {}
 
     /** Resolves the active theme and registers its views and menu locations. Safe to call again. */
@@ -68,6 +69,82 @@ final class ThemeManager
     public function problems(): array
     {
         return $this->problems;
+    }
+
+    /**
+     * The settings of the active theme: a child theme inherits its parent's and may add or
+     * redeclare them.
+     *
+     * @return array<string, ThemeSetting>
+     */
+    public function settings(): array
+    {
+        $settings = [];
+        foreach (array_reverse($this->chain) as $theme) {
+            $settings = [...$settings, ...$theme->settings];
+        }
+
+        return $settings;
+    }
+
+    /**
+     * The value of every setting of the active theme: what the admin saved for this theme when
+     * it still fits the declaration, otherwise the default.
+     *
+     * @return array<string, string|bool>
+     */
+    public function settingValues(): array
+    {
+        $active = $this->active();
+        if ($active === null) {
+            return [];
+        }
+
+        $stored = $this->options->stored($active->slug);
+        $values = [];
+        foreach ($this->settings() as $key => $setting) {
+            $value = $stored[$key] ?? null;
+            $values[$key] = (is_string($value) || is_bool($value)) && $setting->accepts($value) ? $value : $setting->default;
+        }
+
+        return $values;
+    }
+
+    /**
+     * The CSS variables for the colours that differ from what the stylesheet already has (the
+     * parent theme's default): changed in the admin, or redeclared by a child theme. Every value
+     * passed ThemeSetting::accepts, so this is safe inside a style element.
+     */
+    public function settingsCss(): string
+    {
+        $values = $this->settingValues();
+        $baseDefaults = [];
+        foreach ($this->chain as $theme) {
+            foreach ($theme->settings as $key => $setting) {
+                // Later in the chain is nearer the base, so the parent's default wins.
+                $baseDefaults[$key] = $setting->default;
+            }
+        }
+
+        $rules = ['' => [], 'light' => [], 'dark' => []];
+        foreach ($this->settings() as $key => $setting) {
+            $value = $values[$key] ?? $setting->default;
+            if ($setting->cssVariable === null || ! is_string($value) || $value === ($baseDefaults[$key] ?? null)) {
+                continue;
+            }
+            $rules[$setting->scheme ?? ''][] = $setting->cssVariable.':'.$value;
+        }
+
+        $css = '';
+        foreach ($rules as $scheme => $declarations) {
+            if ($declarations === []) {
+                continue;
+            }
+            $root = ':root{'.implode(';', $declarations).'}';
+            $css .= $scheme === '' ? $root : "@media (prefers-color-scheme:{$scheme}){{$root}}";
+        }
+
+        return $css;
     }
 
     /**
@@ -117,7 +194,8 @@ final class ThemeManager
      */
     private function resolve(): array
     {
-        $active = (string) config('walnut.themes.active', 'default');
+        // The admin's choice (task 3.8) wins over WALNUT_THEME.
+        $active = $this->options->chosenTheme() ?? (string) config('walnut.themes.active', 'default');
         $fallback = (string) config('walnut.themes.fallback', 'default');
 
         try {
@@ -140,11 +218,13 @@ final class ThemeManager
     }
 
     /**
+     * A theme and its parent, checked for use.
+     *
      * @return list<ThemeManifest>
      *
      * @throws InvalidThemeException
      */
-    private function chainFor(string $slug): array
+    public function chainFor(string $slug): array
     {
         $theme = $this->themes->find($slug);
         $this->assertCompatible($theme);
