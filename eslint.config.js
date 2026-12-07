@@ -10,6 +10,7 @@ export default tseslint.config(
         // lint-fixtures holds code that breaks rules on purpose; the lint test checks it directly.
         ignores: [
             'vendor/**',
+            'extensions/**',
             'node_modules/**',
             'public/**',
             'storage/**',

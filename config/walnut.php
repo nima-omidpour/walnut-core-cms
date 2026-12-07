@@ -31,6 +31,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Extensions (ADR 0018)
+    |--------------------------------------------------------------------------
+    |
+    | One site's own code: modules in <path>/modules (namespace Extensions\)
+    | and themes in <path>/themes. Core releases ship the folder empty and
+    | updates never touch what is inside. A core module or theme wins over an
+    | extension with the same name.
+    |
+    */
+
+    'extensions' => [
+        'path' => env('WALNUT_EXTENSIONS_PATH', base_path('extensions')),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Authentication (docs/07 "Authentication and sessions")
     |--------------------------------------------------------------------------
     |

@@ -7,7 +7,9 @@ namespace App\Core\Themes;
 use App\Core\Themes\Exceptions\InvalidThemeException;
 
 /**
- * Finds themes in the themes folder (config walnut.themes.path, `themes/` by default).
+ * Finds themes in the themes folder (config walnut.themes.path, `themes/` by default) and in the
+ * site's extensions (`extensions/themes/`, ADR 0018). A core theme wins over an extension with
+ * the same folder name.
  */
 final class ThemeRepository
 {
@@ -16,8 +18,16 @@ final class ThemeRepository
         return rtrim((string) config('walnut.themes.path'), '/\\');
     }
 
+    /** Where a site's own themes live. */
+    public function extensionsPath(): string
+    {
+        $path = (string) config('walnut.extensions.path');
+
+        return rtrim($path !== '' ? $path : base_path('extensions'), '/\\').DIRECTORY_SEPARATOR.'themes';
+    }
+
     /**
-     * Every folder in the themes folder, by name: the theme, or why it cannot be read.
+     * Every theme folder, by name: the theme, or why it cannot be read.
      *
      * @return array<string, ThemeManifest|InvalidThemeException>
      */
@@ -25,12 +35,14 @@ final class ThemeRepository
     {
         $themes = [];
 
-        foreach (glob($this->path().DIRECTORY_SEPARATOR.'*', GLOB_ONLYDIR) ?: [] as $directory) {
-            $slug = basename($directory);
-            try {
-                $themes[$slug] = $this->find($slug);
-            } catch (InvalidThemeException $e) {
-                $themes[$slug] = $e;
+        foreach ([$this->path(), $this->extensionsPath()] as $root) {
+            foreach (glob($root.DIRECTORY_SEPARATOR.'*', GLOB_ONLYDIR) ?: [] as $directory) {
+                $slug = basename($directory);
+                try {
+                    $themes[$slug] ??= $this->find($slug);
+                } catch (InvalidThemeException $e) {
+                    $themes[$slug] = $e;
+                }
             }
         }
 
@@ -49,6 +61,10 @@ final class ThemeRepository
         }
 
         $directory = $this->path().DIRECTORY_SEPARATOR.$slug;
+
+        if (! is_dir($directory)) {
+            $directory = $this->extensionsPath().DIRECTORY_SEPARATOR.$slug;
+        }
 
         if (! is_dir($directory)) {
             throw new InvalidThemeException($slug, $directory, ['theme folder not found']);

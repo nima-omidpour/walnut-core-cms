@@ -35,5 +35,7 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Keeps a developer's linked site extensions out of the tests (ADR 0018). -->
+        <env name="WALNUT_EXTENSIONS_PATH" value="tests/no-extensions"/>
     </php>
 </phpunit>

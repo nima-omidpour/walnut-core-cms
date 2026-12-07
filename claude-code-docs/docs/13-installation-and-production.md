@@ -88,6 +88,8 @@ Do not try to move the contents of `public/` into `public_html`: Walnut does not
 ### 4.3 Folder permissions
 Folders `755`, files `644`. These must be writable by PHP (the installer checks them): `storage/` (all of it), `bootstrap/cache`, `public/media`, `public/themes`, and the `walnut` folder itself, so the installer can create `.env`. Never use `777`.
 
+A site's own modules and themes go in `extensions/modules/` and `extensions/themes/` inside the application folder (ADR 0018). When you update the core, keep that folder as it is.
+
 ## 5. Run the web installer
 
 Open `https://example.ir`. Every page redirects to `/install`.

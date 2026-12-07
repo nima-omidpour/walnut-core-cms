@@ -1,6 +1,8 @@
 # Build a module
 
-A module is a folder in `app/Modules` that a site can switch on and off. `app/Modules/Portfolio` is a complete, working example.
+A module is a folder that a site can switch on and off. `app/Modules/Portfolio` is a complete, working example.
+
+`app/Modules` holds the core's modules. Your own go in `extensions/modules/<Name>/`, which core updates never touch ([ADR 0018](../adr/0018-extensions-folder.md)). There the namespace is `Extensions\<Name>` in place of `App\Modules\<Name>`, also in `module.json`'s `provider`, and no Composer step is needed.
 
 ## 1. Folder and manifest
 

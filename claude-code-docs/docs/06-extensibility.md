@@ -17,6 +17,9 @@ Plugins extend the backend with normal Laravel code and the admin mostly through
 | Settings registry | Typed settings groups with auto-generated settings screens |
 | Permissions registry | Plugins declare their own `module.action` permissions |
 
+## Where a site's own code lives (ADR 0018)
+`app/Modules/` and `themes/` belong to the core. A site's modules go in `extensions/modules/<Name>/` (namespace `Extensions\<Name>`) and its themes in `extensions/themes/<slug>/`. Core updates never touch that folder, and the core repository ignores it.
+
 ## Custom content types (task 3.2, ADR 0012)
 A module registers a type from its service provider's `register()`:
 

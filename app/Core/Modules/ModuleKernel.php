@@ -43,6 +43,15 @@ final class ModuleKernel
         return is_string($path) && $path !== '' ? $path : $this->app->path('Modules');
     }
 
+    /** Where a site's own modules live (ADR 0018). */
+    public function extensionModulesPath(): string
+    {
+        $path = $this->app->make('config')->get('walnut.extensions.path');
+        $path = is_string($path) && $path !== '' ? $path : $this->app->basePath('extensions');
+
+        return rtrim($path, '/\\').DIRECTORY_SEPARATOR.'modules';
+    }
+
     public function coreVersion(): string
     {
         $version = $this->app->make('config')->get('walnut.version');
@@ -51,6 +60,8 @@ final class ModuleKernel
     }
 
     /**
+     * The core's modules and the site's extensions. An extension cannot replace a core module.
+     *
      * @param  (Closure(InvalidManifestException): void)|null  $onInvalid
      * @return array<string, ModuleManifest>
      *
@@ -58,7 +69,20 @@ final class ModuleKernel
      */
     public function discover(?Closure $onInvalid = null): array
     {
-        return $this->discovery->discover($this->modulesPath(), $onInvalid);
+        $core = $this->discovery->discover($this->modulesPath(), $onInvalid);
+        $extensions = $this->discovery->discover($this->extensionModulesPath(), $onInvalid);
+
+        foreach (array_keys(array_intersect_key($extensions, $core)) as $name) {
+            $this->logger->warning(sprintf(
+                'Extension module "%s" has the same name as a core module; it was skipped. Rename it.',
+                $name,
+            ));
+        }
+
+        $modules = $core + $extensions;
+        ksort($modules);
+
+        return $modules;
     }
 
     /**

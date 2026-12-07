@@ -1,13 +1,13 @@
 # Build a theme
 
-A theme is a folder in `themes/` holding Blade views and ready-made assets. It contains no business logic. A theme runs with full application privileges (Blade is PHP).
+A theme is a folder holding Blade views and ready-made assets. Your own themes go in `extensions/themes/`, which core updates never touch; `themes/` holds the core's. It contains no business logic. A theme runs with full application privileges (Blade is PHP).
 
 ## Start with a child theme
 
 A child theme holds only what differs from its parent, so core and parent updates keep reaching you.
 
 ```
-themes/my-site/
+extensions/themes/my-site/
 ├── theme.json
 ├── views/partials/footer.blade.php     overrides the parent's file
 └── assets/css/theme.css                replaces the parent's whole file

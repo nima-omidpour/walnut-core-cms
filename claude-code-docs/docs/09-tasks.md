@@ -399,6 +399,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 - [ ] **3.9 In-app updater** · 🟣 _Opus 5.5_ · Effort **H**
   - Check for new releases over HTTPS, verify the Ed25519 signature (public key shipped in the app) and checksum, back up first, safe zip extraction (no absolute paths, .., symlinks
   - Size and entry limits) into a staging folder, put the site in maintenance mode, swap files, run migrations, roll back on failure
+  - Never delete or overwrite anything inside `extensions/` (ADR 0018); publish theme assets again after the swap
   - Password confirmation required
 
 - [x] **3.10 System tools screen** · 🟢 _Haiku 5.5_ · Effort **L**

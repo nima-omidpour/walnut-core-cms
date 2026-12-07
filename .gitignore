@@ -30,6 +30,12 @@ Thumbs.db
 /public/media/*
 !/public/media/.htaccess
 
+# A site's own modules and themes live in their own repositories (ADR 0018)
+/extensions/modules/*
+!/extensions/modules/.gitkeep
+/extensions/themes/*
+!/extensions/themes/.gitkeep
+
 # Written by the sitemap job (task 1.18)
 /public/sitemap.xml
 /public/sitemap-*.xml

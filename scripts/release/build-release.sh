@@ -48,7 +48,7 @@ rm -rf \
     database/factories database/seeders/Demo*.php
 rm -f \
     .editorconfig .gitattributes .gitleaks.toml .npmrc .prettierignore .prettierrc.json .env.testing \
-    CLAUDE.md eslint.config.js package.json package-lock.json phpstan.neon.dist phpunit.xml \
+    CLAUDE.md eslint.config.js package.json package-lock.json phpstan.neon.dist phpunit.xml pint.json \
     tsconfig.json vite.config.js vitest.config.js
 
 echo "==> composer install --no-dev"
@@ -76,9 +76,13 @@ for dev in pestphp phpunit larastan fakerphp mockery nunomaduro/collision larave
 done
 for required in .htaccess .env.example composer.json artisan public/index.php public/.htaccess public/media/.htaccess \
     vendor/autoload.php public/build/manifest.json resources/security/common-passwords.txt \
-    themes/default/theme.json lang/fa.json; do
+    themes/default/theme.json lang/fa.json extensions/modules/.gitkeep extensions/themes/.gitkeep; do
     [[ -e "$required" ]] || fail "$required is missing from the release"
 done
+# A site's own code never ships with the core (ADR 0018).
+if find extensions -mindepth 2 ! -name .gitkeep | grep -q .; then
+    fail "extensions/ must ship empty"
+fi
 # Nothing a visitor must not read may hold secrets: log and storage folders ship empty.
 if find storage -type f ! -name .gitignore | grep -q .; then
     fail "storage contains files other than .gitignore placeholders"

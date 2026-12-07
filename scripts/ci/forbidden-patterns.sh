@@ -34,7 +34,7 @@ existing() {
 }
 
 # 1. Raw Blade output. Only paths listed in the allow-list may use {!! !!}.
-blade_dirs=$(existing resources/views themes app)
+blade_dirs=$(existing resources/views themes extensions app)
 hits=""
 if [ -n "$blade_dirs" ]; then
   # shellcheck disable=SC2086
@@ -60,7 +60,7 @@ fi
 report "dangerouslySetInnerHTML in admin code" "$hits"
 
 # 3. $request->all() (never mass-assign request input).
-php_dirs=$(existing app routes themes database)
+php_dirs=$(existing app routes themes extensions database)
 hits=""
 if [ -n "$php_dirs" ]; then
   # shellcheck disable=SC2086
