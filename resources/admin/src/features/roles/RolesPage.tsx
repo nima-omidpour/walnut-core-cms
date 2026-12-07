@@ -70,6 +70,13 @@ export default function RolesPage() {
                     cell: ({ row }) =>
                         displayDigits(row.original.permissions.length, i18n.language),
                 }),
+                helper.accessor('requires_two_factor', {
+                    header: t('twoFactor.column'),
+                    cell: ({ row }) =>
+                        row.original.requires_two_factor
+                            ? t('twoFactor.required')
+                            : t('twoFactor.optional'),
+                }),
             ]),
         [t, i18n.language, canUpdate],
     );

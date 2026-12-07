@@ -10,6 +10,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "bacon/bacon-qr-code": "^3.0",
         "composer/semver": "^3.4",
         "dedoc/scramble": "^0.13.55",
         "intervention/image": "^3.11",
@@ -18,6 +19,7 @@
         "laravel/scout": "^11.11",
         "laravel/tinker": "^3.0",
         "morilog/jalali": "^3.5",
+        "pragmarx/google2fa": "^8.0",
         "spatie/laravel-activitylog": "^4.12",
         "spatie/laravel-data": "^4.23",
         "spatie/laravel-medialibrary": "^11.23",

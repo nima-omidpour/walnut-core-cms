@@ -11,6 +11,7 @@ use Spatie\Permission\Models\Role as SpatieRole;
  *
  * @property int $level rank for "higher role" checks (Super Admin 100, Admin 80, Editor 50, Author 20)
  * @property bool $is_system system roles cannot be renamed or deleted
+ * @property bool $requires_two_factor members must set up two-factor authentication (task 3.6)
  */
 final class Role extends SpatieRole
 {
@@ -22,6 +23,7 @@ final class Role extends SpatieRole
         return [
             'level' => 'integer',
             'is_system' => 'boolean',
+            'requires_two_factor' => 'boolean',
         ];
     }
 }

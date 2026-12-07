@@ -121,6 +121,11 @@ export default function UsersPage() {
                         </span>
                     ),
                 }),
+                helper.accessor('two_factor_enabled', {
+                    header: t('twoFactor.column'),
+                    cell: ({ row }) =>
+                        row.original.two_factor_enabled ? t('twoFactor.on') : t('twoFactor.off'),
+                }),
                 helper.accessor('last_login_at', {
                     header: t('users.lastLogin'),
                     meta: { sortKey: 'last_login_at' },

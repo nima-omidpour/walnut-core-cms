@@ -7,12 +7,14 @@ namespace App\Core\Auth\Http\Controllers;
 use App\Core\Auth\Actions\ConfirmPassword;
 use App\Core\Auth\Actions\LogIn;
 use App\Core\Auth\Actions\LogOut;
+use App\Core\Auth\Actions\PassTwoFactorChallenge;
 use App\Core\Auth\Actions\ResetPassword;
 use App\Core\Auth\Actions\SendPasswordResetLink;
 use App\Core\Auth\Http\Requests\ConfirmPasswordRequest;
 use App\Core\Auth\Http\Requests\ForgotPasswordRequest;
 use App\Core\Auth\Http\Requests\LoginRequest;
 use App\Core\Auth\Http\Requests\ResetPasswordRequest;
+use App\Core\Auth\Http\Requests\TwoFactorChallengeRequest;
 use App\Core\Auth\Http\UserPayload;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -27,6 +29,23 @@ final class AuthController
     public function login(LoginRequest $request, LogIn $logIn, UserPayload $payload): JsonResponse
     {
         $user = $logIn->handle($request, $request->string('login')->toString(), $request->string('password')->toString());
+
+        // The password was right, but a two-factor code is needed (POST /admin/two-factor-challenge).
+        if ($user === null) {
+            return new JsonResponse(['two_factor' => true]);
+        }
+
+        return new JsonResponse(['data' => $payload->for($user)]);
+    }
+
+    public function twoFactorChallenge(TwoFactorChallengeRequest $request, PassTwoFactorChallenge $challenge, UserPayload $payload): JsonResponse
+    {
+        $user = $challenge->handle(
+            $request,
+            $request->filled('code') ? $request->string('code')->toString() : null,
+            $request->filled('recovery_code') ? $request->string('recovery_code')->toString() : null,
+            $request->boolean('trust_device'),
+        );
 
         return new JsonResponse(['data' => $payload->for($user)]);
     }

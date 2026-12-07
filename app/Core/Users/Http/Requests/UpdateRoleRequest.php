@@ -24,12 +24,13 @@ final class UpdateRoleRequest extends FormRequest
             'level' => ['sometimes', 'integer', 'min:1', 'max:99'],
             'permissions' => ['sometimes', 'array'],
             'permissions.*' => ['string', 'distinct', Rule::in(app(PermissionRegistry::class)->all())],
+            'requires_two_factor' => ['sometimes', 'boolean'],
             'updated_at' => ['sometimes', 'nullable', 'date'],
         ];
     }
 
     /**
-     * @return array{name?: string, level?: int, permissions?: list<string>, updated_at?: string|null}
+     * @return array{name?: string, level?: int, permissions?: list<string>, requires_two_factor?: bool, updated_at?: string|null}
      */
     public function roleData(): array
     {
@@ -39,7 +40,11 @@ final class UpdateRoleRequest extends FormRequest
             $data['permissions'] = array_values(array_map('strval', $data['permissions']));
         }
 
-        /** @var array{name?: string, level?: int, permissions?: list<string>, updated_at?: string|null} $data */
+        if (isset($data['requires_two_factor'])) {
+            $data['requires_two_factor'] = (bool) $data['requires_two_factor'];
+        }
+
+        /** @var array{name?: string, level?: int, permissions?: list<string>, requires_two_factor?: bool, updated_at?: string|null} $data */
         return $data;
     }
 }

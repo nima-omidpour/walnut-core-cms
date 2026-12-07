@@ -36,6 +36,7 @@ function userWith(permissions: string[]): CurrentUserData {
         locale: 'fa',
         roles: ['editor'],
         permissions,
+        two_factor: { enabled: false, required: false, recovery_codes_left: 0 },
     };
 }
 

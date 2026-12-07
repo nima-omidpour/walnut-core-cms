@@ -276,5 +276,22 @@
     "This reusable block no longer exists.": "این بلوک بازاستفاده‌پذیر دیگر وجود ندارد.",
     "A reusable block cannot contain another reusable block.": "بلوک بازاستفاده‌پذیر نمی‌تواند بلوک بازاستفاده‌پذیر دیگری را در خود داشته باشد.",
     "This reusable block is used in :count entry. Remove it from there first.|This reusable block is used in :count entries. Remove it from there first.": "این بلوک در :count مطلب استفاده شده است. ابتدا آن را از آنجا بردارید.|این بلوک در :count مطلب استفاده شده است. ابتدا آن را از آنجا بردارید.",
-    ":count result|:count results": ":count نتیجه|:count نتیجه"
+    ":count result|:count results": ":count نتیجه|:count نتیجه",
+    "Two-factor authentication is on": "ورود دومرحله‌ای روشن شد",
+    "Two-factor authentication was turned on for your account. Signing in now also needs a code from your authenticator app.": "ورود دومرحله‌ای برای حساب شما روشن شد. از این پس ورود علاوه بر گذرواژه به کدی از برنامهٔ احرازهویت نیاز دارد.",
+    "Two-factor authentication is off": "ورود دومرحله‌ای خاموش شد",
+    "Two-factor authentication was turned off for your account.": "ورود دومرحله‌ای برای حساب شما خاموش شد.",
+    "An administrator turned off two-factor authentication for your account. Set it up again from your profile.": "یکی از مدیران ورود دومرحله‌ای حساب شما را خاموش کرد. آن را از صفحهٔ نمایه دوباره راه‌اندازی کنید.",
+    "New two-factor recovery codes": "کدهای بازیابی تازه برای ورود دومرحله‌ای",
+    "New recovery codes were made for your account. The old ones no longer work.": "برای حساب شما کدهای بازیابی تازه ساخته شد. کدهای قبلی دیگر کار نمی‌کنند.",
+    "A recovery code was used": "از یک کد بازیابی استفاده شد",
+    "A recovery code was used to sign in to your account (IP :ip). Recovery codes left: :count.": "برای ورود به حساب شما از یک کد بازیابی استفاده شد (IP :ip). کدهای بازیابی باقی‌مانده: :count.",
+    "If you did not do this, change your password now and contact your site administrator.": "اگر این کار را شما انجام نداده‌اید، همین حالا گذرواژه را عوض کنید و با مدیر سایت تماس بگیرید.",
+    "This sign-in has expired. Please sign in again.": "مهلت این ورود تمام شده است. دوباره وارد شوید.",
+    "This recovery code is not valid.": "این کد بازیابی معتبر نیست.",
+    "This code is not valid.": "این کد معتبر نیست.",
+    "Two-factor authentication is already on.": "ورود دومرحله‌ای از قبل روشن است.",
+    "Start the setup again: there is nothing to confirm.": "راه‌اندازی را از ابتدا شروع کنید: چیزی برای تأیید نیست.",
+    "Two-factor authentication is off.": "ورود دومرحله‌ای خاموش است.",
+    "Set up two-factor authentication to continue.": "برای ادامه، ورود دومرحله‌ای را راه‌اندازی کنید."
 }

@@ -23,6 +23,7 @@ const editor: RoleData = {
     name: 'ویراستار',
     level: 50,
     is_system: false,
+    requires_two_factor: false,
     permissions: ['users.view'],
     users_count: 2,
     created_at: null,

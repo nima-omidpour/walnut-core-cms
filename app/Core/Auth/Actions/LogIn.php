@@ -6,12 +6,12 @@ namespace App\Core\Auth\Actions;
 
 use App\Core\Auth\Exceptions\TooManyLoginAttempts;
 use App\Core\Auth\Notifications\LoginCooldownNotification;
+use App\Core\Auth\Support\AttemptThrottle;
 use App\Core\Auth\Support\AuthActivity;
 use App\Core\Auth\Support\LoginIdentifier;
-use App\Core\Auth\Support\SessionTimeouts;
+use App\Core\Auth\Support\TrustedDevices;
+use App\Core\Auth\Support\TwoFactorChallenge;
 use App\Models\User;
-use Illuminate\Cache\RateLimiter;
-use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -23,28 +23,33 @@ use Illuminate\Validation\ValidationException;
  *   15 minutes a 15-minute cooldown starts and the owner is emailed. Never a permanent lock.
  * - Unknown accounts and wrong passwords get the same response and a similar response time
  *   (a dummy hash is checked), and are throttled the same way.
- * - The session ID is regenerated and the session timeouts start.
+ * - With two-factor on (task 3.6) a right password only starts a challenge: nobody is signed
+ *   in until PassTwoFactorChallenge accepts a code, unless this browser is a trusted device.
+ * - On sign-in the session ID is regenerated and the session timeouts start (CompleteLogin).
  */
 final class LogIn
 {
     private static ?string $dummyHash = null;
 
     public function __construct(
-        private readonly RateLimiter $limiter,
+        private readonly AttemptThrottle $throttle,
         private readonly Hasher $hasher,
-        private readonly AuthFactory $auth,
+        private readonly TrustedDevices $trustedDevices,
+        private readonly CompleteLogin $completeLogin,
     ) {}
 
     /**
+     * @return User|null the signed-in user, or null when a two-factor code is needed first
+     *
      * @throws TooManyLoginAttempts when throttled or in cooldown
      * @throws ValidationException when the credentials are wrong (same message for unknown accounts)
      */
-    public function handle(Request $request, string $login, #[\SensitiveParameter] string $password): User
+    public function handle(Request $request, string $login, #[\SensitiveParameter] string $password): ?User
     {
         $identifier = LoginIdentifier::parse($login);
-        $keys = $this->keys($identifier, (string) $request->ip());
+        $keys = AttemptThrottle::keys('login', $identifier->throttleKey(), (string) $request->ip());
 
-        $this->ensureNotThrottled($keys);
+        $this->throttle->ensureNotThrottled($keys);
 
         $user = $identifier->field === 'unknown'
             ? null
@@ -61,45 +66,25 @@ final class LogIn
             throw ValidationException::withMessages(['login' => [__('auth.failed')]]);
         }
 
-        $this->limiter->clear($keys['account']);
-        $this->limiter->clear($keys['failures']);
-
-        $this->auth->guard('web')->login($user);
-        $request->session()->regenerate();
-        SessionTimeouts::start($request->session());
-
-        $user->forceFill([
-            'last_login_at' => now(),
-            'last_login_ip' => $request->ip(),
-        ]);
+        $this->throttle->clear($keys);
 
         if ($this->hasher->needsRehash($user->password)) {
-            $user->forceFill(['password' => $password]);
+            $user->forceFill(['password' => $password])->save();
         }
 
-        $user->save();
+        if ($user->hasTwoFactorEnabled()) {
+            if (! $this->trustedDevices->trusts($request, $user)) {
+                // A fresh session ID for the challenge too, so a planted one cannot be carried over.
+                $request->session()->regenerate();
+                TwoFactorChallenge::start($request->session(), $user);
 
-        AuthActivity::log(AuthActivity::LOGIN, $user, $request);
-
-        return $user;
-    }
-
-    /**
-     * @param  array{ip: string, account: string, failures: string, cooldown: string}  $keys
-     */
-    private function ensureNotThrottled(array $keys): void
-    {
-        if ($this->limiter->tooManyAttempts($keys['cooldown'], 1)) {
-            throw new TooManyLoginAttempts($this->limiter->availableIn($keys['cooldown']));
-        }
-
-        $max = $this->setting('max_attempts_per_minute');
-
-        foreach (['ip', 'account'] as $name) {
-            if ($this->limiter->tooManyAttempts($keys[$name], $max)) {
-                throw new TooManyLoginAttempts($this->limiter->availableIn($keys[$name]));
+                return null;
             }
+
+            return $this->completeLogin->handle($request, $user, CompleteLogin::VIA_TRUSTED_DEVICE);
         }
+
+        return $this->completeLogin->handle($request, $user, CompleteLogin::VIA_PASSWORD);
     }
 
     /**
@@ -107,50 +92,24 @@ final class LogIn
      */
     private function recordFailure(Request $request, LoginIdentifier $identifier, ?User $user, array $keys): void
     {
-        $this->limiter->hit($keys['ip'], 60);
-        $this->limiter->hit($keys['account'], 60);
-        $failures = $this->limiter->hit($keys['failures'], $this->setting('failure_window_minutes') * 60);
+        $result = $this->throttle->recordFailure($keys);
 
         AuthActivity::log(AuthActivity::LOGIN_FAILED, $user, $request, [
             'login' => $identifier->value,
             'login_type' => $identifier->field,
         ]);
 
-        if ($failures < $this->setting('cooldown_after_failures')) {
+        if ($result['cooldown_minutes'] === null) {
             return;
         }
 
-        $cooldownMinutes = $this->setting('cooldown_minutes');
-        $this->limiter->hit($keys['cooldown'], $cooldownMinutes * 60);
-        $this->limiter->clear($keys['failures']);
-
         AuthActivity::log(AuthActivity::LOGIN_COOLDOWN, $user, $request, [
             'login' => $identifier->value,
-            'failures' => $failures,
-            'cooldown_minutes' => $cooldownMinutes,
+            'failures' => $result['failures'],
+            'cooldown_minutes' => $result['cooldown_minutes'],
         ]);
 
-        $user?->notify(new LoginCooldownNotification($failures, $cooldownMinutes, $request->ip()));
-    }
-
-    /**
-     * @return array{ip: string, account: string, failures: string, cooldown: string}
-     */
-    private function keys(LoginIdentifier $identifier, string $ip): array
-    {
-        $account = $identifier->throttleKey();
-
-        return [
-            'ip' => 'login:ip:'.hash('sha256', $ip),
-            'account' => 'login:account:'.$account,
-            'failures' => 'login:failures:'.$account,
-            'cooldown' => 'login:cooldown:'.$account,
-        ];
-    }
-
-    private function setting(string $key): int
-    {
-        return (int) config('walnut.auth.login.'.$key);
+        $user?->notify(new LoginCooldownNotification($result['failures'], $result['cooldown_minutes'], $request->ip()));
     }
 
     /**

@@ -1,4 +1,5 @@
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
+import type { ApiError } from '../types/api';
 
 declare module 'axios' {
     interface AxiosRequestConfig {
@@ -32,6 +33,16 @@ let onUnauthenticated: UnauthenticatedHandler = () => {};
 /** The app registers what happens when the session ends (send the user to the login screen). */
 export function setUnauthenticatedHandler(handler: UnauthenticatedHandler): void {
     onUnauthenticated = handler;
+}
+
+let onTwoFactorSetupRequired: () => void = () => {};
+
+/**
+ * The app registers what happens when a role now requires two-factor and it is not set up
+ * (403 `two_factor_setup_required`): show the setup screen.
+ */
+export function setTwoFactorSetupHandler(handler: () => void): void {
+    onTwoFactorSetupRequired = handler;
 }
 
 /**
@@ -69,6 +80,16 @@ export function createHttp(): AxiosInstance {
 
         if (status === 401 && config.skipAuthRedirect !== true) {
             onUnauthenticated();
+        }
+
+        const data: unknown = error.response?.data;
+        if (
+            status === 403 &&
+            typeof data === 'object' &&
+            data !== null &&
+            (data as Partial<ApiError>).code === 'two_factor_setup_required'
+        ) {
+            onTwoFactorSetupRequired();
         }
 
         throw error;

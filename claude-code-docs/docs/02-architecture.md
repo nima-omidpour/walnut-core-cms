@@ -9,7 +9,7 @@ One Laravel application with three entry points (public site, admin SPA, admin A
 | --- | --- | --- |
 | Framework | Laravel 13, PHP 8.3+ | Mature, runs on shared hosting |
 | Database | MySQL 8 / MariaDB 10.6+ | Available on every Iranian host |
-| Auth | Laravel Sanctum (SPA cookie mode) + Fortify for 2FA and password reset | First-party; no tokens for our own SPA |
+| Auth | Laravel Sanctum (SPA cookie mode); password reset through Laravel's password broker; TOTP 2FA with pragmarx/google2fa and bacon/bacon-qr-code (no Fortify, ADR 0002 and 0015) | First-party; no tokens for our own SPA |
 | Permissions | spatie/laravel-permission | Roles + granular permissions |
 | Media | spatie/laravel-medialibrary + intervention/image | Conversions, responsive images |
 | DTOs and TS types | spatie/laravel-data + typescript-transformer | One PHP class defines the API shape and generates React types |

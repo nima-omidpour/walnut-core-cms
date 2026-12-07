@@ -103,6 +103,7 @@ mobile: string | null,
 locale: string,
 roles: string[],
 permissions: string[],
+two_factor: TwoFactorStatusData,
 };
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type CursorPaginator<TKey, TValue> = {
@@ -353,6 +354,9 @@ hits: number,
 last_seen_at: string,
 };
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type RecoveryCodesData = {
+recovery_codes: string[],
+};
 export type RedirectData = {
 id: number,
 from_path: string,
@@ -397,6 +401,7 @@ id: number,
 name: string,
 level: number,
 is_system: boolean,
+requires_two_factor: boolean,
 permissions: string[],
 users_count: number,
 created_at: string | null,
@@ -460,6 +465,15 @@ description: string | null,
 position: number,
 seo: SeoMetaData,
 };
+export type TwoFactorSetupData = {
+secret: string,
+qr_code: string,
+};
+export type TwoFactorStatusData = {
+enabled: boolean,
+required: boolean,
+recovery_codes_left: number,
+};
 export type UserData = {
 id: number,
 name: string,
@@ -468,6 +482,7 @@ mobile: string | null,
 locale: string,
 is_active: boolean,
 roles: RoleSummaryData[],
+two_factor_enabled: boolean,
 last_login_at: string | null,
 created_at: string | null,
 updated_at: string | null,

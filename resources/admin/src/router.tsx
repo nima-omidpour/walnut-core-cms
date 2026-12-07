@@ -6,9 +6,15 @@ import {
     createRouter,
     lazyRouteComponent,
     Outlet,
+    redirect,
 } from '@tanstack/react-router';
 import { AppLayout } from './components/layout/AppLayout';
-import { requireAuth, requireGuest } from './features/auth/api';
+import {
+    mustSetUpTwoFactor,
+    requireAuth,
+    requireGuest,
+    requireTwoFactorSetup,
+} from './features/auth/api';
 import { contentTypesQuery, TYPE_NAME, type EntryType } from './features/content-types/api';
 import { setLanguage } from './i18n';
 import type { CurrentUserData } from './types/generated';
@@ -24,12 +30,23 @@ const loginRoute = createRoute({
     component: lazyRouteComponent(() => import('./pages/LoginPage')),
 });
 
+// A role requires two-factor and it is not set up: this is the only screen until it is (task 3.6).
+const twoFactorSetupRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/two-factor-setup',
+    beforeLoad: ({ context }) => requireTwoFactorSetup(context.queryClient),
+    component: lazyRouteComponent(() => import('./features/two-factor/TwoFactorRequiredPage')),
+});
+
 // Every screen behind sign-in hangs off this route; the guard runs before any of them loads.
 const authedRoute = createRoute({
     getParentRoute: () => rootRoute,
     id: 'authed',
     beforeLoad: async ({ context }): Promise<{ user: CurrentUserData }> => {
         const user = await requireAuth(context.queryClient);
+        if (mustSetUpTwoFactor(user)) {
+            throw redirect({ to: '/two-factor-setup' });
+        }
         // The menu, the lists and the editor are built from the registered content types
         // (task 3.2). Without them the built-in two stand in, so a failure here is not fatal.
         if (user.permissions.includes('content.view')) {
@@ -178,6 +195,7 @@ const entryEditorRoute = createRoute({
 
 export const routeTree = rootRoute.addChildren([
     loginRoute,
+    twoFactorSetupRoute,
     authedRoute.addChildren([
         layoutRoute.addChildren([
             dashboardRoute,

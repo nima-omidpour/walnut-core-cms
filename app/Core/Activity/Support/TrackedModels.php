@@ -38,7 +38,7 @@ final class TrackedModels
             ],
             Role::class => [
                 'module' => ActivityLog::USERS,
-                'attributes' => ['name', 'level'],
+                'attributes' => ['name', 'level', 'requires_two_factor'],
                 'label' => 'name',
             ],
             Entry::class => [

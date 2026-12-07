@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Auth\Http;
 
 use App\Core\Auth\Data\CurrentUserData;
+use App\Core\Auth\Data\TwoFactorStatusData;
 use App\Core\Modules\PermissionRegistry;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -38,6 +39,7 @@ final class UserPayload
                 $this->permissions->all(),
                 fn (string $permission): bool => $gate->allows($permission),
             )),
+            two_factor: TwoFactorStatusData::fromUser($user),
         );
     }
 

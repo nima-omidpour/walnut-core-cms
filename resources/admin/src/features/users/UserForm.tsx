@@ -15,6 +15,7 @@ import {
 import { toLatinDigits } from '../../lib/digits';
 import type { UserData } from '../../types/generated';
 import { useConfirmedRun } from '../auth/password-confirmation';
+import { ResetUserTwoFactor } from '../two-factor/ResetUserTwoFactor';
 import { createUser, updateUser, type RoleOption, type UserInput } from './api';
 
 const MOBILE = /^09\d{9}$/;
@@ -184,6 +185,9 @@ function UserFormBody({
                 required={mode === 'create'}
                 description={mode === 'create' ? t('users.passwordHint') : t('users.passwordKeep')}
             />
+            {user?.two_factor_enabled === true && (
+                <ResetUserTwoFactor user={user} onDone={onDone} />
+            )}
             <SubmitButton className="w-full">{t('common.save')}</SubmitButton>
         </Form>
     );

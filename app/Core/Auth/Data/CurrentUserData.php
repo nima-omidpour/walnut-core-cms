@@ -25,5 +25,6 @@ final class CurrentUserData extends Data
         public string $locale,
         public array $roles,
         public array $permissions,
+        public TwoFactorStatusData $two_factor,
     ) {}
 }

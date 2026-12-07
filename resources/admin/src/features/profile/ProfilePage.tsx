@@ -10,6 +10,7 @@ import {
 } from '../../components/ui/select';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { useCurrentUser } from '../auth/current-user';
+import { TwoFactorSection } from '../two-factor/TwoFactorSection';
 
 export default function ProfilePage() {
     const { t, i18n } = useTranslation();
@@ -61,6 +62,8 @@ export default function ProfilePage() {
                 </div>
                 <p className="text-xs text-muted-foreground">{t('profile.languageNote')}</p>
             </section>
+
+            <TwoFactorSection user={user} />
         </div>
     );
 }

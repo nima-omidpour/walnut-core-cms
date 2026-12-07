@@ -22,6 +22,10 @@ final class SeedDefaultRoles
             $role = Role::query()->firstOrNew(['name' => $name, 'guard_name' => 'web']);
             $role->level = $definition['level'];
             $role->is_system = true;
+            // Only for a new role: an Admin's later choice is kept.
+            if (! $role->exists) {
+                $role->requires_two_factor = in_array($name, DefaultRoles::REQUIRE_TWO_FACTOR, true);
+            }
             $role->save();
         }
 

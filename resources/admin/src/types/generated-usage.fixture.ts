@@ -12,6 +12,7 @@ export const me: ApiItem<CurrentUserData> = {
         locale: 'fa',
         roles: ['super_admin'],
         permissions: ['users.view'],
+        two_factor: { enabled: false, required: false, recovery_codes_left: 0 },
     },
 };
 
@@ -25,6 +26,7 @@ export const users: ApiPage<UserData> = {
             locale: 'fa',
             is_active: true,
             roles: [{ id: 1, name: 'super_admin', level: 100 }],
+            two_factor_enabled: false,
             last_login_at: null,
             created_at: '2026-01-01T00:00:00+00:00',
             updated_at: '2026-01-01T00:00:00+00:00',
@@ -39,6 +41,7 @@ export const role: RoleData = {
     name: 'editor',
     level: 50,
     is_system: true,
+    requires_two_factor: false,
     permissions: ['content.publish'],
     users_count: 0,
     created_at: null,

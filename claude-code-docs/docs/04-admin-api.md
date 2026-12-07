@@ -3,7 +3,9 @@
 All admin traffic goes through `/api/admin/v1`, a JSON REST API with one consistent shape, generated TypeScript types and OpenAPI docs.
 
 ## Authentication (Sanctum SPA mode)
-1. React calls `GET /sanctum/csrf-cookie`, then `POST /admin/login` with email or mobile + password (+ 2FA code if enabled).
+1. React calls `GET /sanctum/csrf-cookie`, then `POST /admin/login` with email or mobile + password. With 2FA on (and no valid trusted-device cookie) the answer is `{ "two_factor": true }` and nobody is signed in yet; `POST /admin/two-factor-challenge` with `code` (or `recovery_code`) and `trust_device` finishes the sign-in (ADR 0015).
+   - A role with `requires_two_factor` blocks every `/api/admin/v1` route except `/me` and `me/two-factor/*` with 403 `two_factor_setup_required` until the user sets 2FA up; the admin then shows only the setup screen.
+   - Own 2FA settings: `POST me/two-factor` (start: secret and QR code), `POST me/two-factor/confirm` (code: turns it on, returns recovery codes), `POST me/two-factor/recovery-codes`, `DELETE me/two-factor`; all need a password confirmation (423). `DELETE users/{user}/two-factor` turns it off for someone else (`users.update`).
 2. The session cookie (HttpOnly, Secure on HTTPS, SameSite=Lax) authenticates later calls; Axios sends `X-XSRF-TOKEN` automatically. The session ID is regenerated on login; logout invalidates the session.
 3. Admin and API share one domain, so no CORS setup is needed in the default install. `SANCTUM_STATEFUL_DOMAINS` lists only the site's own host; never use wildcards or `supports_credentials` with a broad origin list.
 4. Rate limit login (5 per minute per IP and per account); after 10 failures in 15 minutes apply a 15-minute cooldown and email the owner (never a permanent lock). Failed and successful logins go to the activity log. Error messages never reveal whether an account exists.
@@ -23,7 +25,7 @@ Every controller action calls a Policy. Permissions are named `module.action` (`
 | Filtering, sorting, includes | `?filter[status]=draft&filter[type]=post&sort=-published_at&include=author,terms` |
 | Pagination | `?page[number]=2&page[size]=25` (default 25, max 100); response `meta` `{ current_page, per_page, total, last_page }` and `links` `{ prev, next }` that keep the filters and sort |
 | Response body | `{ "data": ..., "meta": ... }`; resources typed by laravel-data |
-| Errors | Always `{ message, code }`, plus `errors: { field: [..] }` for 422. Codes: 400 `invalid_query` (unknown filter, sort or include), 401 `unauthenticated` / `session_expired`, 403 `forbidden` / `privilege_escalation`, 404 `not_found`, 405 `method_not_allowed`, 409 `edit_conflict` (with `current_updated_at`), 419 `csrf_token_mismatch`, 422 `validation_failed`, 423 `password_confirmation_required`, 429 `too_many_requests` (with `Retry-After`), 500 `server_error`. Production errors never include stack traces, SQL, file paths or class names. See ADR 0004 |
+| Errors | Always `{ message, code }`, plus `errors: { field: [..] }` for 422. Codes: 400 `invalid_query` (unknown filter, sort or include), 401 `unauthenticated` / `session_expired`, 403 `forbidden` / `privilege_escalation` / `two_factor_setup_required`, 404 `not_found`, 405 `method_not_allowed`, 409 `edit_conflict` (with `current_updated_at`), 419 `csrf_token_mismatch`, 422 `validation_failed`, 423 `password_confirmation_required`, 429 `too_many_requests` (with `Retry-After`), 500 `server_error`. Production errors never include stack traces, SQL, file paths or class names. See ADR 0004 |
 | Input | Validated through Form Requests / laravel-data only; unknown fields are ignored, never mass-assigned; sort, filter and include names are allow-listed per endpoint |
 | Secrets | Secret fields (SMTP password, API keys) are write-only: responses return `has_value: true`, never the value |
 | Concurrency | Client sends back `updated_at` on save; 409 if someone else saved in between |

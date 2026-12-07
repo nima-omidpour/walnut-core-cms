@@ -27,6 +27,9 @@ AdminApi::routes(function (): void {
         ->middleware(['can:update,user', 'password.confirm'])->name('users.update');
     Route::delete('users/{user}', [UserController::class, 'destroy'])
         ->middleware(['can:delete,user', 'password.confirm'])->name('users.destroy');
+    // Turning off someone's two-factor (task 3.6) is an update of that user.
+    Route::delete('users/{user}/two-factor', [UserController::class, 'resetTwoFactor'])
+        ->middleware(['can:update,user', 'password.confirm'])->name('users.two-factor.destroy');
 
     Route::get('roles', [RoleController::class, 'index'])
         ->middleware('can:viewAny,'.Role::class)->name('roles.index');

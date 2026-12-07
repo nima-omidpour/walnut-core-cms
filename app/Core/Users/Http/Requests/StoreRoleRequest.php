@@ -20,11 +20,12 @@ final class StoreRoleRequest extends FormRequest
             'level' => ['required', 'integer', 'min:1', 'max:99'],
             'permissions' => ['present', 'array'],
             'permissions.*' => ['string', 'distinct', Rule::in(app(PermissionRegistry::class)->all())],
+            'requires_two_factor' => ['sometimes', 'boolean'],
         ];
     }
 
     /**
-     * @return array{name: string, level: int, permissions: list<string>}
+     * @return array{name: string, level: int, permissions: list<string>, requires_two_factor: bool}
      */
     public function roleData(): array
     {
@@ -34,6 +35,7 @@ final class StoreRoleRequest extends FormRequest
             'name' => (string) $data['name'],
             'level' => (int) $data['level'],
             'permissions' => array_values(array_map('strval', $data['permissions'])),
+            'requires_two_factor' => (bool) ($data['requires_two_factor'] ?? false),
         ];
     }
 }

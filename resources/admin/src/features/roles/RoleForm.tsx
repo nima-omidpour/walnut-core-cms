@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { Form, SubmitButton } from '../../components/form/Form';
-import { FormField, InputField, NumberField } from '../../components/form/FormField';
+import { CheckboxField, FormField, InputField, NumberField } from '../../components/form/FormField';
 import { useZodForm } from '../../components/form/use-zod-form';
 import {
     Dialog,
@@ -14,7 +14,13 @@ import {
 import { toLatinDigits } from '../../lib/digits';
 import type { RoleData } from '../../types/generated';
 import { useConfirmedRun } from '../auth/password-confirmation';
-import { createRole, permissionGroupsQuery, updateRole, type RoleInput } from '../users/api';
+import {
+    createRole,
+    permissionGroupsQuery,
+    updateRole,
+    type PermissionGroup,
+    type RoleInput,
+} from '../users/api';
 import { PermissionMatrix } from './PermissionMatrix';
 
 export const roleSchema = z.object({
@@ -27,7 +33,11 @@ export const roleSchema = z.object({
             return level >= 1 && level <= 99;
         }, 'سطح باید بین ۱ و ۹۹ باشد.'),
     permissions: z.array(z.string()),
+    requires_two_factor: z.boolean(),
 });
+
+/** Holds every permission and cannot change, except whether two-factor is required. */
+const SUPER_ADMIN = 'Super Admin';
 
 type FormValues = z.output<typeof roleSchema>;
 
@@ -67,17 +77,27 @@ function RoleFormBody({ role, onDone }: { role?: RoleData; onDone: () => void })
             name: role?.name ?? '',
             level: role === undefined ? '1' : String(role.level),
             permissions: role?.permissions ?? [],
+            requires_two_factor: role?.requires_two_factor ?? false,
         },
     });
+    const superAdmin = role?.name === SUPER_ADMIN;
 
     async function save(values: FormValues) {
         const input: RoleInput = {
             name: values.name,
             level: Number(toLatinDigits(values.level.trim())),
             permissions: [...values.permissions].sort(),
+            requires_two_factor: values.requires_two_factor,
         };
 
-        if (role === undefined) {
+        if (role !== undefined && superAdmin) {
+            await confirmed(() =>
+                updateRole(role.id, {
+                    requires_two_factor: values.requires_two_factor,
+                    updated_at: role.updated_at,
+                }),
+            );
+        } else if (role === undefined) {
             await confirmed(() => createRole(input));
         } else {
             await confirmed(() => updateRole(role.id, { ...input, updated_at: role.updated_at }));
@@ -89,6 +109,27 @@ function RoleFormBody({ role, onDone }: { role?: RoleData; onDone: () => void })
 
     return (
         <Form form={form} onSubmit={save}>
+            <CheckboxField
+                name="requires_two_factor"
+                label={t('twoFactor.roleRequired')}
+                description={t('twoFactor.roleRequiredHint')}
+            />
+            {superAdmin ? (
+                <p className="text-sm text-muted-foreground">{t('twoFactor.superAdminNote')}</p>
+            ) : (
+                <RoleFields groups={groups.isPending ? undefined : (groups.data ?? [])} />
+            )}
+            <SubmitButton className="w-full">{t('common.save')}</SubmitButton>
+        </Form>
+    );
+}
+
+/** Name, level and permissions; undefined groups while they load. */
+function RoleFields({ groups }: { groups: PermissionGroup[] | undefined }) {
+    const { t } = useTranslation();
+
+    return (
+        <>
             <div className="grid gap-4 sm:grid-cols-2">
                 <InputField name="name" label={t('roles.name')} dir="ltr" required />
                 <NumberField
@@ -100,13 +141,13 @@ function RoleFormBody({ role, onDone }: { role?: RoleData; onDone: () => void })
             </div>
             <FormField name="permissions" label={t('roles.permissions')}>
                 {({ value, onChange, ...aria }) =>
-                    groups.isPending ? (
+                    groups === undefined ? (
                         <p role="status" className="text-sm text-muted-foreground">
                             {t('table.loading')}
                         </p>
                     ) : (
                         <PermissionMatrix
-                            groups={groups.data ?? []}
+                            groups={groups}
                             value={Array.isArray(value) ? (value as string[]) : []}
                             onChange={onChange}
                             {...aria}
@@ -114,7 +155,6 @@ function RoleFormBody({ role, onDone }: { role?: RoleData; onDone: () => void })
                     )
                 }
             </FormField>
-            <SubmitButton className="w-full">{t('common.save')}</SubmitButton>
-        </Form>
+        </>
     );
 }

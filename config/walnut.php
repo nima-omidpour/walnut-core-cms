@@ -52,6 +52,17 @@ return [
             'failure_window_minutes' => 15,
             'cooldown_minutes' => 15,
         ],
+
+        // Two-factor authentication (task 3.6). Code attempts use the login limits above.
+        'two_factor' => [
+            // How long a password-checked sign-in waits for its code.
+            'challenge_minutes' => 10,
+            // "Trust this device": a signed cookie, revoked when the password changes.
+            'trusted_device_days' => 30,
+            'recovery_codes' => 8,
+            // Codes from one 30-second step before or after now are accepted (clock drift).
+            'window' => 1,
+        ],
     ],
 
     /*

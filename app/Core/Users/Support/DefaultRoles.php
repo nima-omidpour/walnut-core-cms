@@ -21,6 +21,12 @@ final class DefaultRoles
 
     public const AUTHOR = 'Author';
 
+    /**
+     * Roles whose members must set up two-factor authentication, by default (docs/07, task 3.6).
+     * An Admin can change this per role afterwards.
+     */
+    public const REQUIRE_TWO_FACTOR = [self::SUPER_ADMIN, self::ADMIN];
+
     /** Everything about entries, anyone's (Editor and Admin). */
     private const EDITOR_CONTENT = [
         'content.view', 'content.create', 'content.update', 'content.update_any',

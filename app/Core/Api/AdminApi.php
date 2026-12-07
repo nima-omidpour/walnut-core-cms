@@ -30,7 +30,8 @@ final class AdminApi
      */
     public static function middleware(): array
     {
-        return ['api', 'auth:sanctum', 'throttle:'.self::RATE_LIMITER];
+        // two-factor.setup: a role that requires two-factor blocks the API until it is set up.
+        return ['api', 'auth:sanctum', 'two-factor.setup', 'throttle:'.self::RATE_LIMITER];
     }
 
     public static function routes(Closure $routes): void

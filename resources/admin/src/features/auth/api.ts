@@ -46,16 +46,58 @@ export async function requireGuest(queryClient: QueryClient): Promise<void> {
     }
 }
 
+/**
+ * Must set up two-factor before using the admin: a role requires it and it is not on yet
+ * (the API answers 403 two_factor_setup_required until then). Read defensively, so a user
+ * object without the field never blocks anyone.
+ */
+export function mustSetUpTwoFactor(user: CurrentUserData): boolean {
+    const status = user.two_factor as CurrentUserData['two_factor'] | undefined;
+    return status !== undefined && status.required && !status.enabled;
+}
+
+/**
+ * Signs in with email or mobile and password. Resolves to the user, or to null when the account
+ * has two-factor on and a code is needed next (passTwoFactorChallenge).
+ */
 export async function login(
     queryClient: QueryClient,
     credentials: { login: string; password: string },
-) {
+): Promise<CurrentUserData | null> {
     await ensureCsrfCookie();
-    const response = await http.post<ApiItem<CurrentUserData>>('/admin/login', credentials, {
-        skipAuthRedirect: true,
-    });
+    const response = await http.post<Partial<ApiItem<CurrentUserData>> & { two_factor?: boolean }>(
+        '/admin/login',
+        credentials,
+        { skipAuthRedirect: true },
+    );
+    if (response.data.two_factor === true || response.data.data === undefined) {
+        return null;
+    }
     queryClient.setQueryData(meQueryOptions.queryKey, response.data.data);
     return response.data.data;
+}
+
+/** The second sign-in step: a code from the authenticator app, or a recovery code. */
+export async function passTwoFactorChallenge(
+    queryClient: QueryClient,
+    input: { code?: string; recovery_code?: string; trust_device: boolean },
+): Promise<CurrentUserData> {
+    const response = await http.post<ApiItem<CurrentUserData>>(
+        '/admin/two-factor-challenge',
+        input,
+        { skipAuthRedirect: true },
+    );
+    queryClient.setQueryData(meQueryOptions.queryKey, response.data.data);
+    return response.data.data;
+}
+
+/** Guard of the forced setup screen: only for someone who must set up two-factor. */
+export async function requireTwoFactorSetup(queryClient: QueryClient): Promise<CurrentUserData> {
+    const user = await requireAuth(queryClient);
+    if (!mustSetUpTwoFactor(user)) {
+        throw redirect({ to: '/' });
+    }
+    return user;
 }
 
 export async function logout(queryClient: QueryClient): Promise<void> {

@@ -40,6 +40,7 @@ export type ApiErrorCode =
     | 'role_in_use'
     | 'locked'
     | 'password_confirmation_required'
+    | 'two_factor_setup_required'
     | 'too_many_requests'
     | 'server_error';
 

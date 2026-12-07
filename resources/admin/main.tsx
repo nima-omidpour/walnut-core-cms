@@ -7,7 +7,7 @@ import { I18nDirectionProvider } from './src/components/direction-provider';
 import { ThemeProvider } from './src/components/theme-provider';
 import { PasswordConfirmationProvider } from './src/features/auth/password-confirmation';
 import { Toaster } from './src/components/ui/toaster';
-import { setUnauthenticatedHandler } from './src/lib/http';
+import { setTwoFactorSetupHandler, setUnauthenticatedHandler } from './src/lib/http';
 import { createAppRouter } from './src/router';
 import './src/styles.css';
 
@@ -21,6 +21,15 @@ setUnauthenticatedHandler(() => {
     queryClient.clear();
     if (router.state.location.pathname !== '/login') {
         void router.navigate({ to: '/login' });
+    }
+});
+
+// A role now requires two-factor and it is not set up: forget the cached user (the setup
+// screen's guard loads it again) and show the setup screen.
+setTwoFactorSetupHandler(() => {
+    queryClient.removeQueries({ queryKey: ['me'] });
+    if (router.state.location.pathname !== '/two-factor-setup') {
+        void router.navigate({ to: '/two-factor-setup' });
     }
 });
 

@@ -23,7 +23,7 @@ final class CreateRole
     ) {}
 
     /**
-     * @param  array{name: string, level: int, permissions: list<string>}  $data  validated input
+     * @param  array{name: string, level: int, permissions: list<string>, requires_two_factor?: bool}  $data  validated input
      *
      * @throws PrivilegeEscalation
      */
@@ -41,6 +41,7 @@ final class CreateRole
             $role->guard_name = 'web';
             $role->level = $data['level'];
             $role->is_system = false;
+            $role->requires_two_factor = $data['requires_two_factor'] ?? false;
             $role->save();
 
             $role->syncPermissions(Permission::query()->whereIn('name', $data['permissions'])->get());

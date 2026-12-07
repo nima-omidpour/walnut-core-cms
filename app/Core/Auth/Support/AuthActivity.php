@@ -30,6 +30,19 @@ final class AuthActivity
 
     public const PASSWORD_CONFIRMED = 'password_confirmed';
 
+    /** Two-factor authentication (task 3.6). Never with the code, secret or recovery codes. */
+    public const TWO_FACTOR_FAILED = 'two_factor_failed';
+
+    public const TWO_FACTOR_COOLDOWN = 'two_factor_cooldown';
+
+    public const TWO_FACTOR_ENABLED = 'two_factor_enabled';
+
+    public const TWO_FACTOR_DISABLED = 'two_factor_disabled';
+
+    public const TWO_FACTOR_RECOVERY_CODES = 'two_factor_recovery_codes';
+
+    public const TWO_FACTOR_RECOVERY_USED = 'two_factor_recovery_used';
+
     /**
      * @param  array<string, mixed>  $properties  extra context; never secrets
      */

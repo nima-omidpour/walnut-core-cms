@@ -14,6 +14,7 @@ const user: CurrentUserData = {
     locale: 'fa',
     roles: ['super_admin'],
     permissions: ['users.view'],
+    two_factor: { enabled: false, required: false, recovery_codes_left: 0 },
 };
 
 const newClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });

@@ -22,6 +22,7 @@ export function adminUser(permissions: string[]): CurrentUserData {
         locale: 'fa',
         roles: ['ویراستار'],
         permissions,
+        two_factor: { enabled: false, required: false, recovery_codes_left: 0 },
     };
 }
 

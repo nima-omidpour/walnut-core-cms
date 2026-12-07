@@ -24,6 +24,8 @@ export type RoleInput = {
     name: string;
     level: number;
     permissions: string[];
+    /** Members must set up two-factor authentication (task 3.6). */
+    requires_two_factor: boolean;
     updated_at?: string | null;
 };
 
@@ -58,6 +60,7 @@ export async function createRole(input: RoleInput): Promise<unknown> {
     return (await http.post<ApiItem<unknown>>(`${API_BASE}/roles`, input)).data.data;
 }
 
-export async function updateRole(id: number, input: RoleInput): Promise<unknown> {
+/** Only the given fields change; Super Admin accepts only `requires_two_factor`. */
+export async function updateRole(id: number, input: Partial<RoleInput>): Promise<unknown> {
     return (await http.patch<ApiItem<unknown>>(`${API_BASE}/roles/${id}`, input)).data.data;
 }

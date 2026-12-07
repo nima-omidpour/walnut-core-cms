@@ -18,7 +18,8 @@ use Spatie\Permission\Models\Permission;
 /**
  * Updates a role. Only the given fields change.
  *
- * - Super Admin is protected: it always holds every permission and cannot be changed.
+ * - Super Admin is protected: it always holds every permission and cannot be changed, except
+ *   whether two-factor is required, which only a Super Admin may switch.
  * - System roles keep their name and level; their permissions can be edited.
  * - The actor cannot edit a role above their own level, give a role permissions they do not
  *   hold themselves, or set a level at or above their own. Removing permissions is always allowed.
@@ -31,14 +32,17 @@ final class UpdateRole
     ) {}
 
     /**
-     * @param  array{name?: string, level?: int, permissions?: list<string>, updated_at?: string|null}  $data  validated input
+     * @param  array{name?: string, level?: int, permissions?: list<string>, requires_two_factor?: bool, updated_at?: string|null}  $data  validated input
      *
      * @throws EditConflict when updated_at is given and the role changed since
      * @throws PrivilegeEscalation
      */
     public function handle(User $actor, Role $role, array $data): Role
     {
-        if ($role->name === DefaultRoles::SUPER_ADMIN) {
+        // Super Admin: only whether two-factor is required can change, and only by a Super Admin.
+        if ($role->name === DefaultRoles::SUPER_ADMIN
+            && (array_intersect_key($data, array_flip(['name', 'level', 'permissions'])) !== []
+                || ! $this->guard->isSuperAdmin($actor))) {
             throw PrivilegeEscalation::protectedRole();
         }
 
@@ -75,6 +79,9 @@ final class UpdateRole
             }
             if (isset($data['level'])) {
                 $role->level = $data['level'];
+            }
+            if (isset($data['requires_two_factor'])) {
+                $role->requires_two_factor = $data['requires_two_factor'];
             }
             $role->save();
 

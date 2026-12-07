@@ -21,7 +21,14 @@ final class PermissionMatrix
      */
     public static function openToSignedInUsers(): array
     {
-        return ['admin.api.me'];
+        // The user's own two-factor settings (task 3.6) act only on the signed-in account.
+        return [
+            'admin.api.me',
+            'admin.api.two-factor.store',
+            'admin.api.two-factor.confirm',
+            'admin.api.two-factor.recovery-codes',
+            'admin.api.two-factor.destroy',
+        ];
     }
 
     /**
@@ -35,6 +42,7 @@ final class PermissionMatrix
             'admin.api.users.show' => ['method' => 'GET', 'uri' => '/api/admin/v1/users/{user}', 'permission' => 'users.view', 'body' => []],
             'admin.api.users.update' => ['method' => 'PATCH', 'uri' => '/api/admin/v1/users/{user}', 'permission' => 'users.update', 'body' => []],
             'admin.api.users.destroy' => ['method' => 'DELETE', 'uri' => '/api/admin/v1/users/{user}', 'permission' => 'users.delete', 'body' => []],
+            'admin.api.users.two-factor.destroy' => ['method' => 'DELETE', 'uri' => '/api/admin/v1/users/{user}/two-factor', 'permission' => 'users.update', 'body' => []],
             'admin.api.roles.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/roles', 'permission' => 'roles.view', 'body' => []],
             'admin.api.roles.store' => ['method' => 'POST', 'uri' => '/api/admin/v1/roles', 'permission' => 'roles.create', 'body' => []],
             'admin.api.roles.show' => ['method' => 'GET', 'uri' => '/api/admin/v1/roles/{role}', 'permission' => 'roles.view', 'body' => []],

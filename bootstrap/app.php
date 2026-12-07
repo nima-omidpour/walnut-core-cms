@@ -3,6 +3,7 @@
 use App\Core\Api\Exceptions\ApiExceptionRenderer;
 use App\Core\Auth\Http\Middleware\EnforceSessionTimeouts;
 use App\Core\Auth\Http\Middleware\RequirePasswordConfirmation;
+use App\Core\Auth\Http\Middleware\RequireTwoFactorSetup;
 use App\Core\Auth\Http\Middleware\TrustConfiguredProxies;
 use App\Core\Installer\Http\Middleware\RedirectToInstaller;
 use App\Core\Security\Http\Middleware\ForceHttps;
@@ -36,6 +37,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Sensitive actions need a recent password confirmation; the API answers 423.
         $middleware->alias([
             'password.confirm' => RequirePasswordConfirmation::class,
+            // A role that requires two-factor blocks the admin API until it is set up (task 3.6).
+            'two-factor.setup' => RequireTwoFactorSetup::class,
             // Public site routes only (routes/web.php): the maintenance page for visitors.
             'site.maintenance' => ShowMaintenancePage::class,
         ]);

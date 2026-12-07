@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Users\Http\Controllers;
 
 use App\Core\Api\Support\Pagination;
+use App\Core\Auth\Actions\DisableTwoFactor;
 use App\Core\Users\Actions\CreateUser;
 use App\Core\Users\Actions\DeleteUser;
 use App\Core\Users\Actions\UpdateUser;
@@ -87,6 +88,18 @@ final class UserController
         /** @var User $actor */
         $actor = $request->user();
         $deleteUser->handle($actor, $user);
+
+        return new Response(status: 204);
+    }
+
+    /**
+     * Turns off another user's two-factor authentication (lost phone and recovery codes).
+     */
+    public function resetTwoFactor(Request $request, User $user, DisableTwoFactor $disable): Response
+    {
+        /** @var User $actor */
+        $actor = $request->user();
+        $disable->handle($request, $actor, $user);
 
         return new Response(status: 204);
     }
