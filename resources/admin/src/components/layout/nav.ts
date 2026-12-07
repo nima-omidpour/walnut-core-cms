@@ -2,6 +2,7 @@ import {
     DatabaseBackup,
     FileText,
     FolderTree,
+    HeartPulse,
     History,
     Images,
     Library,
@@ -31,6 +32,7 @@ export type NavTarget =
     | '/redirects'
     | '/activity'
     | '/backups'
+    | '/system'
     | '/users'
     | '/roles'
     | '/profile'
@@ -100,6 +102,12 @@ export const navGroups: NavGroup[] = [
                 labelKey: 'nav.backups',
                 icon: DatabaseBackup,
                 permission: 'backups.view',
+            },
+            {
+                to: '/system',
+                labelKey: 'nav.system',
+                icon: HeartPulse,
+                permission: 'system.view',
             },
             { to: '/users', labelKey: 'nav.users', icon: Users, permission: 'users.view' },
             { to: '/roles', labelKey: 'nav.roles', icon: Shield, permission: 'roles.view' },

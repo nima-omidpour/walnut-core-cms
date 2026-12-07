@@ -124,6 +124,7 @@ export const fa = {
         },
     },
     nav: {
+        system: 'سیستم',
         label: 'منوی اصلی',
         groups: { daily: 'کار روزانه', appearance: 'ظاهر سایت', manage: 'مدیریت' },
         settings: 'تنظیمات',
@@ -175,6 +176,46 @@ export const fa = {
             roles: 'نقش‌ها',
             system: 'سیستم',
             appearance: 'پوسته',
+        },
+    },
+    system: {
+        title: 'سیستم',
+        description: 'وضعیت سرور و سایت، حافظه نهان و گزارش خطاها.',
+        server: 'سرور',
+        site: 'سرویس‌ها و امنیت',
+        version: 'نسخه سامانه {{version}}',
+        clearCache: 'پاک کردن حافظه نهان',
+        cleared: 'حافظه نهان پاک شد.',
+        checks: {
+            php: {
+                ok: 'نسخه PHP پشتیبانی می‌شود',
+                warning: 'نسخه PHP قدیمی است',
+                hint: 'در پنل هاست (cPanel ← Select PHP Version) نسخه ۸.۳ یا جدیدتر را انتخاب کنید.',
+            },
+            extensions: {
+                ok: 'افزونه‌های لازم PHP فعال‌اند',
+                warning: 'برخی افزونه‌های PHP فعال نیستند',
+                hint: 'آن‌ها را در پنل هاست (cPanel ← Select PHP Version ← Extensions) فعال کنید.',
+            },
+            disk: {
+                ok: 'فضای خالی دیسک',
+                warning: 'دیسک تقریباً پر است',
+                hint: 'فایل‌ها و پشتیبان‌های قدیمی را حذف کنید یا از میزبان فضای بیشتری بگیرید.',
+            },
+            writable: {
+                ok: 'پوشه‌های سیستم قابل نوشتن‌اند',
+                warning: 'برخی پوشه‌ها قابل نوشتن نیستند',
+                hint: 'به وب‌سرور اجازه نوشتن در این پوشه‌ها را بدهید (معمولاً 755).',
+            },
+        },
+        logs: {
+            title: 'گزارش خطاها',
+            description: 'تازه‌ترین پیام‌های خطا و هشدار. گذرواژه‌ها و کلیدها پنهان می‌شوند.',
+            show: 'نمایش گزارش‌ها',
+            refresh: 'تازه‌سازی',
+            file: 'فایل',
+            empty: 'چیزی در گزارش‌ها ثبت نشده است.',
+            truncated: 'فقط تازه‌ترین خط‌ها نمایش داده می‌شود.',
         },
     },
     backups: {
@@ -250,6 +291,7 @@ export const fa = {
             session_expired: 'نشست پایان یافت',
             password_reset: 'بازنشانی گذرواژه',
             password_confirmed: 'تأیید گذرواژه',
+            cache_cleared: 'حافظه نهان پاک شد',
             password_changed: 'گذرواژه تغییر کرد',
             permissions_changed: 'دسترسی‌ها تغییر کرد',
             roles_changed: 'نقش‌ها تغییر کرد',

@@ -80,6 +80,9 @@ Status badges: published teal, draft neutral, waiting for review amber, schedule
 
 The mockups load Vazirmatn from Google Fonts only to render; the admin itself self-hosts it.
 
+## System screen (task 3.10)
+`/admin/system` (`system.view`): server and site checks with a fix hint under each warning, "Clear cache" (`system.cache`) and, with `system.logs`, a log viewer that loads on request after a password confirmation and prints plain left-to-right text.
+
 ## Standards
 - One pattern per screen type. List screens use the shared `DataTable` (server-side filter, sort, paginate, bulk actions, filters in the URL). Edit screens use React Hook Form + Zod with server errors mapped back to fields.
 - Editor screen: block editor in the centre, SEO panel with Google preview, unsaved-changes guard, preview in a new tab.

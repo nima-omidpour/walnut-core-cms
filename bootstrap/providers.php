@@ -16,6 +16,7 @@ use App\Core\Redirects\RedirectsServiceProvider;
 use App\Core\Security\SecurityServiceProvider;
 use App\Core\Seo\SeoServiceProvider;
 use App\Core\Settings\SettingsServiceProvider;
+use App\Core\System\SystemServiceProvider;
 use App\Core\Themes\ThemeServiceProvider;
 use App\Core\Users\UsersServiceProvider;
 use App\Providers\AppServiceProvider;
@@ -42,5 +43,6 @@ return [
     SecurityServiceProvider::class,
     BackupsServiceProvider::class,
     ThemeServiceProvider::class,
+    SystemServiceProvider::class,
     TypeScriptTransformerServiceProvider::class,
 ];

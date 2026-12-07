@@ -30,6 +30,9 @@ final class RenderEntryContent
 {
     public const KEY_PREFIX = 'walnut:entry-html:';
 
+    /** Part of every fingerprint: changing it renders every entry again ("Clear cache"). */
+    private const GENERATION_KEY = 'walnut:entry-html-generation';
+
     public function __construct(
         private readonly BlockRenderer $renderer,
         private readonly Cache $cache,
@@ -64,6 +67,11 @@ final class RenderEntryContent
     public function forget(int $entryId): void
     {
         $this->cache->forget(self::key($entryId));
+    }
+
+    public function forgetAll(): void
+    {
+        $this->cache->forever(self::GENERATION_KEY, bin2hex(random_bytes(8)));
     }
 
     public static function key(int $entryId): string
@@ -108,6 +116,7 @@ final class RenderEntryContent
             implode(',', (array) config('walnut.video_providers', [])),
             // Any change to a reusable block renders the entries that use it again (task 3.3).
             $this->library->version(),
+            (string) $this->cache->get(self::GENERATION_KEY, ''),
         ]));
     }
 }

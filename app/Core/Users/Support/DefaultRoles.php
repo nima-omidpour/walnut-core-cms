@@ -62,6 +62,8 @@ final class DefaultRoles
                 'activity.view',
                 // Backups: Admin sees and starts them; only Super Admin downloads (task 2.7).
                 'backups.view', 'backups.create',
+                // System tools: Admin checks health and clears caches; only Super Admin reads logs (task 3.10).
+                'system.view', 'system.cache',
             ]],
             self::EDITOR => ['level' => 50, 'permissions' => [
                 ...self::EDITOR_CONTENT, ...self::EDITOR_MEDIA, 'menus.manage', 'redirects.manage',

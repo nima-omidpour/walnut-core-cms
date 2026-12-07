@@ -58,8 +58,12 @@ final class RedactSensitiveData implements ProcessorInterface
                 '/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]{8,}/i',
                 '/\b((?:pass(?:word)?|secret|token|api[_-]?key|access[_-]?key|signature|otp)=)[^&\s"\']+/i',
                 '/("(?:pass(?:word)?|secret|token|api[_-]?key|otp)"\s*:\s*)"(?:[^"\\\\]|\\\\.)*"/i',
+                // Password hashes, application keys and encrypted values (a failed query quotes them).
+                '/\$(?:2[aby]|argon2i|argon2id)\$[A-Za-z0-9.\/$,=+]{20,}/',
+                '/\bbase64:[A-Za-z0-9+\/]{40,}={0,2}/',
+                '/\beyJpdiI6[A-Za-z0-9+\/=]{20,}/',
             ],
-            ['$1 '.self::MASK, '$1'.self::MASK, '$1"'.self::MASK.'"'],
+            ['$1 '.self::MASK, '$1'.self::MASK, '$1"'.self::MASK.'"', self::MASK, self::MASK, self::MASK],
             $text,
         );
     }

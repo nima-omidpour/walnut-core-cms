@@ -121,6 +121,16 @@ The theme and its settings (task 3.8, ADR 0016). All need `themes.manage`.
 | `PUT /appearance/theme` | `{ theme }`: publishes its assets and switches; 422 when it cannot be used |
 | `PATCH /appearance/settings` | `{ theme, values: { key: value or null } }` for the active theme; 422 per `values.<key>`, or on `theme` when another theme became active |
 
+## System tools
+
+Task 3.10, ADR 0017.
+
+| Endpoint | Permission | Notes |
+| --- | --- | --- |
+| `GET /system` | `system.view` (Admin) | `SystemOverviewData`: `server` checks (`php`, `extensions`, `disk`, `writable`), `site` checks (as on the dashboard's health card) and `cms_version` |
+| `POST /system/cache` | `system.cache` (Admin) | Clears the guest page cache, rendered entry content and compiled views, not the rest of the application cache. Logged. 204 |
+| `GET /system/logs` | `system.logs` (Super Admin), password confirmation | `file?` is a name from `files`; without it the newest. `LogData`: `file`, `files`, `lines` (at most 500, redacted), `truncated`. An unknown name is a 404 |
+
 ## Redirects
 
 Every route needs `redirects.manage` (Admin and Editor by default; task 1.17).

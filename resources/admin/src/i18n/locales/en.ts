@@ -122,6 +122,7 @@ export const en = {
         },
     },
     nav: {
+        system: 'System',
         label: 'Main menu',
         groups: { daily: 'Daily work', appearance: 'Site appearance', manage: 'Manage' },
         settings: 'Settings',
@@ -173,6 +174,46 @@ export const en = {
             roles: 'Roles',
             system: 'System',
             appearance: 'Theme',
+        },
+    },
+    system: {
+        title: 'System',
+        description: 'The health of the server and the site, the cache and the logs.',
+        server: 'Server',
+        site: 'Services and security',
+        version: 'CMS version {{version}}',
+        clearCache: 'Clear cache',
+        cleared: 'The cache was cleared.',
+        checks: {
+            php: {
+                ok: 'PHP version is supported',
+                warning: 'PHP version is too old',
+                hint: 'Choose PHP 8.3 or newer in your hosting panel (cPanel → Select PHP Version).',
+            },
+            extensions: {
+                ok: 'Required PHP extensions are on',
+                warning: 'PHP extensions are missing',
+                hint: 'Turn them on in your hosting panel (cPanel → Select PHP Version → Extensions).',
+            },
+            disk: {
+                ok: 'Free disk space',
+                warning: 'The disk is almost full',
+                hint: 'Delete old files and backups, or ask your host for more space.',
+            },
+            writable: {
+                ok: 'The system folders are writable',
+                warning: 'Some folders are not writable',
+                hint: 'Give the web server permission to write to these folders (usually 755).',
+            },
+        },
+        logs: {
+            title: 'Logs',
+            description: 'The newest error and warning messages. Passwords and keys are hidden.',
+            show: 'Show logs',
+            refresh: 'Refresh',
+            file: 'File',
+            empty: 'There is nothing in the logs.',
+            truncated: 'Only the newest lines are shown.',
         },
     },
     backups: {
@@ -249,6 +290,7 @@ export const en = {
             session_expired: 'Session ended',
             password_reset: 'Password reset',
             password_confirmed: 'Password confirmed',
+            cache_cleared: 'Cache cleared',
             password_changed: 'Password changed',
             permissions_changed: 'Permissions changed',
             roles_changed: 'Roles changed',

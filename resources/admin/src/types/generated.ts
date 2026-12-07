@@ -257,6 +257,12 @@ created_at: string | null,
 updated_at: string | null,
 };
 export type Locale = 'fa' | 'en';
+export type LogData = {
+file: string | null,
+files: string[],
+lines: string[],
+truncated: boolean,
+};
 export type MediaAbilitiesData = {
 update: boolean,
 delete: boolean,
@@ -445,6 +451,16 @@ export type SettingsGroupData = {
 name: string,
 fields: SettingFieldData[],
 values: Record<string, any>,
+};
+export type SystemCheckData = {
+key: string,
+status: string,
+value: string | null,
+};
+export type SystemOverviewData = {
+server: SystemCheckData[],
+site: HealthCheckData[],
+cms_version: string,
 };
 export type TaxonomyData = {
 id: number,
