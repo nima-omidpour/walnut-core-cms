@@ -509,7 +509,14 @@ export const en = {
         unavailable: 'This block is not available',
         unavailableHint:
             'The module that provides this block is switched off. The block is kept unchanged and is not shown on the site.',
-        listNotEditable: 'This list cannot be edited in this form.',
+        list: {
+            empty: 'Nothing added yet.',
+            item: 'Item {{number}}',
+            moveUp: 'Move item {{number}} up',
+            moveDown: 'Move item {{number}} down',
+            remove: 'Remove item {{number}}',
+            add: 'Add item',
+        },
         errors: {
             invalid: 'This value is not valid.',
             required: 'This field is required.',

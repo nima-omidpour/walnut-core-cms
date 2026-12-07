@@ -139,6 +139,12 @@ function baseSchema(field: BlockFieldData): z.ZodType {
                     },
                 )
                 .nullable();
+        case 'media':
+            return z
+                .number({ error: 'invalid' })
+                .int({ error: 'invalid' })
+                .positive({ error: 'invalid' })
+                .nullable();
         case 'boolean':
             return z.boolean({ error: 'invalid' });
         case 'enum':
@@ -171,9 +177,9 @@ function objectSchema(fields: readonly BlockFieldData[]) {
     );
 }
 
-/** The first problem with each field of a block, by field name. */
+/** The first problem with each field of a block (or a list item), by field name. */
 export function attrsErrors(
-    definition: BlockTypeData,
+    definition: Pick<BlockTypeData, 'fields'>,
     attrs: BlockAttrs,
 ): Record<string, FieldError> {
     const result = objectSchema(definition.fields).safeParse(attrs);
@@ -279,7 +285,7 @@ export function fits(definition: BlockTypeData, parent: BlockTypeData | null): b
 }
 
 /** Every field at its default, as a new block of this type starts. */
-export function defaultAttrs(definition: BlockTypeData): BlockAttrs {
+export function defaultAttrs(definition: Pick<BlockTypeData, 'fields'>): BlockAttrs {
     return Object.fromEntries(
         definition.fields.map((field) => [field.name, structuredClone(field.default)]),
     );

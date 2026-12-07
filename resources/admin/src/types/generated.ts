@@ -58,7 +58,7 @@ options: (string| number)[] | null,
 marks: RichTextMark[] | null,
 fields: BlockFieldData[] | null,
 };
-export type BlockFieldType = 'string' | 'text' | 'rich_text' | 'integer' | 'boolean' | 'enum' | 'url' | 'list';
+export type BlockFieldType = 'string' | 'text' | 'rich_text' | 'integer' | 'boolean' | 'enum' | 'url' | 'media' | 'list';
 export type BlockTypeData = {
 name: string,
 version: number,

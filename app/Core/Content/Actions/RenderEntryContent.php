@@ -7,6 +7,7 @@ namespace App\Core\Content\Actions;
 use App\Core\Content\Blocks\BlockRegistry;
 use App\Core\Content\Blocks\BlockRenderer;
 use App\Core\Content\Blocks\BlockType;
+use App\Core\Content\Blocks\Field;
 use App\Core\Content\Blocks\Media\MediaResolver;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Support\ReusableBlocks;
@@ -56,7 +57,7 @@ final class RenderEntryContent
 
         // Every image of every block in one query; the blocks then find theirs in the
         // resolver's memory instead of each asking the database (task 2.4).
-        $this->media->images(self::mediaIds($content));
+        $this->media->images(array_values(array_unique([...self::mediaIds($content), ...$this->mediaFieldIds($content)])));
 
         $html = $this->renderer->render($content)->toHtml();
         $this->cache->put($key, ['fingerprint' => $fingerprint, 'html' => $html], (int) config('walnut.render_cache_ttl', 86400));
@@ -81,8 +82,8 @@ final class RenderEntryContent
 
     /**
      * Every `media_id` in the blocks' attributes, at any depth (an image block's own id, the
-     * items of a gallery, blocks nested in columns). Blocks that hold a media library image use
-     * this field name.
+     * items of a gallery, blocks nested in columns). The image and gallery blocks use this
+     * name; fields declared with Field::media() are found by {@see mediaFieldIds()}.
      *
      * @return list<int>
      */
@@ -102,6 +103,34 @@ final class RenderEntryContent
         }
 
         return array_values(array_unique($ids));
+    }
+
+    /**
+     * The ids in every block's media fields, at any depth.
+     *
+     * @return list<int>
+     */
+    private function mediaFieldIds(mixed $blocks): array
+    {
+        if (! is_array($blocks)) {
+            return [];
+        }
+
+        $ids = [];
+        foreach ($blocks as $block) {
+            if (! is_array($block)) {
+                continue;
+            }
+
+            $type = is_string($block['type'] ?? null) ? $this->registry->find($block['type']) : null;
+            if ($type !== null && is_array($block['attrs'] ?? null)) {
+                array_push($ids, ...Field::mediaIds($type->fields(), $block['attrs']));
+            }
+
+            array_push($ids, ...$this->mediaFieldIds($block['children'] ?? null));
+        }
+
+        return $ids;
     }
 
     private function fingerprint(Entry $entry): string

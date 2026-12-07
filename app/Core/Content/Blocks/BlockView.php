@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Blocks;
 
+use App\Core\Content\Blocks\Media\MediaImage;
+use App\Core\Content\Blocks\Media\MediaResolver;
 use Illuminate\Support\HtmlString;
 
 /**
@@ -48,6 +50,22 @@ final readonly class BlockView
         return ($this->attrs[$name] ?? null) === true;
     }
 
+    /** The image of a media field, or null when none is chosen or it no longer exists. */
+    public function image(string $name): ?MediaImage
+    {
+        return $this->find($this->attrs[$name] ?? null);
+    }
+
+    /**
+     * The image of a media field inside a list item.
+     *
+     * @param  array<string, mixed>  $item  one of {@see items()}
+     */
+    public function itemImage(array $item, string $name): ?MediaImage
+    {
+        return $this->find($item[$name] ?? null);
+    }
+
     /** A rich text field as HTML. */
     public function richText(string $name): HtmlString
     {
@@ -74,5 +92,10 @@ final readonly class BlockView
         $value = $this->attrs[$name] ?? null;
 
         return is_array($value) ? array_values(array_filter($value, 'is_array')) : [];
+    }
+
+    private function find(mixed $id): ?MediaImage
+    {
+        return is_int($id) ? (app(MediaResolver::class)->images([$id])[$id] ?? null) : null;
     }
 }

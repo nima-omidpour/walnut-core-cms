@@ -81,6 +81,7 @@ The definition is checked on registration, so a broken block fails at boot inste
 | `string`, `integer`, `boolean` | The typed value |
 | `richText` | Safe HTML built from escaped text |
 | `plainText` | Rich text without formatting |
+| `image`, `itemImage` | The image of a media field (of the block, or of a list item) as a `MediaImage`, or `null` |
 | `items` | The items of a list field |
 | `children` (property) | Rendered inner blocks |
 
@@ -97,9 +98,31 @@ Print everything with `{{ }}`. A theme overrides this view with `views/blocks/ev
 | `Field::boolean` | |
 | `Field::enum('x', [...])` | the first option is the default |
 | `Field::url` | http(s), `mailto:`, `tel:` or a path on the site |
+| `Field::media` | one image from the media library (stored as its id) |
 | `Field::list('x', [fields])` | 50 items |
 
 Modifiers: `label`, `required`, `default`, `min`, `max`, `pattern` (a regular expression valid in PHP and JavaScript, no delimiters or anchors) and `marks` (rich text: `Bold`, `Italic`, `Underline`, `Strike`, `Code`, `Link`).
+
+## Images and lists
+
+The editor's form handles both without any JavaScript of yours: a media picker for `Field::media`, and add, remove and reorder for `Field::list`.
+
+```php
+Field::list('members', [
+    Field::media('photo')->label(__('Photo')),
+    Field::string('name')->max(100)->required()->label(__('Name')),
+])->max(12)->label(__('Team'))
+```
+
+```blade
+@foreach ($block->items('members') as $member)
+    @if ($photo = $block->itemImage($member, 'photo'))
+        <img src="{{ $photo->url }}" @if ($photo->srcset) srcset="{{ $photo->srcset }}" @endif
+             width="{{ $photo->width }}" height="{{ $photo->height }}" alt="{{ $member['name'] }}" loading="lazy">
+    @endif
+    <p>{{ $member['name'] }}</p>
+@endforeach
+```
 
 ## Optional behaviour
 

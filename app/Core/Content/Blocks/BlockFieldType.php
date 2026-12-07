@@ -32,6 +32,9 @@ enum BlockFieldType: string
     /** A link target, checked against the URL scheme allow-list. */
     case Url = 'url';
 
+    /** An image from the media library, stored as its id (never a file URL). */
+    case Media = 'media';
+
     /** A list of objects, each with its own fields (such as FAQ items). */
     case List = 'list';
 }

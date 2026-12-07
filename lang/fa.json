@@ -37,6 +37,7 @@
     "This field must be at least :min characters.": "این فیلد باید دست‌کم :min نویسه باشد.",
     "This field is not in the right format.": "قالب این فیلد درست نیست.",
     "This field must be a whole number.": "این فیلد باید عدد صحیح باشد.",
+    "This field must be an item of the media library.": "این فیلد باید یکی از فایل‌های کتابخانه‌ی رسانه باشد.",
     "This number is out of range.": "این عدد خارج از محدوده مجاز است.",
     "This link is not allowed. Use an http(s), mailto: or tel: link, or a path on this site.": "این لینک مجاز نیست. از لینک http(s)، mailto:، tel: یا مسیری در همین سایت استفاده کنید.",
     "This field must be a list.": "این فیلد باید فهرست باشد.",

@@ -104,6 +104,12 @@ final class Field
         return new self($name, BlockFieldType::Url);
     }
 
+    /** An image from the media library: the stored value is its id, or null for none. */
+    public static function media(string $name): self
+    {
+        return new self($name, BlockFieldType::Media);
+    }
+
     /**
      * @param  list<Field>  $fields  the fields of each item
      */
@@ -197,7 +203,7 @@ final class Field
             BlockFieldType::RichText, BlockFieldType::List => [],
             BlockFieldType::Boolean => false,
             BlockFieldType::Enum => $this->options[0],
-            BlockFieldType::Integer => null,
+            BlockFieldType::Integer, BlockFieldType::Media => null,
         };
     }
 
@@ -256,6 +262,7 @@ final class Field
             BlockFieldType::Boolean => is_bool($value) ? $value : $this->fail($path, __('This field must be true or false.'), $errors),
             BlockFieldType::Enum => in_array($value, $this->options, true) ? $value : $this->fail($path, __('This field is not one of the allowed values.'), $errors),
             BlockFieldType::Url => $this->checkUrl($value, $path, $errors),
+            BlockFieldType::Media => $value === null || (is_int($value) && $value > 0) ? $value : $this->fail($path, __('This field must be an item of the media library.'), $errors),
             BlockFieldType::List => $this->checkList($value, $path, $errors),
         };
 
@@ -294,6 +301,34 @@ final class Field
         }
 
         return $result;
+    }
+
+    /**
+     * The ids held by the media fields among these values, including those in list items, so
+     * their images can be loaded in one query.
+     *
+     * @param  list<Field>  $fields
+     * @param  array<mixed>  $values  block attributes or a list item
+     * @return list<int>
+     */
+    public static function mediaIds(array $fields, array $values): array
+    {
+        $ids = [];
+        foreach ($fields as $field) {
+            $value = $values[$field->name] ?? null;
+
+            if ($field->type === BlockFieldType::Media && is_int($value) && $value > 0) {
+                $ids[] = $value;
+            } elseif ($field->type === BlockFieldType::List && is_array($value)) {
+                foreach ($value as $item) {
+                    if (is_array($item)) {
+                        array_push($ids, ...self::mediaIds($field->fields, $item));
+                    }
+                }
+            }
+        }
+
+        return array_values(array_unique($ids));
     }
 
     /**

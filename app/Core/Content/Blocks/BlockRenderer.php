@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Blocks;
 
+use App\Core\Content\Blocks\Media\MediaResolver;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Factory as ViewFactory;
 use InvalidArgumentException;
@@ -91,6 +92,12 @@ final class BlockRenderer
 
         if ($type->isEmpty($view)) {
             return '';
+        }
+
+        // A block's images in one query (RenderEntryContent has usually loaded them already).
+        $mediaIds = Field::mediaIds($type->fields(), $attrs);
+        if ($mediaIds !== []) {
+            app(MediaResolver::class)->images($mediaIds);
         }
 
         $path = $this->viewPath($type);
