@@ -1,0 +1,179 @@
+# Build a module
+
+A module is a folder in `app/Modules` that a site can switch on and off. `app/Modules/Portfolio` is a complete, working example.
+
+## 1. Folder and manifest
+
+```
+app/Modules/Events/
+├── module.json
+├── EventsServiceProvider.php
+├── database/migrations/      (optional, loaded automatically)
+├── routes/web.php            (optional, loaded automatically with the `web` middleware)
+└── lang/fa.json              (optional, load it in the provider)
+```
+
+```json
+{
+    "name": "Events",
+    "version": "1.0.0",
+    "requires": { "core": "^0.1" },
+    "dependencies": {},
+    "provider": "App\\Modules\\Events\\EventsServiceProvider",
+    "permissions": ["events.view", "events.manage"]
+}
+```
+
+| Key | Rule |
+| --- | --- |
+| `name` | Required. StudlyCase, the same as the folder name |
+| `version` | Required. Semantic version (`1.0.0`) |
+| `requires.core` | Required. Version constraint against `walnut.version` |
+| `dependencies` | Optional. Module name => version constraint. They must be enabled first |
+| `provider` | Optional. A Laravel service provider |
+| `permissions` | Optional. `module.action` names that start with the module name in snake case |
+
+A module with an invalid manifest, a missing dependency or a failing registration is logged and skipped, so it cannot take the site down. Check `storage/logs` when a module does nothing.
+
+## 2. Enable it
+
+```bash
+php artisan module:list
+php artisan module:enable Events
+php artisan migrate
+php artisan module:disable Events
+```
+
+Enabling syncs the module's permissions and gives them to Super Admin. Give them to other roles on the admin's roles screen. Disabling keeps the module's data.
+
+## 3. The service provider
+
+```php
+final class EventsServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        // Content types and settings groups.
+    }
+
+    public function boot(): void
+    {
+        $this->loadJsonTranslationsFrom(__DIR__.'/lang');
+        $this->loadViewsFrom(__DIR__.'/views', 'events');
+        // Blocks, hooks, event listeners, gates, API routes, dashboard widgets.
+    }
+}
+```
+
+## What a module can add
+
+### A content type
+
+Entries of a custom type get slugs, SEO, media, revisions, search, a list and an editor in the admin.
+
+```php
+$this->app->make(ContentTypeRegistry::class)->register(new ContentType(
+    name: 'event',
+    label: 'Events',
+    singularLabel: 'Event',
+    prefix: 'events',                 // /events and /events/{slug}
+    archive: true,
+    fields: [
+        ContentField::text('venue', 'Venue', required: true),
+        ContentField::date('starts_on', 'Starts on'),
+    ],
+    taxonomies: ['event_type'],
+    icon: 'Briefcase',
+));
+```
+
+- Field types: `text`, `textarea`, `number`, `boolean`, `select`, `url`, `date`, `media`.
+- Required fields block publishing and scheduling, not saving a draft.
+- Taxonomies are database rows: create them in a module migration with `insertOrIgnore` (see the Portfolio migration).
+- Labels are source strings passed through `__()`; translate them in `lang/fa.json`.
+- Content types use the shared `content.*` permissions.
+- When the module is off, its entries stay in the database but leave the public site, sitemaps and search.
+
+### A block
+
+See [Build a block](building-a-block.md).
+
+### Settings
+
+```php
+final class EventsSettings extends SettingsGroup
+{
+    public static function name(): string
+    {
+        return 'events';   // prefix with the module name so it cannot clash
+    }
+
+    public static function definitions(): array
+    {
+        return [
+            'per_page' => SettingDefinition::integer(10, ['min:1', 'max:50'], 'number'),
+            'api_key' => SettingDefinition::string(null, ['nullable', 'max:200'], secret: true),
+        ];
+    }
+}
+
+// register()
+$this->app->make(SettingsRegistry::class)->register(EventsSettings::class);
+
+// reading
+app(SettingsManager::class)->get('events', 'per_page');
+```
+
+- Secrets are stored encrypted and never returned by the API.
+- A group appears on the settings screen and uses `settings.view` / `settings.update`.
+- The screen takes its titles from the admin's translation files (`settings.sections.<group>`, `settings.fields.<group>.<key>`). Without a rebuild of the admin it shows those key names. Return `true` from `internal()` to keep a group off the screen and manage it yourself.
+
+### Permissions and policies
+
+Declare permissions in `module.json`, then define who passes:
+
+```php
+Gate::define('events.manage', fn (User $user): bool => $user->checkPermissionTo('events.manage'));
+```
+
+### Admin API endpoints
+
+Register routes through `AdminApi::routes()` so they get the prefix, session authentication, the two-factor rule and the rate limit. Every route needs its own `can:` middleware.
+
+```php
+// boot()
+if (! $this->app->routesAreCached()) {
+    AdminApi::routes(function (): void {
+        Route::get('events/summary', EventSummaryController::class)
+            ->middleware('can:events.view')
+            ->name('events.summary');
+    });
+}
+```
+
+Validate input with a Form Request, never `$request->all()`. Return laravel-data objects. See the [Admin API guide](admin-api.md).
+
+### Hooks and events
+
+```php
+Hook::filter('seo.page', fn (SeoPage $page, string $context) => $page);
+Event::listen(EntryPublished::class, NotifySubscribers::class);
+```
+
+Put slow work in a queued listener or job. The list is in [Hooks and events](../10-hooks.md).
+
+### Public pages
+
+Pages are cached for guests. If your data appears on them, add tags while rendering with `PageCacheTags::add()` and call `PageCache::invalidate()` (or `flush()`) after it changes. Public views must not use the session, `auth()` or `@csrf`, and must work without JavaScript.
+
+### Dashboard card
+
+Implement `App\Core\Dashboard\DashboardWidget` and register it with `DashboardWidgets::register()`. The card also needs a React component registered with `registerDashboardWidget()`, which means rebuilding the admin.
+
+## Checklist
+
+- `composer lint` and `composer analyse` pass.
+- Every route has an authorisation check.
+- No `{!! !!}` on user content; no input inside raw SQL.
+- Migrations never delete data editors created.
+- Persian strings in `lang/fa.json`.

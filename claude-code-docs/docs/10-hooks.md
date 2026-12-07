@@ -41,3 +41,23 @@ The core fires these hooks through the constants in `App\Core\Hooks\CoreHooks`. 
 | `settings.updated` | action | `string $group`, `list<string> $changedKeys` | Settings in a group changed. Only key names are passed, never values, because values can be secrets |
 | `seo.page` | filter | `App\Core\Seo\SeoPage $page`, `string $context` (`entry`, `home`, `list`, `search`) | A public page's SEO head is built (task 1.16). Return the `SeoPage` to print (it is read-only: return a new one). Values are escaped when printed |
 | `theme.menu_items` | filter | `list<array{label: string, url: string, new_tab?: bool, children?: list<array>}> $items`, `string $location` | A theme renders a menu location (`primary`, `footer`, ...). Return the links to show; the core drops links without text or with unsafe URL schemes (only `http(s)://`, `/`, `#`, `mailto:` and `tel:` are kept), with their children, and keeps at most three levels. Only fired for locations the active theme declares. The Navigation module (task 1.13) answers with the menu assigned to the location, replacing earlier links; with no menu assigned it passes them through |
+
+## Core events
+
+Normal Laravel events, for reacting to content and media. Listen with `Event::listen()`; use a queued listener for slow work.
+
+| Event | Carries | Fired when |
+| --- | --- | --- |
+| `App\Core\Content\Events\EntryCreated` | `$entry` | A draft was created |
+| `App\Core\Content\Events\EntryUpdated` | `$entry`, `$changed` (attribute names), `$previousSlug` | An entry was saved |
+| `App\Core\Content\Events\EntrySubmittedForReview` | `$entry` | An author handed it to the editors |
+| `App\Core\Content\Events\EntryPublished` | `$entry` | It was published |
+| `App\Core\Content\Events\EntryScheduled` | `$entry` | It was scheduled |
+| `App\Core\Content\Events\EntryUnpublished` | `$entry` | It went back to draft |
+| `App\Core\Content\Events\EntryTrashed` | `$entry` | It was moved to the trash |
+| `App\Core\Content\Events\EntryRestored` | `$entry` | It was restored from the trash |
+| `App\Core\Content\Events\TermUpdated` | `$term`, `$previousSlug` | A category or tag changed |
+| `App\Core\Content\Events\TermDeleted` | `$term` | A category or tag was deleted |
+| `App\Core\Media\Events\MediaUploaded` | `$media` | A file was added to the library |
+
+The entry and term events are dispatched only after the database transaction commits.
