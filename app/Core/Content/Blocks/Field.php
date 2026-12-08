@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Blocks;
 
+use Closure;
 use LogicException;
 
 /**
@@ -136,6 +137,11 @@ final class Field
         return $this;
     }
 
+    /**
+     * The value a new block starts with. Give a closure when it has to be looked up, such as a
+     * media item's id: fields are declared while the application boots, so it is only called when
+     * the default is needed.
+     */
     public function default(mixed $value): self
     {
         $this->default = $value;
@@ -194,8 +200,10 @@ final class Field
     /** The value stored when none is given. */
     public function defaultValue(): mixed
     {
-        if ($this->default !== null) {
-            return $this->default;
+        $default = $this->default instanceof Closure ? ($this->default)() : $this->default;
+
+        if ($default !== null) {
+            return $default;
         }
 
         return match ($this->type) {
@@ -292,10 +300,20 @@ final class Field
         foreach ($fields as $field) {
             $known[$field->name] = true;
             $value = $values[$field->name] ?? null;
+            $cleared = $value === null && array_key_exists($field->name, $values);
 
-            // Requests turn empty input into null. A text that was sent empty was cleared by the
-            // editor, so it must not come back as the field's default.
-            if ($value === null && array_key_exists($field->name, $values) && $field->isText()) {
+            // A text or image sent as null was removed by the editor (requests also turn empty
+            // text into null), so it must not come back as the field's default.
+            if ($cleared && $field->type === BlockFieldType::Media) {
+                if ($field->required) {
+                    $errors->add($path.'.'.$field->name, __('This field is required.'));
+                }
+                $result[$field->name] = null;
+
+                continue;
+            }
+
+            if ($cleared && $field->isText()) {
                 $value = '';
             }
 

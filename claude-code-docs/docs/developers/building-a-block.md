@@ -103,7 +103,7 @@ Print everything with `{{ }}`. A theme overrides this view with `views/blocks/ev
 
 Modifiers: `label`, `required`, `default`, `min`, `max`, `pattern` (a regular expression valid in PHP and JavaScript, no delimiters or anchors) and `marks` (rich text: `Bold`, `Italic`, `Underline`, `Strike`, `Code`, `Link`).
 
-A default fills a new block, or a field that is left out of the request. A text, text area or link that the editor empties stays empty.
+A default fills a new block, or a field that is left out of the request. A text, text area or link that the editor empties stays empty, and so does an image the editor removes. A default that has to be looked up (a media item's id) is given as a closure: `->default(fn (): ?int => ...)`.
 
 ## Images and lists
 
