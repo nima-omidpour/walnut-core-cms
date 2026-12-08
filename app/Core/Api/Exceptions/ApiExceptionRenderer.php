@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Api\Exceptions;
 
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -51,7 +52,8 @@ final class ApiExceptionRenderer
 
     public static function render(Throwable $e, Request $request): ?JsonResponse
     {
-        if (! self::applies($request)) {
+        // An exception that carries its own answer (such as a rate limiter's) keeps it.
+        if (! self::applies($request) || $e instanceof HttpResponseException) {
             return null;
         }
 

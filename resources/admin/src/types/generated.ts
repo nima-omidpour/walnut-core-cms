@@ -217,6 +217,73 @@ name: string,
 slug: string,
 taxonomy: string,
 };
+export type FormChoiceData = {
+id: number,
+name: string,
+};
+export type FormConditionData = {
+field: string,
+value: string,
+};
+export type FormData = {
+id: number,
+key: string | null,
+name: string,
+registered: boolean,
+available: boolean,
+fields: FormFieldData[],
+settings: FormSettingsData,
+submissions_count: number,
+unread_count: number,
+updated_at: string | null,
+};
+export type FormFieldData = {
+name: string,
+type: FormFieldType,
+label: string,
+required: boolean,
+placeholder: string | null,
+help: string | null,
+width: FormFieldWidth,
+options: FormOptionData[],
+max_length: number | null,
+extensions: string[],
+max_size_mb: number | null,
+only_when: FormConditionData | null,
+};
+export type FormFieldType = 'text' | 'textarea' | 'email' | 'tel' | 'number' | 'select' | 'radio' | 'checkbox' | 'file';
+export type FormFieldWidth = 'full' | 'half' | 'third';
+export type FormFileData = {
+label: string,
+name: string,
+size: number,
+};
+export type FormOptionData = {
+value: string,
+label: string,
+};
+export type FormSettingsData = {
+submit_label: string | null,
+success_message: string | null,
+notify: string[],
+};
+export type FormSubmissionData = {
+id: number,
+form_id: number,
+values: FormValueData[],
+files: FormFileData[],
+source: string | null,
+ip: string | null,
+user_agent: string | null,
+read: boolean,
+created_at: string | null,
+};
+export type FormValueData = {
+name: string,
+label: string,
+type: string,
+value: string,
+};
 export type HealthCardData = {
 checks: HealthCheckData[],
 };

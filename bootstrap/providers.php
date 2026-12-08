@@ -6,6 +6,7 @@ use App\Core\Auth\AuthServiceProvider;
 use App\Core\Backups\BackupsServiceProvider;
 use App\Core\Content\ContentServiceProvider;
 use App\Core\Dashboard\DashboardServiceProvider;
+use App\Core\Forms\FormsServiceProvider;
 use App\Core\Hooks\HookServiceProvider;
 use App\Core\Installer\InstallerServiceProvider;
 use App\Core\Media\MediaServiceProvider;
@@ -28,6 +29,8 @@ return [
     AppServiceProvider::class,
     HookServiceProvider::class,
     SettingsServiceProvider::class,
+    // Before the modules, so they can declare their forms.
+    FormsServiceProvider::class,
     ModuleServiceProvider::class,
     ActivityServiceProvider::class,
     ApiServiceProvider::class,

@@ -8,6 +8,7 @@ use App\Core\Activity\Support\ActivityLog;
 use App\Core\Backups\Exceptions\BackupFailed;
 use App\Core\Backups\Support\BackupPassword;
 use App\Core\Backups\Support\BackupStatus;
+use App\Core\Forms\Support\Attachments;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -17,8 +18,8 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Makes one backup (docs/07 "Secrets, backups, logs and personal data", ADR 0011): database dump
- * and media folder in an AES-256 encrypted zip, stored on the private `backups` disk, copied off
+ * Makes one backup (docs/07 "Secrets, backups, logs and personal data", ADR 0011): database dump,
+ * media folder and form attachments in an AES-256 encrypted zip, stored on the private `backups` disk, copied off
  * site when `BACKUP_OFFSITE_DISK` is set, then old backups are pruned. Only one runs at a time.
  *
  * Needs `BACKUP_ARCHIVE_PASSWORD` (16+ characters); without it nothing is written, because an
@@ -68,7 +69,7 @@ final class CreateBackup
                 'database_file' => basename($databaseFile),
                 'php' => PHP_VERSION,
                 'note' => 'APP_KEY and .env are not part of this backup. Keep them somewhere else.',
-            ]);
+            ], Storage::disk(Attachments::DISK)->path(Attachments::FOLDER));
 
             $size = (int) filesize($zipPath);
             $this->store($zipPath, $name);

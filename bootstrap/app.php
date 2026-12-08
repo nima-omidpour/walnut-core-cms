@@ -5,6 +5,7 @@ use App\Core\Auth\Http\Middleware\EnforceSessionTimeouts;
 use App\Core\Auth\Http\Middleware\RequirePasswordConfirmation;
 use App\Core\Auth\Http\Middleware\RequireTwoFactorSetup;
 use App\Core\Auth\Http\Middleware\TrustConfiguredProxies;
+use App\Core\Forms\Http\FormTooLargePage;
 use App\Core\Installer\Http\Middleware\RedirectToInstaller;
 use App\Core\Security\Http\Middleware\ForceHttps;
 use App\Core\Security\Http\Middleware\SecurityHeaders;
@@ -13,6 +14,7 @@ use App\Core\Site\Http\NotFoundPage;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -68,4 +70,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Everywhere else a 404 is the theme's own "not found" page (task 1.15).
         $exceptions->render(fn (NotFoundHttpException $e, Request $request) => NotFoundPage::render($e, $request));
+
+        $exceptions->render(fn (PostTooLargeException $e, Request $request) => FormTooLargePage::render($e, $request));
     })->create();

@@ -761,3 +761,115 @@ figcaption,
     max-inline-size: 40rem;
     padding-block: 2rem;
 }
+
+/* Forms: the `form` block and the page a form without JavaScript lands on. */
+.form {
+    margin-block: 1.5rem;
+}
+
+.form__fields {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+    margin-block-end: 1rem;
+}
+
+.form__field {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 40rem) {
+    .form__field--half {
+        grid-column: span 3;
+    }
+
+    .form__field--third {
+        grid-column: span 2;
+    }
+}
+
+.form__label,
+.form__group legend {
+    display: block;
+    margin-block-end: 0.25rem;
+}
+
+.form__group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.form__check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form input:not([type='checkbox'], [type='radio']),
+.form select,
+.form textarea {
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+}
+
+.form [aria-invalid='true'] {
+    border-color: #dc2626;
+}
+
+.form__help {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.form__submit {
+    min-block-size: 2.75rem;
+    padding-inline: 1.5rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: var(--bg);
+    font: inherit;
+    cursor: pointer;
+}
+
+.form input:focus-visible,
+.form select:focus-visible,
+.form textarea:focus-visible,
+.form__submit:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.form__errors,
+.form__success {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+}
+
+.form__errors {
+    margin-block-end: 1rem;
+    border-color: #dc2626;
+}
+
+.form__errors ul {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+}
+
+.form__success {
+    border-color: var(--accent);
+}
+
+.form-page {
+    max-inline-size: 40rem;
+    padding-block: 2rem;
+}

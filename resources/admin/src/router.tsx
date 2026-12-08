@@ -89,6 +89,9 @@ const LazyAppearance = lazy(() => import('./pages/AppearancePage'));
 const LazySettings = lazy(() => import('./pages/SettingsPage'));
 const LazyRedirects = lazy(() => import('./pages/RedirectsPage'));
 const LazyNotFoundLog = lazy(() => import('./pages/NotFoundLogPage'));
+const LazyForms = lazy(() => import('./pages/FormsPage'));
+const LazyFormEditor = lazy(() => import('./pages/FormEditorPage'));
+const LazySubmissions = lazy(() => import('./pages/SubmissionsPage'));
 const LazyActivity = lazy(() => import('./pages/ActivityPage'));
 const LazyBackups = lazy(() => import('./pages/BackupsPage'));
 const LazySystem = lazy(() => import('./pages/SystemPage'));
@@ -159,6 +162,28 @@ const notFoundLogRoute = createRoute({
     path: '/redirects/not-found',
     component: LazyNotFoundLog,
 });
+const formsRoute = createRoute({
+    getParentRoute: () => layoutRoute,
+    path: '/forms',
+    component: LazyForms,
+});
+// `/forms/new` makes one.
+const formEditorRoute = createRoute({
+    getParentRoute: () => layoutRoute,
+    path: '/forms/$formId',
+    component: function FormEditorRoute() {
+        const { formId } = formEditorRoute.useParams();
+        return <LazyFormEditor key={formId} formId={formId} />;
+    },
+});
+const formMessagesRoute = createRoute({
+    getParentRoute: () => layoutRoute,
+    path: '/forms/$formId/messages',
+    component: function FormMessagesRoute() {
+        const { formId } = formMessagesRoute.useParams();
+        return <LazySubmissions key={formId} formId={formId} />;
+    },
+});
 const activityRoute = createRoute({
     getParentRoute: () => layoutRoute,
     path: '/activity',
@@ -222,6 +247,9 @@ export const routeTree = rootRoute.addChildren([
             settingsRoute,
             redirectsRoute,
             notFoundLogRoute,
+            formsRoute,
+            formEditorRoute,
+            formMessagesRoute,
             activityRoute,
             backupsRoute,
             systemRoute,

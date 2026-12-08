@@ -3,6 +3,7 @@
 use App\Core\Backups\Jobs\RunBackupJob;
 use App\Core\Content\Jobs\PublishScheduledEntries;
 use App\Core\Dashboard\Widgets\HealthWidget;
+use App\Core\Forms\Models\FormSubmission;
 use App\Core\Media\Jobs\PruneMediaUploads;
 use App\Core\Redirects\Jobs\PruneNotFoundLog;
 use App\Core\Security\Jobs\ProbeMediaFolderJob;
@@ -48,8 +49,7 @@ Schedule::job(new BuildSitemapsJob)
 // Data retention (docs/07, task 2.5): nothing personal or sensitive is kept longer than needed.
 // Activity log entries after config('activitylog.delete_records_older_than_days') (365 days),
 // expired password reset tokens, failed jobs after 30 days (their payloads can hold personal
-// data), and models that declare their own retention with the Prunable trait (such as form
-// submissions after 180 days, once forms exist).
+// data), and models that declare their own retention with the Prunable trait.
 Schedule::command('activitylog:clean', ['--force'])
     ->name('prune-activity-log')
     ->daily()
@@ -67,6 +67,13 @@ Schedule::command('queue:prune-failed', ['--hours=720'])
 
 Schedule::command('model:prune')
     ->name('prune-models')
+    ->daily()
+    ->withoutOverlapping();
+
+// What visitors sent through forms, with their files, after the retention period (180 days by
+// default, a setting). model:prune only finds app/Models by itself, so core models are named.
+Schedule::command('model:prune', ['--model' => [FormSubmission::class]])
+    ->name('prune-form-submissions')
     ->daily()
     ->withoutOverlapping();
 

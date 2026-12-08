@@ -54,6 +54,8 @@ final class DefaultRoles
                 'content.html',
                 ...self::EDITOR_MEDIA,
                 'menus.manage', 'redirects.manage',
+                // Forms and what visitors sent (task 3.4).
+                'forms.view', 'forms.manage',
                 // The theme and its settings (task 3.8).
                 'themes.manage',
                 // Site settings; header and footer scripts are Admin-only (docs/07).
@@ -66,7 +68,7 @@ final class DefaultRoles
                 'system.view', 'system.cache',
             ]],
             self::EDITOR => ['level' => 50, 'permissions' => [
-                ...self::EDITOR_CONTENT, ...self::EDITOR_MEDIA, 'menus.manage', 'redirects.manage',
+                ...self::EDITOR_CONTENT, ...self::EDITOR_MEDIA, 'menus.manage', 'redirects.manage', 'forms.view',
             ]],
             // Authors write and manage their own entries and submit them for review, and upload
             // and manage their own files.

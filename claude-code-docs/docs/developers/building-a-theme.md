@@ -95,6 +95,10 @@ Copy the core view you want to change from `resources/views/theme` and edit it. 
 - `$theme->head()` goes after your stylesheet: it prints changed colours, the favicon and the site's header code.
 - `$theme->footer()` prints the site's footer code.
 
+## Forms
+
+The `form` block draws `theme::partials.form`, and a send without JavaScript ends on `theme::form`. Override either, or just style the `form__*` classes. Keep `$publicForm->hiddenFields()` inside the form: a post without it is refused. To send with a script, post the form's `FormData` with `Accept: application/json` and show the `message` of the answer.
+
 ## Settings editors can change
 
 ```json

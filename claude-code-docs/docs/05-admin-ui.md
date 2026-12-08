@@ -83,6 +83,10 @@ The mockups load Vazirmatn from Google Fonts only to render; the admin itself se
 ## System screen (task 3.10)
 `/admin/system` (`system.view`): server and site checks with a fix hint under each warning, "Clear cache" (`system.cache`) and, with `system.logs`, a log viewer that loads on request after a password confirmation and prints plain left-to-right text.
 
+## Forms screens (task 3.4)
+
+`/forms` lists forms with their new messages. The designer (`/forms/new`, `/forms/{id}`) is a list of collapsible field cards moved with up and down buttons, then the recipients and wording; a module's form shows its fields read-only. `/forms/{id}/messages` is a server table with search, a message dialog, bulk actions and CSV download. The `form` block only picks a form.
+
 ## Standards
 - One pattern per screen type. List screens use the shared `DataTable` (server-side filter, sort, paginate, bulk actions, filters in the URL). Edit screens use React Hook Form + Zod with server errors mapped back to fields.
 - Editor screen: block editor in the centre, SEO panel with Google preview, unsaved-changes guard, preview in a new tab.

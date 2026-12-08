@@ -29,13 +29,15 @@ final class ActivityLog
 
     public const REDIRECTS = 'redirects';
 
+    public const FORMS = 'forms';
+
     public const SETTINGS = 'settings';
 
     /** Backups and other system tools (task 2.7). */
     public const SYSTEM = 'system';
 
     /** Every module that writes to the log, in the order the screen lists them. */
-    public const MODULES = [self::AUTH, self::USERS, self::CONTENT, self::MEDIA, self::NAVIGATION, self::REDIRECTS, self::SETTINGS, self::SYSTEM];
+    public const MODULES = [self::AUTH, self::USERS, self::CONTENT, self::MEDIA, self::NAVIGATION, self::REDIRECTS, self::FORMS, self::SETTINGS, self::SYSTEM];
 
     private const MAX_VALUE_LENGTH = 500;
 

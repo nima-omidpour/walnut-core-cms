@@ -7,6 +7,7 @@ namespace App\Core\Activity\Support;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
+use App\Core\Forms\Models\Form;
 use App\Core\Media\Models\Media;
 use App\Core\Media\Models\MediaFolder;
 use App\Core\Navigation\Models\Menu;
@@ -75,6 +76,12 @@ final class TrackedModels
                 'module' => ActivityLog::REDIRECTS,
                 'attributes' => ['from_path', 'to_path', 'status_code'],
                 'label' => 'from_path',
+            ],
+            // The form's design only; what visitors send is never logged.
+            Form::class => [
+                'module' => ActivityLog::FORMS,
+                'attributes' => ['name', 'settings'],
+                'label' => 'name',
             ],
         ];
     }

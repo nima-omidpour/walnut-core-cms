@@ -80,7 +80,7 @@ Every `/api/admin/v1` route has `auth:sanctum` and a `can:` check. The exception
     - backups and restore tests (2.7)
     - signed updates and safe zip extraction (3.9)
     - log viewer (3.10, done: ADR 0017)
-    - public forms, CSV export and submission retention (3.4)
+    - public forms, CSV export and submission retention (3.4, done: ADR 0019)
     - the activity log screen (2.6)
     - the pre-v1.0 external review
 

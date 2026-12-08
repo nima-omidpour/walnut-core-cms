@@ -1,5 +1,6 @@
 import {
     Brush,
+    ClipboardList,
     DatabaseBackup,
     FileText,
     FolderTree,
@@ -29,6 +30,7 @@ export type NavTarget =
     | '/terms'
     | '/library'
     | '/media'
+    | '/forms'
     | '/menus'
     | '/appearance'
     | '/settings'
@@ -73,6 +75,7 @@ export const navGroups: NavGroup[] = [
             { to: '/terms', labelKey: 'nav.terms', icon: FolderTree, permission: 'content.terms' },
             { to: '/library', labelKey: 'nav.library', icon: Library, permission: 'content.view' },
             { to: '/media', labelKey: 'nav.media', icon: Images, permission: 'media.view' },
+            { to: '/forms', labelKey: 'nav.forms', icon: ClipboardList, permission: 'forms.view' },
         ],
     },
     {

@@ -147,6 +147,32 @@ Every route needs `redirects.manage` (Admin and Editor by default; task 1.17).
 | `DELETE /not-found-log/{id}` | Removes one path. 204 |
 | `DELETE /not-found-log` | Clears the log. 204 |
 
+## Forms
+
+Task 3.4, ADR 0019. `forms.view` is held by Admin and Editor, `forms.manage` by Admin.
+
+| Endpoint | Permission | Notes |
+| --- | --- | --- |
+| `GET /forms` | `forms.view` | Every form as `FormData`, with `submissions_count` and `unread_count`. Forms declared by modules are included |
+| `GET /form-options` | `forms.view` or `content.view` | `{ id, name }` of the forms in use, for the block picker |
+| `POST /forms` | `forms.manage` | `{ name, fields, settings? }`. `fields` (1 to 50): `name` (`a-z`, digits, `_`; unique), `type` (`text`, `textarea`, `email`, `tel`, `number`, `select`, `radio`, `checkbox`, `file`), `label`, `required`, `placeholder`, `help`, `width` (`full`, `half`, `third`), `options` (needed for `select` and `radio`), `max_length`, `extensions`, `max_size_mb` (1 to 20). `settings`: `submit_label`, `success_message`, `notify` (at most 5 addresses). 201 |
+| `GET /forms/{id}` | `forms.view` | |
+| `PATCH /forms/{id}` | `forms.manage` | Only what is sent changes. A module's form ignores `fields` |
+| `DELETE /forms/{id}` | `forms.manage` | With its messages and files. 422 for a module's form while the module is on. 204 |
+| `GET /forms/{id}/submissions` | `forms.view` | `FormSubmissionData`. Filter: `search`. Sort: `created_at` (default `-created_at`) |
+| `GET /forms/{id}/submissions/{sid}` | `forms.view` | Marks it read |
+| `GET /forms/{id}/submissions/{sid}/files/{index}` | `forms.view` | The attachment, as a download |
+| `GET /forms/{id}/submissions/export` | `forms.view` | CSV (UTF-8 with BOM, oldest first, Jalali dates, formula cells escaped). Logged |
+| `POST /forms/{id}/submissions/bulk` | `forms.view`; `delete` also `forms.manage` | `{ action: "delete" or "mark_read", ids }` (at most 100). Answers `{ data: { affected } }` |
+
+### The public endpoint
+
+Not part of the admin API: no session and no CSRF token (ADR 0019).
+
+| Endpoint | Notes |
+| --- | --- |
+| `POST /forms/{id}` | The form's fields (multipart when it has a file), `_stamp` and an empty `_website`. With `Accept: application/json`: 200 `{ message }`, or 422 `{ message, errors }` keyed by field name (`form` for the whole). Otherwise 303 to `/forms/{id}/sent`, or the themed form with errors (422). 403 from another site's `Origin`, 404 for an unknown or switched-off form, 413 when too large, 429 over the limit |
+
 ## Menus
 
 Every route needs `menus.manage` (Admin and Editor by default).

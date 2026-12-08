@@ -83,7 +83,7 @@ Every point below is an acceptance criterion. A task that touches one of these a
 - **Redirects:** `to_path` must be a relative path or an `http(s)` URL. Loops and chains longer than one hop are rejected on save. (Task 1.17: protocol-relative `//host`, backslashes and control characters are refused too; a redirect is looked up only for a GET or HEAD that would otherwise be a 404, so it never hides a live page; the visitor's query string is kept when the target has none. Slug changes flatten existing redirects instead of chaining them.)
 
 ### Public forms
-- A page that contains a session CSRF token must never enter the guest page cache. Choose one approach per install and test it: pages with forms bypass the cache, **or** the form endpoint is CSRF-exempt and protected by honeypot, minimum fill time and rate limiting. Never cache a shared CSRF token.
+- A page that contains a session CSRF token must never enter the guest page cache. Choose one approach per install and test it: pages with forms bypass the cache, **or** the form endpoint is CSRF-exempt and protected by honeypot, minimum fill time and rate limiting. Never cache a shared CSRF token. (Task 3.4, ADR 0019: the second approach. `POST /forms/{form}` takes no token and no session; it also checks the `Origin` header and has a daily limit.)
 - **Spam and abuse:** honeypot field, rate limit of 5 submissions per minute per IP, server-side validation against the stored form schema, unknown fields dropped, a size limit per field.
 - **Email notifications:** visitor input never goes into mail headers. Reply-To is set only from a validated email field.
 - **CSV export:** cells that start with `=`, `+`, `-`, `@`, tab or carriage return are prefixed with `'` (prevents CSV/formula injection).

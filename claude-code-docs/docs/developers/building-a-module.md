@@ -130,6 +130,30 @@ app(SettingsManager::class)->get('events', 'per_page');
 - A group appears on the settings screen and uses `settings.view` / `settings.update`.
 - The screen takes its titles from the admin's translation files (`settings.sections.<group>`, `settings.fields.<group>.<key>`). Without a rebuild of the admin it shows those key names. Return `true` from `internal()` to keep a group off the screen and manage it yourself.
 
+### A form
+
+For a form your theme draws itself. Editors set its recipients and wording in the admin; the fields stay yours.
+
+```php
+// boot()
+$this->app->make(FormRegistry::class)->register('events.signup', fn (): RegisteredForm => new RegisteredForm('events.signup', __('Event sign-up'), [
+    new FormFieldData('name', FormFieldType::Text, __('Name')),
+    new FormFieldData('phone', FormFieldType::Tel, __('Mobile number'), required: true),
+]));
+```
+
+In a block, hand the form to the view with `app(FindPublicForm::class)->byKey('events.signup')`, and in Blade:
+
+```blade
+<form method="post" action="{{ $form->action() }}">
+    {{ $form->hiddenFields() }}
+    <input type="tel" name="phone" required>
+    <button type="submit">{{ $form->submitLabel() }}</button>
+</form>
+```
+
+Use the declared names. Add `enctype="multipart/form-data"` for a file field. A field with `only_when: new FormConditionData('type', 'job')` is read only when `type` was sent as `job`; do not mark its input `required` unless your script also disables it. A block that draws a form must return `true` from `isDynamic()`. `FormSubmitted` fires after a message is saved.
+
 ### Permissions and policies
 
 Declare permissions in `module.json`, then define who passes:
