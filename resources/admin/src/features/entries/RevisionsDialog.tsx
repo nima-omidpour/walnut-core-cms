@@ -374,7 +374,7 @@ function FieldCompare({ row }: { row: FieldRow }) {
     const changed = row.revision !== row.current;
     return (
         <div>
-            <dt className="mb-1 text-xs text-muted-foreground">
+            <dt className="mb-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 {row.label}
                 {changed && <ChangeLabel>{t('revisions.status.changed')}</ChangeLabel>}
             </dt>
@@ -408,7 +408,7 @@ function Cell({ tone, children }: { tone: BlockDiffStatus | 'empty'; children: R
 }
 
 function ChangeLabel({ children }: { children: ReactNode }) {
-    return <span className="ms-2 rounded-sm bg-muted px-1.5 py-0.5 text-[11px]">{children}</span>;
+    return <span className="rounded-sm bg-muted px-1.5 py-0.5 text-[11px]">{children}</span>;
 }
 
 function BlockCompare({

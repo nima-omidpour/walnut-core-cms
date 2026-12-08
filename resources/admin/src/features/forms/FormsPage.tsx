@@ -104,20 +104,24 @@ export default function FormsPage() {
                             {forms.map((form) => (
                                 <TableRow key={form.id}>
                                     <TableCell className="text-start">
-                                        <Link
-                                            to="/forms/$formId/messages"
-                                            params={{ formId: String(form.id) }}
-                                            className="font-medium text-primary underline-offset-4 hover:underline"
-                                        >
-                                            {form.name}
-                                        </Link>
-                                        {form.registered && (
-                                            <span className="ms-2 rounded-full bg-muted px-2 py-0.5 text-xs">
-                                                {form.available
-                                                    ? t('forms.fromModule')
-                                                    : t('forms.moduleOff')}
-                                            </span>
-                                        )}
+                                        {/* Separate boxes: Persian letters of two inline
+                                            elements join, whatever margin is between them. */}
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <Link
+                                                to="/forms/$formId/messages"
+                                                params={{ formId: String(form.id) }}
+                                                className="font-medium text-primary underline-offset-4 hover:underline"
+                                            >
+                                                {form.name}
+                                            </Link>
+                                            {form.registered && (
+                                                <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                                                    {form.available
+                                                        ? t('forms.fromModule')
+                                                        : t('forms.moduleOff')}
+                                                </span>
+                                            )}
+                                        </div>
                                     </TableCell>
                                     <TableCell className="text-center">
                                         {formatNumber(form.submissions_count, i18n.language)}
