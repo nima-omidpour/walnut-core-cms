@@ -90,81 +90,79 @@ export default function FormsPage() {
             )}
 
             {forms.length > 0 && (
-                <div className="overflow-x-auto rounded-lg border bg-card">
-                    <Table>
-                        <TableCaption className="sr-only">{t('forms.title')}</TableCaption>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead className="text-start">{t('forms.name')}</TableHead>
-                                <TableHead>{t('forms.messages')}</TableHead>
-                                <TableHead>{t('forms.actions')}</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {forms.map((form) => (
-                                <TableRow key={form.id}>
-                                    <TableCell className="text-start">
-                                        {/* Separate boxes: Persian letters of two inline
-                                            elements join, whatever margin is between them. */}
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <Link
-                                                to="/forms/$formId/messages"
-                                                params={{ formId: String(form.id) }}
-                                                className="font-medium text-primary underline-offset-4 hover:underline"
-                                            >
-                                                {form.name}
-                                            </Link>
-                                            {form.registered && (
-                                                <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
-                                                    {form.available
-                                                        ? t('forms.fromModule')
-                                                        : t('forms.moduleOff')}
-                                                </span>
-                                            )}
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="text-center">
-                                        {formatNumber(form.submissions_count, i18n.language)}
-                                        {form.unread_count > 0 && (
-                                            <span className="ms-2 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
-                                                {t('forms.unread', {
-                                                    shown: formatNumber(
-                                                        form.unread_count,
-                                                        i18n.language,
-                                                    ),
-                                                })}
+                <Table>
+                    <TableCaption className="sr-only">{t('forms.title')}</TableCaption>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>{t('forms.name')}</TableHead>
+                            <TableHead>{t('forms.messages')}</TableHead>
+                            <TableHead className="pe-6 text-end">{t('forms.actions')}</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {forms.map((form) => (
+                            <TableRow key={form.id}>
+                                <TableCell>
+                                    {/* Separate boxes: Persian letters of two inline
+                                        elements join, whatever margin is between them. */}
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <Link
+                                            to="/forms/$formId/messages"
+                                            params={{ formId: String(form.id) }}
+                                            className="font-medium text-primary underline-offset-4 hover:underline"
+                                        >
+                                            {form.name}
+                                        </Link>
+                                        {form.registered && (
+                                            <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                                                {form.available
+                                                    ? t('forms.fromModule')
+                                                    : t('forms.moduleOff')}
                                             </span>
                                         )}
-                                    </TableCell>
-                                    <TableCell>
-                                        <div className="flex justify-end gap-1">
-                                            {manages && (
-                                                <Button variant="ghost" size="sm" asChild>
-                                                    <Link
-                                                        to="/forms/$formId"
-                                                        params={{ formId: String(form.id) }}
-                                                    >
-                                                        {t('forms.edit')}
-                                                    </Link>
-                                                </Button>
-                                            )}
-                                            {manages && !(form.registered && form.available) && (
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    className="text-destructive hover:text-destructive"
-                                                    onClick={() => setDeleting(form)}
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                    {formatNumber(form.submissions_count, i18n.language)}
+                                    {form.unread_count > 0 && (
+                                        <span className="ms-2 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
+                                            {t('forms.unread', {
+                                                shown: formatNumber(
+                                                    form.unread_count,
+                                                    i18n.language,
+                                                ),
+                                            })}
+                                        </span>
+                                    )}
+                                </TableCell>
+                                <TableCell>
+                                    <div className="flex justify-end gap-1">
+                                        {manages && (
+                                            <Button variant="ghost" size="sm" asChild>
+                                                <Link
+                                                    to="/forms/$formId"
+                                                    params={{ formId: String(form.id) }}
                                                 >
-                                                    {t('forms.delete')}
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
+                                                    {t('forms.edit')}
+                                                </Link>
+                                            </Button>
+                                        )}
+                                        {manages && !(form.registered && form.available) && (
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="text-destructive hover:text-destructive"
+                                                onClick={() => setDeleting(form)}
+                                            >
+                                                {t('forms.delete')}
+                                            </Button>
+                                        )}
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
             )}
 
             <ConfirmDialog
