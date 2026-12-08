@@ -11,6 +11,8 @@ use App\Core\Content\Blocks\Field;
 use App\Core\Content\Blocks\Media\MediaResolver;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Support\ReusableBlocks;
+use App\Core\PageCache\PageCache;
+use App\Core\PageCache\PageCacheTags;
 use App\Core\Themes\ThemeManager;
 use App\Core\Themes\ThemeManifest;
 use Illuminate\Contracts\Cache\Repository as Cache;
@@ -41,10 +43,21 @@ final class RenderEntryContent
         private readonly BlockRegistry $registry,
         private readonly MediaResolver $media,
         private readonly ReusableBlocks $library,
+        private readonly PageCacheTags $tags,
     ) {}
 
     public function handle(Entry $entry): HtmlString
     {
+        $content = $entry->content ?? [];
+
+        // A block that shows other content renders every time, and the page is dropped from the
+        // guest page cache like a list of entries.
+        if ($this->hasDynamicBlock($content)) {
+            $this->tags->add(PageCache::LISTS);
+
+            return new HtmlString($this->render($content));
+        }
+
         $key = self::key((int) $entry->id);
         $fingerprint = $this->fingerprint($entry);
 
@@ -53,13 +66,7 @@ final class RenderEntryContent
             return new HtmlString($cached['html']);
         }
 
-        $content = $entry->content ?? [];
-
-        // Every image of every block in one query; the blocks then find theirs in the
-        // resolver's memory instead of each asking the database (task 2.4).
-        $this->media->images(array_values(array_unique([...self::mediaIds($content), ...$this->mediaFieldIds($content)])));
-
-        $html = $this->renderer->render($content)->toHtml();
+        $html = $this->render($content);
         $this->cache->put($key, ['fingerprint' => $fingerprint, 'html' => $html], (int) config('walnut.render_cache_ttl', 86400));
 
         return new HtmlString($html);
@@ -103,6 +110,38 @@ final class RenderEntryContent
         }
 
         return array_values(array_unique($ids));
+    }
+
+    /**
+     * @param  array<mixed>  $content
+     */
+    private function render(array $content): string
+    {
+        // Every image of every block in one query; the blocks then find theirs in the
+        // resolver's memory instead of each asking the database (task 2.4).
+        $this->media->images(array_values(array_unique([...self::mediaIds($content), ...$this->mediaFieldIds($content)])));
+
+        return $this->renderer->render($content)->toHtml();
+    }
+
+    private function hasDynamicBlock(mixed $blocks): bool
+    {
+        if (! is_array($blocks)) {
+            return false;
+        }
+
+        foreach ($blocks as $block) {
+            if (! is_array($block)) {
+                continue;
+            }
+
+            $type = is_string($block['type'] ?? null) ? $this->registry->find($block['type']) : null;
+            if ($type?->isDynamic() === true || $this->hasDynamicBlock($block['children'] ?? null)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

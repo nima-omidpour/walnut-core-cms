@@ -127,6 +127,17 @@ abstract class BlockType
         return [];
     }
 
+    /**
+     * True when the block shows other content (such as the latest entries), so its HTML changes
+     * without the entry being saved: the page holding it is not kept in the rendered-HTML cache,
+     * and the guest page cache drops it when published content changes. Not seen through a
+     * reusable block.
+     */
+    public function isDynamic(): bool
+    {
+        return false;
+    }
+
     /** True when there is nothing to show (such as a heading without text): nothing is rendered. */
     public function isEmpty(BlockView $block): bool
     {

@@ -133,6 +133,7 @@ Field::list('members', [
 | `validate($attrs, $children, $path, $errors)` | Checks across fields |
 | `prepare($attrs)` | Change values before saving; running it twice must give the same result |
 | `viewData($block)` | Extra view variables, such as records loaded from ids |
+| `isDynamic()` | Return true when the block shows other content, such as the latest posts: its page is not kept in the rendered-HTML cache, and the guest page cache drops it when content changes |
 | `children()` | `new ChildBlocks(allowed: null, max: 4, except: [])` makes a container |
 | `parents()` | Restrict where the block may be placed |
 | `permission()` | Permission needed to add or change it |
