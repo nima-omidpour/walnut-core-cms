@@ -73,7 +73,9 @@ final class Form extends Model
 
     public function successMessage(): string
     {
-        return $this->setting('success_message') ?? __('Thank you. Your message has been sent.');
+        $declared = $this->key === null ? null : app(FormRegistry::class)->find($this->key)?->successMessage;
+
+        return $this->setting('success_message') ?? $declared ?? __('Thank you. Your message has been sent.');
     }
 
     /** @return list<string> */

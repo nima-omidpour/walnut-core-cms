@@ -23,6 +23,8 @@ final readonly class RegisteredForm
         public string $key,
         public string $name,
         public array $fields,
+        /** The thank-you shown until an editor writes another in the admin. */
+        public ?string $successMessage = null,
     ) {
         if (preg_match(self::KEY_PATTERN, $key) !== 1) {
             throw new InvalidArgumentException(sprintf('Form key "%s" must look like "module.form".', $key));

@@ -152,7 +152,7 @@ In a block, hand the form to the view with `app(FindPublicForm::class)->byKey('e
 </form>
 ```
 
-Use the declared names. Add `enctype="multipart/form-data"` for a file field. A field with `only_when: new FormConditionData('type', 'job')` is read only when `type` was sent as `job`; do not mark its input `required` unless your script also disables it. A block that draws a form must return `true` from `isDynamic()`. `FormSubmitted` fires after a message is saved.
+Pass `successMessage:` to `RegisteredForm` for your own thank-you text; an editor's wording in the admin replaces it. Use the declared names. Add `enctype="multipart/form-data"` for a file field. A field with `only_when: new FormConditionData('type', 'job')` is read only when `type` was sent as `job`; do not mark its input `required` unless your script also disables it. A block that draws a form must return `true` from `isDynamic()`. `FormSubmitted` fires after a message is saved.
 
 ### Permissions and policies
 
