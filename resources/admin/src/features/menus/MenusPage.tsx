@@ -376,7 +376,7 @@ function MenuEditor({
     });
 
     return (
-        <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
             <AddLinksPanel
                 canSearchEntries={canSearchEntries}
                 disabled={save.isPending}
