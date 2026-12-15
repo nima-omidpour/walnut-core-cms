@@ -30,6 +30,30 @@ const loginRoute = createRoute({
     component: lazyRouteComponent(() => import('./pages/LoginPage')),
 });
 
+// Password recovery, for signed-out visitors. The reset email links to /admin/reset-password with
+// the token and the address in the query (ResetPasswordNotification).
+const forgotPasswordRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/forgot-password',
+    beforeLoad: ({ context }) => requireGuest(context.queryClient),
+    component: lazyRouteComponent(() => import('./pages/ForgotPasswordPage')),
+});
+
+const LazyResetPassword = lazy(() => import('./pages/ResetPasswordPage'));
+const resetPasswordRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/reset-password',
+    beforeLoad: ({ context }) => requireGuest(context.queryClient),
+    validateSearch: (search: Record<string, unknown>): { token: string; email: string } => ({
+        token: typeof search.token === 'string' ? search.token : '',
+        email: typeof search.email === 'string' ? search.email : '',
+    }),
+    component: function ResetPasswordRoute() {
+        const { token, email } = resetPasswordRoute.useSearch();
+        return <LazyResetPassword token={token} email={email} />;
+    },
+});
+
 // A role requires two-factor and it is not set up: this is the only screen until it is (task 3.6).
 const twoFactorSetupRoute = createRoute({
     getParentRoute: () => rootRoute,
@@ -232,6 +256,8 @@ const entryEditorRoute = createRoute({
 
 export const routeTree = rootRoute.addChildren([
     loginRoute,
+    forgotPasswordRoute,
+    resetPasswordRoute,
     twoFactorSetupRoute,
     authedRoute.addChildren([
         layoutRoute.addChildren([

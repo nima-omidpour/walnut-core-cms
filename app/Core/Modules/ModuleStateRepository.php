@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Modules;
 
+use App\Core\Installer\Installation;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Schema;
 use PDOException;
@@ -15,7 +16,10 @@ use Throwable;
  */
 final class ModuleStateRepository
 {
-    public function __construct(private readonly LoggerInterface $logger) {}
+    public function __construct(
+        private readonly LoggerInterface $logger,
+        private readonly Installation $installation,
+    ) {}
 
     /**
      * Names of enabled modules.
@@ -39,7 +43,9 @@ final class ModuleStateRepository
 
             return $names;
         } catch (QueryException|PDOException $e) {
-            if (! $this->tableIsMissing()) {
+            // Before install there is no database yet, or no modules table: nothing to report.
+            // A warning on every page would bury the installer's real errors in the log.
+            if ($this->installation->isInstalled() && ! $this->tableIsMissing()) {
                 $this->logger->warning('Could not read enabled modules; no modules were loaded.', [
                     'exception' => $e->getMessage(),
                 ]);

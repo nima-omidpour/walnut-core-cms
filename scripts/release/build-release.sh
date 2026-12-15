@@ -76,7 +76,7 @@ for dev in pestphp phpunit larastan fakerphp mockery nunomaduro/collision larave
 done
 for required in .htaccess .env.example composer.json artisan public/index.php public/.htaccess public/media/.htaccess \
     vendor/autoload.php public/build/manifest.json resources/security/common-passwords.txt \
-    themes/default/theme.json lang/fa.json extensions/modules/.gitkeep extensions/themes/.gitkeep; do
+    themes/default/theme.json lang/fa.json lang/fa/validation.php extensions/modules/.gitkeep extensions/themes/.gitkeep; do
     [[ -e "$required" ]] || fail "$required is missing from the release"
 done
 # A site's own code never ships with the core (ADR 0018).

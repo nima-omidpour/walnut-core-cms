@@ -6,7 +6,7 @@
     <form class="card" method="post" action="{{ route('installer.token') }}">
         @csrf
         <h2>{{ __('Setup token') }}</h2>
-        <p>{{ __('To prove that you own this server, open this file in your host\'s file manager (cPanel → File Manager) and copy the code inside it:') }}</p>
+        <p>{{ __('To prove that you own this server, open this file in your host\'s file manager (File Manager) and copy the code inside it:') }}</p>
         <p><code>{{ $tokenFile }}</code></p>
 
         <div class="field">

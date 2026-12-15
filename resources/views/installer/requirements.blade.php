@@ -13,7 +13,7 @@
 @section('content')
     @unless ($passed)
         <div class="alert" role="alert">
-            {{ __('Some requirements are not met. Fix the items marked in red (in cPanel: "Select PHP Version" for extensions, File Manager for permissions), then check again.') }}
+            {{ __('Some requirements are not met. Fix the items marked in red (in your host's panel: the PHP version/extensions page for extensions, File Manager for permissions), then check again.') }}
         </div>
     @endunless
 

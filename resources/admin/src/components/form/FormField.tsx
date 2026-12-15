@@ -5,6 +5,8 @@ import {
     type ControllerRenderProps,
     type FieldValues,
 } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { displayDigits } from '../../lib/digits';
 import { cn } from '../../lib/utils';
 import { Checkbox } from '../ui/checkbox';
 import { Input, type InputProps } from '../ui/input';
@@ -42,6 +44,8 @@ export function FormField({
     children,
 }: FormFieldProps) {
     const { control } = useFormContext();
+    // Messages from the server carry Latin digits (":min" = 12); show them as the UI language does.
+    const { i18n } = useTranslation();
     const id = useId();
     const descriptionId = `${id}-description`;
     const errorId = `${id}-error`;
@@ -83,7 +87,7 @@ export function FormField({
                         )}
                         {message !== undefined && (
                             <p id={errorId} role="alert" className="text-sm text-destructive">
-                                {message}
+                                {displayDigits(message, i18n.language)}
                             </p>
                         )}
                     </div>

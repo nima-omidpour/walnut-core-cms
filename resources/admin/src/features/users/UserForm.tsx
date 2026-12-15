@@ -17,8 +17,12 @@ import type { UserData } from '../../types/generated';
 import { useConfirmedRun } from '../auth/password-confirmation';
 import { ResetUserTwoFactor } from '../two-factor/ResetUserTwoFactor';
 import { createUser, updateUser, type RoleOption, type UserInput } from './api';
+import { DeleteUser } from './DeleteUser';
 
 const MOBILE = /^09\d{9}$/;
+
+/** Same minimum as the server's PasswordPolicy::MIN_LENGTH (docs/07). */
+const PASSWORD_MIN_LENGTH = 12;
 
 /** Validation messages are Persian; the password rule mirrors the server's policy minimum. */
 export function userSchema(mode: 'create' | 'edit') {
@@ -39,8 +43,10 @@ export function userSchema(mode: 'create' | 'edit') {
             .string()
             .refine(
                 (value) =>
-                    mode === 'create' ? value.length >= 8 : value === '' || value.length >= 8,
-                'گذرواژه باید حداقل ۸ نویسه باشد.',
+                    mode === 'create'
+                        ? value.length >= PASSWORD_MIN_LENGTH
+                        : value === '' || value.length >= PASSWORD_MIN_LENGTH,
+                'گذرواژه باید حداقل ۱۲ نویسه باشد.',
             ),
     });
 }
@@ -189,6 +195,7 @@ function UserFormBody({
                 <ResetUserTwoFactor user={user} onDone={onDone} />
             )}
             <SubmitButton className="w-full">{t('common.save')}</SubmitButton>
+            {user !== undefined && <DeleteUser user={user} onDone={onDone} />}
         </Form>
     );
 }

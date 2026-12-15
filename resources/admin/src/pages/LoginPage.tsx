@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui/button';
 import { Checkbox } from '../components/ui/checkbox';
@@ -173,6 +173,12 @@ export default function LoginPage() {
                     <Button type="submit" disabled={pending} className="w-full">
                         {t('auth.submit')}
                     </Button>
+                    <Link
+                        to="/forgot-password"
+                        className="block text-center text-sm text-primary underline"
+                    >
+                        {t('auth.forgotLink')}
+                    </Link>
                 </form>
             )}
         </main>

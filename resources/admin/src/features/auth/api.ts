@@ -1,7 +1,7 @@
 import { isAxiosError } from 'axios';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { redirect } from '@tanstack/react-router';
-import type { ApiItem } from '../../types/api';
+import type { ApiError, ApiItem } from '../../types/api';
 import type { CurrentUserData } from '../../types/generated';
 import { API_BASE, ensureCsrfCookie, http } from '../../lib/http';
 
@@ -89,6 +89,36 @@ export async function passTwoFactorChallenge(
     );
     queryClient.setQueryData(meQueryOptions.queryKey, response.data.data);
     return response.data.data;
+}
+
+/** The server's message for a failed auth request: the first field error, else the message. */
+export function authErrorMessage(caught: unknown): string | undefined {
+    if (!isAxiosError<ApiError>(caught)) {
+        return undefined;
+    }
+    const data = caught.response?.data;
+    const fieldError = data?.errors === undefined ? undefined : Object.values(data.errors)[0]?.[0];
+    return fieldError ?? data?.message;
+}
+
+/**
+ * Asks for a password reset link. The server answers the same whether or not the account
+ * exists, so the screen can never be used to find out who has one.
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+    await ensureCsrfCookie();
+    await http.post('/admin/forgot-password', { email }, { skipAuthRedirect: true });
+}
+
+/** Sets a new password with the token from the reset email. */
+export async function resetPassword(input: {
+    token: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+}): Promise<void> {
+    await ensureCsrfCookie();
+    await http.post('/admin/reset-password', input, { skipAuthRedirect: true });
 }
 
 /** Guard of the forced setup screen: only for someone who must set up two-factor. */

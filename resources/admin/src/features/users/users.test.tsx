@@ -207,7 +207,7 @@ describe('create a user', () => {
         expect(await form.findByText('نام را وارد کنید.')).toBeTruthy();
         expect(form.getByText('ایمیل را وارد کنید.')).toBeTruthy();
         expect(form.getByText('حداقل یک نقش انتخاب کنید.')).toBeTruthy();
-        expect(form.getByText('گذرواژه باید حداقل ۸ نویسه باشد.')).toBeTruthy();
+        expect(form.getByText('گذرواژه باید حداقل ۱۲ نویسه باشد.')).toBeTruthy();
         expect(writes).toHaveLength(0);
     });
 

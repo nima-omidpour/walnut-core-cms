@@ -374,8 +374,15 @@ export const en = {
         inactive: 'Inactive',
         lastLogin: 'Last sign-in',
         newPassword: 'New password',
-        passwordHint: 'At least 8 characters.',
+        passwordHint: 'At least 12 characters.',
         passwordKeep: 'Leave empty to keep the current password.',
+        delete: 'Delete user',
+        deleteHint: 'Deleting cannot be undone. To only stop someone signing in, deactivate them.',
+        deleteTitle: 'Delete the user "{{name}}"?',
+        deleteDescription:
+            'Their account is deleted and all their sessions are closed. This cannot be undone.',
+        deleted: 'The user was deleted.',
+        deleteFailed: 'The user was not deleted. Please try again.',
         empty: 'No users yet.',
     },
     roles: {
@@ -404,6 +411,25 @@ export const en = {
         confirmDescription: 'Enter your password again to continue.',
         confirm: 'Confirm',
         passwordRequired: 'Enter your password.',
+        forgotLink: 'Forgot your password?',
+        forgotTitle: 'Reset your password',
+        forgotDescription:
+            'Enter your account email. If an account has this email, we send it a link to choose a new password.',
+        forgotSubmit: 'Send link',
+        forgotSent:
+            'If an account with that email exists, a password reset link is on its way. Check your email.',
+        forgotFailed: 'The request failed. Please try again.',
+        backToLogin: 'Back to sign in',
+        resetTitle: 'Choose a new password',
+        resetNewPassword: 'New password',
+        resetConfirmPassword: 'Repeat the password',
+        resetSubmit: 'Save password',
+        resetTooShort: 'The password must be at least {{min}} characters.',
+        resetMismatch: 'The password and its repeat do not match.',
+        resetDone: 'Your password was changed. Taking you to the sign-in page…',
+        resetBrokenLink:
+            'This link is incomplete. Open the link in the email again, or ask for a new one.',
+        resetFailed: 'The password was not changed. Please try again.',
     },
     twoFactor: {
         title: 'Two-factor authentication',

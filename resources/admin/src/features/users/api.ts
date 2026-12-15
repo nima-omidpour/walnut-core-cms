@@ -56,6 +56,11 @@ export async function updateUser(id: number, input: UserInput): Promise<UserData
     return (await http.patch<ApiItem<UserData>>(`${API_BASE}/users/${id}`, input)).data.data;
 }
 
+/** Needs the password confirmation (423); the server refuses yourself, higher roles and the last Super Admin. */
+export async function deleteUser(id: number): Promise<void> {
+    await http.delete(`${API_BASE}/users/${id}`);
+}
+
 export async function createRole(input: RoleInput): Promise<unknown> {
     return (await http.post<ApiItem<unknown>>(`${API_BASE}/roles`, input)).data.data;
 }
