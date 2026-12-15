@@ -4,6 +4,11 @@ Problems found outside the milestone tasks in `09-tasks.md`, for example while d
 
 ## Open
 
+### No "forgot password" in the admin
+- **Seen:** 2026-12-15, first deployment (goldencg.net), `/admin/login`.
+- **What happens:** the login page has no "forgot password" link, and there is no page to set a new password. The server side exists (`POST /admin/forgot-password`, `POST /admin/reset-password`, ADR 0002), and the reset email links to `/admin/reset-password?token=…&email=…` (`app/Core/Auth/Notifications/ResetPasswordNotification.php`), but the admin app has no screen at that address. A user who forgets the password cannot recover on their own; today only someone with server access can help.
+- **Done when:** the login page links to a "forgot password" screen (email or mobile, the same answer whether or not the account exists, as the endpoint already does), and `/admin/reset-password` takes the token from the link and sets a new password with the same rules as the server (12 characters, see the next item). RTL, light and dark, Persian messages.
+
 ### Password error messages are in English (admin, new user)
 - **Seen:** 2026-12-15, first deployment (goldencg.net), admin → Users → New user, password shorter than 12 characters.
 - **What happens:** the form shows `The password must be at least 12 characters.` in English under the password field.
