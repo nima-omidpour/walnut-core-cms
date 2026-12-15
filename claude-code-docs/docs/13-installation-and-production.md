@@ -164,7 +164,37 @@ Do these in the same session.
 
 Edits to `.env` apply on the next request; Walnut does not cache its configuration on shared hosting. After any edit, check that the site still opens.
 
-## 7. Production checklist
+## 7. Add the site's own theme and module
+
+Skip this section for a site that uses only the core. A client site's theme and module live in their own repository (ADR 0018) and are never in the core's release zip: its `extensions/` folder ships empty. Below, `<Module>` is the module folder (for example `Acme`) and `<theme>` the theme folder (for example `acme`).
+
+1. **Build the theme on your machine.** The server has no Node.js, so the theme's CSS and JS are compiled before upload. In the site's repository run its build (usually `npm run build`) and commit the built `assets/`. Raise `version` in `theme.json` whenever the assets change, or browsers keep the old files.
+2. **Make the zip from what is committed**, so no `node_modules` or local files go up:
+
+   ```bash
+   git status                     # must be clean
+   git archive --format=zip -o ~/site-extensions.zip HEAD extensions/
+   ```
+
+   The zip holds `extensions/modules/<Module>` and `extensions/themes/<theme>` as real files. Never zip a core folder where they are linked in for development.
+3. **Upload** the zip into `/home/ACCOUNT/walnut` and **Extract** it there. Check that `walnut/extensions/modules/<Module>/module.json` and `walnut/extensions/themes/<theme>/theme.json` exist.
+4. **Enable the module, run its migrations and publish the theme**, after the installer has finished (a module's migrations may need the first admin account, for example to add default pictures to the media library). With Terminal:
+
+   ```bash
+   cd ~/walnut
+   php artisan module:enable <Module>
+   php artisan migrate --force
+   php artisan theme:publish <theme>
+   php artisan cache:clear
+   php artisan page-cache:clear
+   ```
+
+   Without Terminal, run the same commands as a one-off cron job ([11, "One-off commands without a terminal"](11-cpanel-cron-guide.md#one-off-commands-without-a-terminal)), read the log, then **delete** the cron job.
+5. **Choose the theme** in the admin's theme screen and fill in its settings. Pictures a module adds to the media library get their smaller sizes from the queue, so the cron job (section 6) must already run.
+
+To update them later, repeat steps 1 to 3 (extracting over the old files), then run `migrate --force`, `theme:publish <theme>`, `cache:clear` and `page-cache:clear`. `module:enable` is needed only once.
+
+## 8. Production checklist
 
 Tick every line before announcing the site.
 
@@ -186,13 +216,13 @@ Tick every line before announcing the site.
 | No test content or test users | Pages, Posts, Users |
 | Search engines can see the site | **Settings → Search engines**: robots.txt does not block everything; `https://example.ir/sitemap.xml` opens |
 
-## 8. Updating to a new version
+## 9. Updating to a new version
 
 The in-app updater is not built yet (task 3.9). Until then:
 
 1. **Backups → Back up now**, then download the file.
 2. Turn on **Settings → Maintenance mode**.
-3. Build the new zip (section 2), upload it into `walnut/` and extract it over the old files. This keeps `.env`, `storage/` and `public/media`, which are not in the zip.
+3. Build the new zip (section 2), upload it into `walnut/` and extract it over the old files. This keeps `.env`, `storage/`, `public/media` and the site's own `extensions/`, which are not in the zip.
 4. Run the update commands. With **Terminal**:
 
    ```bash
@@ -207,7 +237,7 @@ The in-app updater is not built yet (task 3.9). Until then:
 
 After restoring or importing a database, also run `php artisan walnut:search-index`.
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 | Problem | Fix |
 | --- | --- |
