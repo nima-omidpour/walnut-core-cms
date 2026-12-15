@@ -149,7 +149,7 @@ Installing takes up to a minute; do not close the page. The installer then:
 - creates the tables, roles, your admin account and the theme files;
 - locks itself: `/install` now answers 404.
 
-If it stops, the message names the step and the details are in `walnut/storage/logs/laravel.log`. Fix the cause and run it again; finished steps are safe to repeat.
+If it stops, the message names the step and the details are in `walnut/storage/logs/laravel.log`: open it with **Edit** in File Manager and read the **last** entry that starts with `production.ERROR: Installer step failed:`. Its first line says what went wrong; the `#0 #1 ...` lines below show where. Do not post the log publicly (it holds server paths). Fix the cause and run it again; finished steps are safe to repeat. Section 10 lists known causes.
 
 If it says it *could not request the site's own address*, the server cannot reach its own domain (DNS not pointing at this server yet, or the host blocks it). Ask the host to allow it.
 
@@ -273,7 +273,9 @@ After restoring or importing a database, also run `php artisan walnut:search-ind
 | "the document root must point to the public folder" | The domain points at `walnut/` or the files are in `public_html`. Redo section 4.2. |
 | 500 error, blank page | Read `walnut/storage/logs/laravel.log`. Usually a missing PHP extension or a folder that is not writable. |
 | Installer: requirement red | **Select PHP Version → Extensions**, or fix permissions (section 4.3), then **Check again**. |
-| Installer: database user or password wrong | Re-check in **MySQL Databases** that the user was added to the database with all privileges. |
+| Installer: database user or password wrong | Re-check in **MySQL Databases** that the user was added to the database with all privileges. "Access denied" is the user or password; "can't connect" or "connection refused" is the host or port. With host `localhost` the port is not used (PHP connects through a local socket); to see it anyway, run `SHOW VARIABLES LIKE 'port';` in phpMyAdmin. |
+| Installer stops at "saving the site name" and `laravel.log` says `database.sqlite ... does not exist` | A bug in releases built before 15 December 2026 (commit `3203670`): settings kept the SQLite connection the installer starts with. Build the zip from current `main`, or upload only the fixed `app/Core/Settings/SettingsManager.php` over the old one. Then open `/install` again; finished steps are safe to repeat. |
+| `laravel.log` repeats "Could not read enabled modules; no modules were loaded" | Harmless before install: there is no database yet. It stops once the installer has run. |
 | Admin login loops back to the login page | `APP_URL` must be exactly the address in the browser (https, with or without `www`, as you use it). |
 | Images upload but stay without smaller sizes | The cron job is not running. |
 | Changes do not show on the site | **System → Clear cache**. |
