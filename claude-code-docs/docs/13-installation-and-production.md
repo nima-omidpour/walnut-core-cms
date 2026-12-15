@@ -31,6 +31,7 @@ bash scripts/release/build-release.sh 0.1.0
 - Your local PHP needs the `zip` and `sodium` extensions.
 - "warning: RELEASE_SIGNING_KEY is not set" is expected for a local build.
 - The result is `dist/walnut-0.1.0.zip`. It contains `vendor/` and the built admin, and never your `.env`, local database or uploads.
+- In Windows the file is under `\\wsl.localhost\Ubuntu\home\<you>\...\walnut-core-cms\dist\`. Browsers cannot always upload from a `\\wsl.localhost` path, so copy the zip to the Desktop first.
 
 Never upload your development folder: it holds your local `.env`, `node_modules` and test data.
 
@@ -50,9 +51,10 @@ Never upload your development folder: it holds your local `.env`, `node_modules`
 ### 3.2 Database
 1. Open **MySQL Databases**.
 2. Create a database, for example `ACCOUNT_walnut`.
-3. Create a user with a long random password.
+3. Create a user with a long random password (24+ characters). Leave out `$`, `"`, `'` and `#`: they need quoting in `.env`.
 4. **Add User To Database** with **ALL PRIVILEGES**.
-5. Write down the database name, user name and password. The host is usually `localhost`.
+5. Write down the database name, user name and password, in a password manager. The host is usually `localhost`, the port `3306`.
+6. Check the server version: open **phpMyAdmin** and read **Database server → Server version**, or run `SELECT VERSION();` in its **SQL** tab. MariaDB must be 10.6 or newer (11.x is fine; a suffix such as `-MariaDB-cll-lve` only means CloudLinux), MySQL 8.0 or newer. With 10.3, 10.4 or 10.5 the installer refuses the database: ask the host for a newer server.
 
 ### 3.3 SSL certificate
 Open **SSL/TLS Status** and run **AutoSSL** for the domain (or install the certificate your host gives you). Check that `https://example.ir` opens without a browser warning before you install. Installing straight on https saves changing the address later.
@@ -70,6 +72,12 @@ The same steps, under different names:
 | Email Accounts | **E-mail Manager → E-mail Accounts** |
 | Web folder `/home/ACCOUNT/public_html` | `/home/ACCOUNT/domains/example.ir/public_html` (one per domain) |
 
+Details that differ in DirectAdmin:
+
+- **Database.** Names and users get the account prefix (`ACCOUNT_`), so typing `walnut` gives `ACCOUNT_walnut` for both. Open **Advanced mode** to set the user name and password yourself; in simple mode a generated password is shown **only once**, right after **Create**, so copy it at once. There is no separate "add user to database" step.
+- **SSL.** Tick the domain and its `www` form. Leave the wildcard (`*.example.ir`) off unless it works without DNS changes. If the certificate fails, the domain's DNS does not point at this server yet.
+- **Home folder.** In File Manager, **My Files** (or the house icon) is `/home/ACCOUNT`. The `public_html` there, shown with a link icon, is DirectAdmin's own link to `domains/example.ir/public_html`: leave it alone.
+
 DirectAdmin hosts often give no SSH. Run Artisan commands as one-off cron jobs ([11, "One-off commands without a terminal"](11-cpanel-cron-guide.md#one-off-commands-without-a-terminal)), and ask support to make the domain's `public_html` a symlink to `walnut/public` (section 4.2, option C).
 
 ## 4. Upload and set the document root
@@ -77,9 +85,12 @@ DirectAdmin hosts often give no SSH. Run Artisan commands as one-off cron jobs (
 The web server must serve **only** the `public/` folder. Everything else (`.env`, `storage`, `vendor`) must stay unreachable from the web.
 
 ### 4.1 Upload
-1. In **File Manager**, go to your home folder `/home/ACCOUNT` (not `public_html`).
-2. Create a folder `walnut`, upload the zip into it and **Extract** it there.
-3. You should now have `/home/ACCOUNT/walnut/artisan` and `/home/ACCOUNT/walnut/public/index.php`.
+1. In **File Manager**, go to your home folder `/home/ACCOUNT` (not `public_html`, and not inside `domains`).
+2. Create a folder `walnut` and open it. Another name works too; then use it in place of `walnut` in every path of this guide, the cron line and the symlink.
+3. Upload the zip into it. If the File Manager refuses the size, upload it over FTP instead.
+4. **Extract** it into the **current** folder. If the panel offers to create a sub-folder, refuse: the files must not end up in `walnut/walnut-0.1.0/`.
+5. You should now have `/home/ACCOUNT/walnut/artisan` and `/home/ACCOUNT/walnut/public/index.php`, next to `app`, `storage`, `vendor` and the others. Every file shows the date 1 January 2020: the release zip uses a fixed date on purpose, so the same version always gives the same zip.
+6. Delete the zip from the server, and empty the panel's trash too (files there still count against the quota).
 
 If you extract into `public_html` by mistake, the site answers *"Walnut CMS: the document root must point to the public folder"*. That is a safety lock: move the files out.
 
@@ -96,7 +107,17 @@ mv public_html public_html.old      # keep the old content; delete later if empt
 ln -s /home/ACCOUNT/walnut/public public_html
 ```
 
-**C. Main domain, without Terminal.** Ask the host's support: "Please set the document root of example.ir to /home/ACCOUNT/walnut/public, or make public_html a symlink to it." On DirectAdmin the folder is `/home/ACCOUNT/domains/example.ir/public_html`.
+**C. Main domain, without Terminal.** Ask the host's support: "Please set the document root of example.ir to /home/ACCOUNT/walnut/public, or make public_html a symlink to it." On DirectAdmin the folder is `/home/ACCOUNT/domains/example.ir/public_html`. A ready message in Persian:
+
+> سلام، لطفاً پوشهٔ `/home/ACCOUNT/domains/example.ir/public_html` را با یک symlink به `/home/ACCOUNT/walnut/public` جایگزین کنید (Document Root دامنهٔ example.ir باید پوشهٔ `walnut/public` باشد). محتوای فعلی public_html لازم نیست. با تشکر
+
+**Check the result** by opening `https://example.ir` (in a private window, so no old page is cached):
+
+| You see | Meaning |
+| --- | --- |
+| A redirect to `/install` | Correct. Go on to section 5. |
+| *"the document root must point to the public folder"* | The link points at `walnut` instead of `walnut/public`. Ask for the target to be fixed. |
+| The host's default page | The link is not in place yet. |
 
 Do not try to move the contents of `public/` into `public_html`: Walnut does not support that layout yet (its paths to `vendor/` and the media folder would break).
 
