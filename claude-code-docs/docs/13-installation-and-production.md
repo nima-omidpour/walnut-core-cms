@@ -1,17 +1,17 @@
-# 13 Installation on cPanel and going to production
+# 13 Installation on shared hosting (cPanel or DirectAdmin) and going to production
 
-This guide takes Walnut from your development machine to a live site on cPanel shared hosting. Follow it in order. Related guides: [11 cron](11-cpanel-cron-guide.md), [12 backups](12-backup-restore.md), [ADR 0009 installer](adr/0009-web-installer.md), [ADR 0010 security](adr/0010-security-hardening.md).
+This guide takes Walnut from your development machine to a live site on cPanel or DirectAdmin shared hosting. Follow it in order. The steps name cPanel's screens; section 3.4 lists where each one is in DirectAdmin. Related guides: [11 cron](11-cpanel-cron-guide.md), [12 backups](12-backup-restore.md), [ADR 0009 installer](adr/0009-web-installer.md), [ADR 0010 security](adr/0010-security-hardening.md).
 
-Placeholders: `ACCOUNT` is your cPanel username, `example.ir` is your domain.
+Placeholders: `ACCOUNT` is your panel username, `example.ir` is your domain.
 
 ## 1. What you need
 
 | Item | Requirement |
 | --- | --- |
-| PHP | 8.3 or newer, for the website and for the command line (cron) |
-| PHP extensions | ctype, dom, exif, fileinfo, filter, hash, json, libxml, mbstring, openssl, pcre, pdo, pdo_mysql, session, simplexml, tokenizer, zlib, and gd or imagick. Also enable intl (the System screen warns without it). ,  and SSH are not needed. |
-| Database | MySQL 8.0+ or MariaDB 10.6+ (SQLite is for development only) |
-| cPanel features | File Manager, MySQL Databases, Cron Jobs, SSL/TLS Status. Terminal (SSH) helps but is optional. |
+| PHP | 8.3 or 8.4 (the versions Walnut is checked on), for the website and for the command line (cron). Prefer the version you build the release with. |
+| PHP extensions | ctype, dom, exif, fileinfo, filter, hash, json, libxml, mbstring, openssl, pcre, pdo, pdo_mysql, session, simplexml, tokenizer, zlib, and gd or imagick. Also enable intl (the System screen warns without it). `proc_open`, `exec` and SSH are not needed. |
+| Database | MySQL 8.0+ or MariaDB 10.6+ (SQLite is for development only). Hosts often say only "MariaDB 10": check the exact version with `SELECT VERSION();` in phpMyAdmin. |
+| Panel features | File Manager, databases, cron jobs, SSL certificates. Terminal (SSH) helps but is optional. |
 | Domain | Pointed at the host, with an SSL certificate (free AutoSSL / Let's Encrypt is enough) |
 
 Ask the host before buying if you are not sure about PHP 8.3, MySQL 8 or a once-per-minute cron.
@@ -34,10 +34,10 @@ bash scripts/release/build-release.sh 0.1.0
 
 Never upload your development folder: it holds your local `.env`, `node_modules` and test data.
 
-## 3. Prepare cPanel
+## 3. Prepare the hosting panel
 
 ### 3.1 PHP version and extensions
-1. Open **Select PHP Version** (or **MultiPHP Manager**) and choose **8.3** or newer for the domain.
+1. Open **Select PHP Version** (or **MultiPHP Manager**) and choose **8.3** or **8.4** for the domain. Do not take a newer version just because it is the panel's default (for example 8.5): Walnut is not checked on it yet.
 2. Under **Extensions**, tick the extensions from section 1.
 3. Under **Options** (if offered), set at least:
 
@@ -56,6 +56,21 @@ Never upload your development folder: it holds your local `.env`, `node_modules`
 
 ### 3.3 SSL certificate
 Open **SSL/TLS Status** and run **AutoSSL** for the domain (or install the certificate your host gives you). Check that `https://example.ir` opens without a browser warning before you install. Installing straight on https saves changing the address later.
+
+### 3.4 DirectAdmin
+The same steps, under different names:
+
+| cPanel | DirectAdmin |
+| --- | --- |
+| Select PHP Version | **Extra Features → Select PHP version** (PHP Selector). **Account Global Settings** covers every domain of the account. |
+| MySQL Databases | **Account Manager → MySQL Management → Create new database**. The user is created with it and already has all privileges. |
+| SSL/TLS Status, AutoSSL | **Account Manager → SSL Certificates → Free & automatic certificate from Let's Encrypt** |
+| File Manager | **System Info & Files → File Manager** |
+| Cron Jobs | **Advanced Features → Cron Jobs** (see [11](11-cpanel-cron-guide.md#step-by-step-in-directadmin)) |
+| Email Accounts | **E-mail Manager → E-mail Accounts** |
+| Web folder `/home/ACCOUNT/public_html` | `/home/ACCOUNT/domains/example.ir/public_html` (one per domain) |
+
+DirectAdmin hosts often give no SSH. Run Artisan commands as one-off cron jobs ([11, "One-off commands without a terminal"](11-cpanel-cron-guide.md#one-off-commands-without-a-terminal)), and ask support to make the domain's `public_html` a symlink to `walnut/public` (section 4.2, option C).
 
 ## 4. Upload and set the document root
 
@@ -81,7 +96,7 @@ mv public_html public_html.old      # keep the old content; delete later if empt
 ln -s /home/ACCOUNT/walnut/public public_html
 ```
 
-**C. Main domain, without Terminal.** Ask the host's support: "Please set the document root of example.ir to /home/ACCOUNT/walnut/public, or make public_html a symlink to it."
+**C. Main domain, without Terminal.** Ask the host's support: "Please set the document root of example.ir to /home/ACCOUNT/walnut/public, or make public_html a symlink to it." On DirectAdmin the folder is `/home/ACCOUNT/domains/example.ir/public_html`.
 
 Do not try to move the contents of `public/` into `public_html`: Walnut does not support that layout yet (its paths to `vendor/` and the media folder would break).
 
@@ -120,7 +135,7 @@ Do these in the same session.
    /usr/local/bin/php /home/ACCOUNT/walnut/artisan schedule:run >> /dev/null 2>&1
    ```
 
-   The PHP path may differ (for example `/opt/cpanel/ea-php83/root/usr/bin/php`). Details and troubleshooting: [11-cpanel-cron-guide.md](11-cpanel-cron-guide.md).
+   Use the full path of PHP 8.3 or 8.4, which differs by host: `/opt/cpanel/ea-php83/root/usr/bin/php` on cPanel, `/opt/alt/php83/usr/bin/php` with CloudLinux's PHP Selector (common on DirectAdmin). The table and troubleshooting are in [11-cpanel-cron-guide.md](11-cpanel-cron-guide.md#find-the-php-command).
 3. **Save the secrets off the server.** Open `walnut/.env` in File Manager and copy `APP_KEY` into your password manager. Without it, a restored backup cannot read 2FA secrets or encrypted settings.
 4. **Backups.** In `.env` set:
 
@@ -187,7 +202,7 @@ The in-app updater is not built yet (task 3.9). Until then:
    php artisan page-cache:clear
    ```
 
-   Without Terminal, add a one-off cron job with the same commands joined by `&&` (each starting with the full PHP path and `artisan` path), wait a minute, then **delete** that cron job.
+   Without Terminal, run them as a one-off cron job ([11, "One-off commands without a terminal"](11-cpanel-cron-guide.md#one-off-commands-without-a-terminal)), then **delete** that cron job.
 5. Turn maintenance mode off and check the System screen.
 
 After restoring or importing a database, also run `php artisan walnut:search-index`.
