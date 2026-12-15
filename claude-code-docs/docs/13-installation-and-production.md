@@ -9,7 +9,7 @@ Placeholders: `ACCOUNT` is your cPanel username, `example.ir` is your domain.
 | Item | Requirement |
 | --- | --- |
 | PHP | 8.3 or newer, for the website and for the command line (cron) |
-| PHP extensions | ctype, dom, exif, fileinfo, filter, hash, json, libxml, mbstring, openssl, pcre, pdo, pdo_mysql, session, simplexml, tokenizer, zlib, and gd or imagick. Also enable intl (the System screen warns without it). |
+| PHP extensions | ctype, dom, exif, fileinfo, filter, hash, json, libxml, mbstring, openssl, pcre, pdo, pdo_mysql, session, simplexml, tokenizer, zlib, and gd or imagick. Also enable intl (the System screen warns without it). ,  and SSH are not needed. |
 | Database | MySQL 8.0+ or MariaDB 10.6+ (SQLite is for development only) |
 | cPanel features | File Manager, MySQL Databases, Cron Jobs, SSL/TLS Status. Terminal (SSH) helps but is optional. |
 | Domain | Pointed at the host, with an SSL certificate (free AutoSSL / Let's Encrypt is enough) |

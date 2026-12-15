@@ -8,13 +8,25 @@ use App\Core\Media\Jobs\PruneMediaUploads;
 use App\Core\Redirects\Jobs\PruneNotFoundLog;
 use App\Core\Security\Jobs\ProbeMediaFolderJob;
 use App\Core\Seo\Jobs\BuildSitemapsJob;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 /*
 | The scheduler runs from one cron line, `* * * * * php artisan schedule:run` (docs/08), so it
 | works on shared hosting without any background process.
+|
+| Never use Schedule::command or Schedule::exec here: they start a new process with proc_open,
+| which many shared hosts disable, and the task then fails every time. Commands run inside the
+| scheduler's own process instead, through $artisan below.
 */
+
+/**
+ * A scheduler callback that runs an Artisan command in this process.
+ *
+ * @param  array<string, mixed>  $parameters
+ */
+$artisan = fn (string $command, array $parameters = []): Closure => fn (): int => Artisan::call($command, $parameters);
 
 // Proof that the scheduler runs, for the dashboard's site health card (task 1.21).
 Schedule::call(fn () => Cache::put(HealthWidget::HEARTBEAT, now()->getTimestamp(), 3600))
@@ -50,29 +62,29 @@ Schedule::job(new BuildSitemapsJob)
 // Activity log entries after config('activitylog.delete_records_older_than_days') (365 days),
 // expired password reset tokens, failed jobs after 30 days (their payloads can hold personal
 // data), and models that declare their own retention with the Prunable trait.
-Schedule::command('activitylog:clean', ['--force'])
+Schedule::call($artisan('activitylog:clean', ['--force' => true]))
     ->name('prune-activity-log')
     ->daily()
     ->withoutOverlapping();
 
-Schedule::command('auth:clear-resets')
+Schedule::call($artisan('auth:clear-resets'))
     ->name('prune-password-resets')
     ->daily()
     ->withoutOverlapping();
 
-Schedule::command('queue:prune-failed', ['--hours=720'])
+Schedule::call($artisan('queue:prune-failed', ['--hours' => 720]))
     ->name('prune-failed-jobs')
     ->daily()
     ->withoutOverlapping();
 
-Schedule::command('model:prune')
+Schedule::call($artisan('model:prune'))
     ->name('prune-models')
     ->daily()
     ->withoutOverlapping();
 
 // What visitors sent through forms, with their files, after the retention period (180 days by
 // default, a setting). model:prune only finds app/Models by itself, so core models are named.
-Schedule::command('model:prune', ['--model' => [FormSubmission::class]])
+Schedule::call($artisan('model:prune', ['--model' => [FormSubmission::class]]))
     ->name('prune-form-submissions')
     ->daily()
     ->withoutOverlapping();
@@ -96,7 +108,12 @@ Schedule::job(new ProbeMediaFolderJob)
 // started first. Only for the database queue: with Redis a VPS runs its own workers
 // (Supervisor/Horizon). The 2-minute overlap lock means a crashed run cannot block the next
 // ones for long (the default lock lasts 24 hours).
-Schedule::command('queue:work', ['--stop-when-empty', '--max-time=50', '--tries=3', '--memory=128'])
+Schedule::call($artisan('queue:work', [
+    '--stop-when-empty' => true,
+    '--max-time' => 50,
+    '--tries' => 3,
+    '--memory' => 128,
+]))
     ->name('queue-worker')
     ->everyMinute()
     ->withoutOverlapping(2)

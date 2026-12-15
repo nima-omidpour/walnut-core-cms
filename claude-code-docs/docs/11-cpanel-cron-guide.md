@@ -9,6 +9,8 @@ Shared hosting cannot keep a background process running, so Walnut uses one cron
 3. Starts due tasks: pruning old data (hourly and daily) and the daily sitemap build.
 4. Last: `queue:work --stop-when-empty --max-time=50 --tries=3 --memory=128`. It processes waiting jobs, then stops when the queue is empty or after 50 seconds, so workers never pile up. It only runs when `QUEUE_CONNECTION=database` (the default); on a VPS with Redis, Supervisor or Horizon runs the workers instead.
 
+Every task runs inside the scheduler's own PHP process, so hosts that disable  (common on shared hosting) work with the same single line. New scheduled commands must follow this too (see the note in ).
+
 ## Step by step in cPanel
 1. **Find the PHP command.** In cPanel open **Select PHP Version** (or MultiPHP Manager) and make sure the domain uses **PHP 8.3 or newer**. The command-line PHP can be a different version from the website's. The usual paths are `/usr/local/bin/php` or `/opt/cpanel/ea-php83/root/usr/bin/php`. Ask your host if you are not sure; the path must be for PHP 8.3 or newer.
 2. **Find the app folder.** It is the folder that contains the `artisan` file, for example `/home/ACCOUNT/walnut` (app above `public_html`) or `/home/ACCOUNT/public_html`. The File Manager shows the path at the top.
