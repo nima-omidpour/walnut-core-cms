@@ -10,7 +10,7 @@ use App\Core\Settings\Exceptions\SettingsException;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Encryption\StringEncrypter;
-use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use JsonException;
@@ -44,7 +44,9 @@ final class SettingsManager
         private readonly SettingsRegistry $registry,
         private readonly Cache $cache,
         private readonly StringEncrypter $encrypter,
-        private readonly ConnectionInterface $database,
+        // The resolver, not a connection: the web installer switches the default connection to
+        // MySQL partway through a request, after this manager was made.
+        private readonly ConnectionResolverInterface $database,
         private readonly HookManager $hooks,
     ) {}
 
@@ -145,7 +147,7 @@ final class SettingsManager
         $current = $this->all($group);
         $changed = [];
 
-        $this->database->transaction(function () use ($group, $definitions, $validated, $current, &$changed): void {
+        $this->database->connection()->transaction(function () use ($group, $definitions, $validated, $current, &$changed): void {
             foreach ($validated as $key => $value) {
                 $definition = $definitions[$key];
                 $value = $definition->type->cast($value);
