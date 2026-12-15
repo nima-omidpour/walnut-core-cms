@@ -1,5 +1,5 @@
 # Walnut CMS: uploaded files are never run as code (docs/07). Rewritten automatically.
-Options -ExecCGI -Indexes
+Options -Indexes
 
 <IfModule mod_php.c>
     php_flag engine off

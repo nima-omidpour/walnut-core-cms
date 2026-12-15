@@ -13,6 +13,11 @@ use RuntimeException;
  * sent with `X-Content-Type-Options: nosniff`. Apache and LiteSpeed (most Iranian shared hosts)
  * read it; on Nginx the same rules belong in the server config (docs/08).
  *
+ * No `-ExecCGI`: many shared hosts (DirectAdmin, CloudLinux) do not allow that option in
+ * .htaccess and answer every request in the folder with a 500 error. CGI is covered anyway:
+ * RemoveHandler drops the CGI handlers and FilesMatch refuses `.cgi`, `.pl`, `.py` and `.sh`.
+ * `-Indexes` is allowed wherever Laravel's own public/.htaccess works.
+ *
  * Runs before every upload, so a deleted or edited file is put back. The installer calls it too.
  */
 final class ProtectMediaFolder
@@ -21,7 +26,7 @@ final class ProtectMediaFolder
 
     public const RULES = <<<'HTACCESS'
         # Walnut CMS: uploaded files are never run as code (docs/07). Rewritten automatically.
-        Options -ExecCGI -Indexes
+        Options -Indexes
 
         <IfModule mod_php.c>
             php_flag engine off
