@@ -47,8 +47,16 @@ final class SettingsServiceProvider extends ServiceProvider
         $this->app->make(PermissionRegistry::class)->register('Settings', SettingsPolicy::PERMISSIONS);
 
         Gate::define('settings.viewAny', fn (User $user): bool => $this->policy()->viewAny($user));
-        Gate::define('settings.view', fn (User $user, string $group): bool => $this->policy()->view($user, $group));
-        Gate::define('settings.update', fn (User $user, string $group): bool => $this->policy()->update($user, $group));
+        // The group is optional: without it the ability only asks whether the user holds the
+        // permission, which is how the signed-in user's permission list is built (UserPayload) and
+        // how the dashboard decides what to show. Requiring it made that check throw for everyone
+        // except Super Admin, who passes Gate::before, so no one else could sign in.
+        Gate::define('settings.view', fn (User $user, ?string $group = null): bool => $group === null
+            ? $user->checkPermissionTo('settings.view')
+            : $this->policy()->view($user, $group));
+        Gate::define('settings.update', fn (User $user, ?string $group = null): bool => $group === null
+            ? $user->checkPermissionTo('settings.update')
+            : $this->policy()->update($user, $group));
         Gate::define('settings.scripts.update', fn (User $user): bool => $this->policy()->update($user, SettingsPolicy::SCRIPTS_GROUP));
 
         if (! $this->app->routesAreCached()) {
