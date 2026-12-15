@@ -46,15 +46,32 @@
 
 بدون این کار، نوشته‌های زمان‌بندی‌شده منتشر نمی‌شوند، اندازه‌های کوچک تصاویر ساخته نمی‌شوند و پشتیبان شبانه گرفته نمی‌شود.
 
-در سی‌پنل **Cron Jobs** و در دایرکت‌ادمین **Advanced Features ← Cron Jobs** را باز کنید، زمان را روی **هر دقیقه** (`* * * * *`) بگذارید و این دستور را با مسیر درست وارد کنید. مسیر PHP در هر هاست فرق دارد؛ در هاست‌های CloudLinux معمولاً `/opt/alt/php83/usr/bin/php` است:
+در سی‌پنل **Cron Jobs** و در دایرکت‌ادمین **Advanced Features ← Cron Jobs** را باز کنید، هر پنج خانهٔ زمان را `*` بگذارید (هر دقیقه) و این دستور را وارد کنید:
 
 <div dir="ltr">
 
 ```
-/usr/local/bin/php /home/ACCOUNT/walnut/artisan schedule:run >> /dev/null 2>&1
+<PHP path> /home/<ACCOUNT>/walnut/artisan schedule:run >> /dev/null 2>&1
 ```
 
 </div>
+
+دستور را همین‌طور کپی نکنید؛ دو بخش داخل `< >` را عوض کنید:
+
+- **`<PHP path>`**: مسیر کامل PHP 8.3. در هاست‌های CloudLinux (بیشتر هاست‌های دایرکت‌ادمین) `/opt/alt/php83/usr/bin/php` و در سی‌پنل معمولاً `/opt/cpanel/ea-php83/root/usr/bin/php` است. `php` یا `/usr/local/bin/php` ممکن است نسخهٔ دیگری باشد.
+- **`<ACCOUNT>`**: نام کاربری هاست، همان که در مدیر فایل در مسیر `/home/...` می‌بینید.
+
+مثلاً برای نام کاربری `myuser` روی هاست CloudLinux:
+
+<div dir="ltr">
+
+```
+/opt/alt/php83/usr/bin/php /home/myuser/walnut/artisan schedule:run >> /dev/null 2>&1
+```
+
+</div>
+
+این کران‌جاب همیشگی است و نباید پاکش کنید.
 
 دو دقیقه بعد، در داشبورد کادر **سلامت سایت** را ببینید. توضیح کامل (انگلیسی): [راهنمای کران‌جاب](../11-cpanel-cron-guide.md).
 

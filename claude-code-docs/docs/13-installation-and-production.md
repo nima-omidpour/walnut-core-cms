@@ -158,13 +158,26 @@ If it says it *could not request the site's own address*, the server cannot reac
 Do these in the same session.
 
 1. **Sign in** at `https://example.ir/admin` and set up two-factor authentication (required for Super Admin and Admin). Store the recovery codes outside your phone.
-2. **Cron job** (scheduled posts, image sizes, sitemap, backups and emails depend on it). In **Cron Jobs**, once per minute:
+2. **Cron job** (scheduled posts, image sizes, sitemap, backups and emails depend on it). In **Cron Jobs**, add a job with all five time fields set to `*` (every minute) and **Run on @reboot** off. The command has the form:
 
    ```
-   /usr/local/bin/php /home/ACCOUNT/walnut/artisan schedule:run >> /dev/null 2>&1
+   <PHP path> /home/<ACCOUNT>/walnut/artisan schedule:run >> /dev/null 2>&1
    ```
 
-   Use the full path of PHP 8.3 or 8.4, which differs by host: `/opt/cpanel/ea-php83/root/usr/bin/php` on cPanel, `/opt/alt/php83/usr/bin/php` with CloudLinux's PHP Selector (common on DirectAdmin). The table and troubleshooting are in [11-cpanel-cron-guide.md](11-cpanel-cron-guide.md#find-the-php-command).
+   Do not paste it as it is: replace both parts in angle brackets.
+
+   | Part | Replace with |
+   | --- | --- |
+   | `<PHP path>` | The full path of PHP 8.3 or 8.4 on your host: `/opt/alt/php83/usr/bin/php` with CloudLinux's PHP Selector (common on DirectAdmin; the PHP Selector's `include_path` starts with `/opt/alt/`), `/opt/cpanel/ea-php83/root/usr/bin/php` on cPanel without CloudLinux. Plain `php` or `/usr/local/bin/php` may be another version. More in [11](11-cpanel-cron-guide.md#find-the-php-command). |
+   | `<ACCOUNT>` | Your panel username, as in the File Manager path `/home/<ACCOUNT>`. |
+
+   For example, on a CloudLinux host with the username `myuser`:
+
+   ```
+   /opt/alt/php83/usr/bin/php /home/myuser/walnut/artisan schedule:run >> /dev/null 2>&1
+   ```
+
+   Keep the command on one line, without an empty line after it. This job stays for good (unlike the one-off jobs in this guide). Two minutes later the dashboard's **Site health** card shows the scheduler in green; if not, see [11, "Troubleshooting"](11-cpanel-cron-guide.md#troubleshooting).
 3. **Save the secrets off the server.** Open `walnut/.env` in File Manager and copy `APP_KEY` into your password manager. Without it, a restored backup cannot read 2FA secrets or encrypted settings.
 4. **Backups.** In `.env` set:
 
