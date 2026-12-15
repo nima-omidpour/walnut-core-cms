@@ -78,7 +78,7 @@ Details that differ in DirectAdmin:
 - **SSL.** Tick the domain and its `www` form. Leave the wildcard (`*.example.ir`) off unless it works without DNS changes. If the certificate fails, the domain's DNS does not point at this server yet.
 - **Home folder.** In File Manager, **My Files** (or the house icon) is `/home/ACCOUNT`. The `public_html` there, shown with a link icon, is DirectAdmin's own link to `domains/example.ir/public_html`: leave it alone.
 
-DirectAdmin hosts often give no SSH. Run Artisan commands as one-off cron jobs ([11, "One-off commands without a terminal"](11-cpanel-cron-guide.md#one-off-commands-without-a-terminal)), and ask support to make the domain's `public_html` a symlink to `walnut/public` (section 4.2, option C).
+DirectAdmin hosts often give no SSH. Run Artisan commands as one-off cron jobs ([11, "One-off commands without a terminal"](11-cpanel-cron-guide.md#one-off-commands-without-a-terminal)), and make the domain's `public_html` a symlink to `walnut/public` the same way (section 4.2, option C).
 
 ## 4. Upload and set the document root
 
@@ -107,7 +107,15 @@ mv public_html public_html.old      # keep the old content; delete later if empt
 ln -s /home/ACCOUNT/walnut/public public_html
 ```
 
-**C. Main domain, without Terminal.** Ask the host's support: "Please set the document root of example.ir to /home/ACCOUNT/walnut/public, or make public_html a symlink to it." On DirectAdmin the folder is `/home/ACCOUNT/domains/example.ir/public_html`. A ready message in Persian:
+**C. Main domain, without Terminal: a one-off cron job.** A cron job runs shell commands as your own user, so it can make the link of option B. Shared hosts often refuse to change the document root but allow symlinks; this needs no ticket. On DirectAdmin (adjust the paths for cPanel), add an every-minute cron job with this command:
+
+```
+P=/home/ACCOUNT/domains/example.ir; [ -L $P/public_html ] || { mv $P/public_html $P/public_html.old && ln -s /home/ACCOUNT/walnut/public $P/public_html; } >> /home/ACCOUNT/walnut/storage/logs/oneoff.log 2>&1
+```
+
+It keeps the old folder as `public_html.old` and does nothing once the link exists. After a minute or two, `public_html` shows as a link (`L` in the permissions; its size is the length of the target path) and the site opens `/install`. Then delete the cron job. If the domain folder also has a `private_html` that is a real folder (some DirectAdmin servers serve https from it), link it the same way to `./public_html`. If the site then answers 403 or 500, the server does not follow links: undo with `P=/home/ACCOUNT/domains/example.ir; [ -L $P/public_html ] && rm $P/public_html && mv $P/public_html.old $P/public_html` as another one-off cron job, and use option D.
+
+**D. Ask the host's support:** "Please set the document root of example.ir to /home/ACCOUNT/walnut/public, or make public_html a symlink to it." On DirectAdmin the folder is `/home/ACCOUNT/domains/example.ir/public_html`. A ready message in Persian:
 
 > سلام، لطفاً پوشهٔ `/home/ACCOUNT/domains/example.ir/public_html` را با یک symlink به `/home/ACCOUNT/walnut/public` جایگزین کنید (Document Root دامنهٔ example.ir باید پوشهٔ `walnut/public` باشد). محتوای فعلی public_html لازم نیست. با تشکر
 
