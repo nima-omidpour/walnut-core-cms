@@ -175,7 +175,23 @@ git archive --format=zip -o ../walnut-core-cms/dist/golden.zip HEAD extensions/
 
 ### Step 3. Run the Golden update cron command
 
-Use the command in `goldencg-oneoff-commands.md`, section "Update the Golden module and theme". It runs the migrations, publishes the theme's files and clears the caches. Then delete the job and `oneoff.log`, as in Part 1, step 6.
+Run this in **every** Golden update. It is a different command from the core's: it adds `theme:publish golden`, which copies the theme's files to the public folder, so the new CSS, JavaScript and pictures are served. Paste **only this one line** into the cron Command box:
+
+```
+cd /home/goldecf/walnut && (/opt/alt/php83/usr/bin/php artisan migrate --force && /opt/alt/php83/usr/bin/php artisan theme:publish golden && /opt/alt/php83/usr/bin/php artisan cache:clear && /opt/alt/php83/usr/bin/php artisan view:clear && /opt/alt/php83/usr/bin/php artisan page-cache:clear) >> storage/logs/oneoff.log 2>&1
+```
+
+| Part of the command | What it does |
+|---|---|
+| `migrate --force` | Adds new database tables or columns of the Golden module (says "Nothing to migrate" when there is nothing new). |
+| `theme:publish golden` | Copies `extensions/themes/golden/assets` to `public/themes/golden`. Without it the site keeps the old CSS and JavaScript. |
+| `cache:clear`, `view:clear`, `page-cache:clear` | Stop the site using old data, compiled views and saved page copies. |
+
+1. DirectAdmin → **Advanced Features → Cron Jobs → Create**, `*` in all five time boxes, the line above in **Command**, **Create**.
+2. Wait 1–2 minutes, then read the end of `walnut/storage/logs/oneoff.log`. Good output: `golden: 39 file(s) published.` (the number can differ) and lines saying the caches were cleared.
+3. **Delete the cron job** and delete `oneoff.log`.
+
+The first time only (when the module was never enabled), put `/opt/alt/php83/usr/bin/php artisan module:enable Golden &&` at the start of the list. The same command is kept in `goldencg-oneoff-commands.md`, section "Update the Golden module and theme".
 
 ### Step 4. Test
 
