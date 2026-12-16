@@ -85,7 +85,7 @@ final class PublicForm
     }
 
     /** The question as the core's own view draws it (nothing when the form does not ask one). */
-    public function captchaFields(?string $id = null, bool $invalid = false): HtmlString
+    public function captchaFields(?string $id = null, ?string $error = null): HtmlString
     {
         $challenge = $this->captcha();
         if ($challenge === null) {
@@ -99,7 +99,7 @@ final class PublicForm
             .'<label class="form__label" for="%1$s">%2$s <bdi dir="ltr" data-captcha-expression>%3$s</bdi> %4$s <span aria-hidden="true">*</span></label>'
             .'<input type="hidden" name="%5$s" value="%6$s">'
             .'<input id="%1$s" type="text" name="%7$s" value="" dir="ltr" inputmode="numeric" autocomplete="off" maxlength="3" required%8$s>'
-            .'</div>',
+            .'%9$s</div>',
             e($id),
             e(__('Security question:')),
             e($challenge['expression']),
@@ -107,7 +107,8 @@ final class PublicForm
             FormCaptcha::TOKEN,
             e($challenge['token']),
             FormCaptcha::ANSWER,
-            $invalid ? ' aria-invalid="true"' : '',
+            $error === null ? '' : sprintf(' aria-invalid="true" aria-describedby="%s-error"', e($id)),
+            $error === null ? '' : sprintf('<p class="form__error" id="%s-error">%s</p>', e($id), e($error)),
         ));
     }
 

@@ -4,17 +4,24 @@
     $prefix = 'form-'.$publicForm->id().'-'.($uid ?? 'page');
     $formErrors = $formErrors ?? [];
     $old = $old ?? [];
+    // Messages that belong to a field are written below it; the rest are listed on top.
+    $fieldNames = array_map(fn ($field) => $field->name, $publicForm->fields());
+    $general = array_filter($formErrors, fn ($key) => ! in_array($key, [...$fieldNames, '_answer'], true), ARRAY_FILTER_USE_KEY);
 @endphp
 <form class="form" method="post" action="{{ $publicForm->action() }}"@if ($publicForm->hasFiles()) enctype="multipart/form-data"@endif>
     {{ $publicForm->hiddenFields($stamp ?? null) }}
 
     @if ($formErrors !== [])
         <div class="form__errors" role="alert">
-            <ul>
-                @foreach ($formErrors as $message)
-                    <li>{{ $message }}</li>
-                @endforeach
-            </ul>
+            @if ($general === [])
+                <p>{{ __('Please fix the marked fields.') }}</p>
+            @else
+                <ul>
+                    @foreach ($general as $message)
+                        <li>{{ $message }}</li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
     @endif
 
@@ -53,30 +60,33 @@
                 @else
                     <label class="form__label" for="{{ $id }}">{{ $field->label }}@if ($required) <span aria-hidden="true">*</span>@endif</label>
                     @if ($type === 'textarea')
-                        <textarea id="{{ $id }}" name="{{ $field->name }}" rows="5" maxlength="{{ $field->maxLength() }}" placeholder="{{ $field->placeholder }}" @required($required) @if ($invalid) aria-invalid="true" @endif>{{ $value }}</textarea>
+                        <textarea id="{{ $id }}" name="{{ $field->name }}" rows="5" maxlength="{{ $field->maxLength() }}" placeholder="{{ $field->placeholder }}" @required($required) @if ($invalid) aria-invalid="true" aria-describedby="{{ $prefix.'-'.$field->name }}-error" @endif>{{ $value }}</textarea>
                     @elseif ($type === 'select')
-                        <select id="{{ $id }}" name="{{ $field->name }}" @required($required) @if ($invalid) aria-invalid="true" @endif>
+                        <select id="{{ $id }}" name="{{ $field->name }}" @required($required) @if ($invalid) aria-invalid="true" aria-describedby="{{ $prefix.'-'.$field->name }}-error" @endif>
                             <option value="">{{ $field->placeholder ?? '—' }}</option>
                             @foreach ($field->options as $option)
                                 <option value="{{ $option->value }}" @selected($value === $option->value)>{{ $option->label }}</option>
                             @endforeach
                         </select>
                     @elseif ($type === 'file')
-                        <input id="{{ $id }}" type="file" name="{{ $field->name }}" accept="{{ '.'.implode(',.', $field->fileExtensions()) }}" @required($required) @if ($invalid) aria-invalid="true" @endif>
+                        <input id="{{ $id }}" type="file" name="{{ $field->name }}" accept="{{ '.'.implode(',.', $field->fileExtensions()) }}" @required($required) @if ($invalid) aria-invalid="true" aria-describedby="{{ $prefix.'-'.$field->name }}-error" @endif>
                     @else
                         {{-- Phones and numbers are typed left to right, and may use Persian digits. --}}
                         <input id="{{ $id }}" type="{{ $type === 'number' ? 'text' : $type }}" name="{{ $field->name }}" value="{{ $value }}" maxlength="{{ $field->maxLength() }}" placeholder="{{ $field->placeholder }}"
                             @if (in_array($type, ['tel', 'email', 'number'], true)) dir="ltr" @endif
                             @if ($type === 'number') inputmode="decimal" @endif
-                            @required($required) @if ($invalid) aria-invalid="true" @endif>
+                            @required($required) @if ($invalid) aria-invalid="true" aria-describedby="{{ $prefix.'-'.$field->name }}-error" @endif>
                     @endif
+                @endif
+                @if ($invalid)
+                    <p class="form__error" id="{{ $prefix.'-'.$field->name }}-error">{{ $formErrors[$field->name] }}</p>
                 @endif
                 @if ($hint !== null && $hint !== '')
                     <p class="form__help">{{ $hint }}</p>
                 @endif
             </div>
         @endforeach
-        {{ $publicForm->captchaFields($prefix.'-captcha', isset($formErrors['_answer'])) }}
+        {{ $publicForm->captchaFields($prefix.'-captcha', $formErrors['_answer'] ?? null) }}
     </div>
 
     <button class="button form__submit" type="submit">{{ $publicForm->submitLabel() }}</button>
