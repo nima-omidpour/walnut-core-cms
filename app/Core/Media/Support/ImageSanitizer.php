@@ -93,10 +93,10 @@ final class ImageSanitizer
     private function encoder(string $extension): EncoderInterface
     {
         return match ($extension) {
-            'jpg', 'jpeg' => new JpegEncoder(quality: 85, progressive: true, strip: true),
+            'jpg', 'jpeg' => new JpegEncoder(quality: 87, progressive: true, strip: true),
             'png' => new PngEncoder,
             'gif' => new GifEncoder,
-            'webp' => new WebpEncoder(quality: 85, strip: true),
+            'webp' => new WebpEncoder(quality: 87, strip: true),
             'avif' => new AvifEncoder(quality: 70, strip: true),
             default => throw new \InvalidArgumentException("Not an image extension: {$extension}"),
         };

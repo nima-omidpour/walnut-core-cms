@@ -49,7 +49,7 @@ final class MediaLibrary extends Model implements HasMedia
                 ->queued()
                 ->fit(Fit::Max, $box, $box)
                 ->format('webp')
-                ->quality(82);
+                ->quality(87);
         }
     }
 }
