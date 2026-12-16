@@ -1,6 +1,6 @@
 # goldencg.net: one-off cron commands
 
-Commands for the host of goldencg.net (DirectAdmin, CloudLinux, no SSH). The general method is in `11-cpanel-cron-guide.md`, section "One-off commands without a terminal". Add a new section here each time a new command is needed, with a title that says what it does.
+Commands for the host of goldencg.net (DirectAdmin, CloudLinux, no SSH). The full update procedure, step by step, is in `goldencg-updating-the-site.md`. The general method is in `11-cpanel-cron-guide.md`, section "One-off commands without a terminal". Add a new section here each time a new command is needed, with a title that says what it does.
 
 Facts used in every command:
 
