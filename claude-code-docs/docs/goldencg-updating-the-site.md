@@ -97,13 +97,36 @@ In the admin: **Backups → Back up now**, then download the file. Do this every
 
 ### Step 6. Run the cron command from the patch note
 
+**Run this in every core update, without exception.** It is what makes the new files take effect:
+
+| Part of the command | What it does |
+|---|---|
+| `migrate --force` | Adds new database tables or columns. Says "Nothing to migrate" when there is nothing new. |
+| `cache:clear`, `view:clear`, `config:clear`, `route:clear` | Make the site stop using old compiled code, views, settings and routes. |
+| `page-cache:clear` | Removes the saved copies of public pages. Without it visitors can see the old pages for up to a day. |
+| `rm -f ...` (only when the patch deleted files) | Removes the files the update deleted. A zip cannot delete files. |
+
+Skipping it is the usual reason an update "did nothing", or the site shows half old and half new.
+
+**Take the command from this update's own `.txt` file, never from an old copy:** the line changes when a patch deletes files.
+
+**Paste only that one line.** In the `.txt` file it is the long line after step 3 that starts with `cd /home/goldecf/walnut && (`. The cron command box accepts a single line: pasting the whole `.txt` file gives the error "The command cannot contain any newline characters".
+
+For a patch that deleted no files, the line is:
+
+```
+cd /home/goldecf/walnut && (/opt/alt/php83/usr/bin/php artisan migrate --force && /opt/alt/php83/usr/bin/php artisan cache:clear && /opt/alt/php83/usr/bin/php artisan view:clear && /opt/alt/php83/usr/bin/php artisan config:clear && /opt/alt/php83/usr/bin/php artisan route:clear && /opt/alt/php83/usr/bin/php artisan page-cache:clear) >> storage/logs/oneoff.log 2>&1
+```
+
 1. DirectAdmin → **Advanced Features → Cron Jobs → Create**.
-2. Schedule: every minute, `* * * * *`.
-3. Command: copy the **whole** command from the patch note (the long line starting `cd /home/goldecf/walnut && (`). It removes files the update deleted, runs the database migrations, and clears every cache.
-4. Save and wait 1–2 minutes.
+2. Schedule: every minute, `* * * * *` (`*` in all five time boxes).
+3. Command: the one line described above. Check that the box holds nothing else.
+4. Press **Create**, then wait 1–2 minutes.
 5. Open `walnut/storage/logs/oneoff.log` in File Manager and read it. Good output is a migrations line ("Nothing to migrate" is fine) and one line per cleared cache. If you see `ERROR` or a PHP error, stop and send the log.
 6. **Delete the cron job.** Keep only the permanent `schedule:run` job. A one-off job left in place runs every minute.
 7. Delete `oneoff.log`.
+
+Golden updates use a different command (it adds `theme:publish golden`): see Part 2, step 3.
 
 ### Step 7. Test the site
 
@@ -184,7 +207,8 @@ Golden:
 
 | What you see | What to do |
 |---|---|
-| The update "did nothing" | The extraction skipped existing files: extract again with **Merge and overwrite**, then run the cron command again. |
+| The update "did nothing" | The extraction skipped existing files: extract again with **Merge and overwrite**, then run the cron command again. Or the cron command was never run: run it (it is needed in every update). |
+| Cron error "The command cannot contain any newline characters" | You pasted more than the one line. Empty the Command box (Ctrl+A, Delete) and paste only the `cd /home/goldecf/walnut && (...)` line. |
 | 500 on every page after the update | Read the last `production.ERROR` in `walnut/storage/logs/laravel.log`. A "Class ... not found" means `vendor/composer` was not extracted: extract the patch again. |
 | The admin has no styling | `public/build` was not extracted completely: extract the patch again, run the cron command, press Ctrl+F5. |
 | Pages still show the old version | The caches were not cleared: run the cron command again. Press Ctrl+F5. |
