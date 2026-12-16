@@ -31,8 +31,11 @@ final class PublicFormController
         $public = $this->forms->byId((int) $form);
         abort_if($public === null, 404);
 
-        // A bot filled the hidden field: answer as if it worked, and keep nothing.
-        if (filled($request->post(PublicForm::HONEYPOT))) {
+        // A bot filled the hidden field: answer as if it worked, and keep nothing. Browser autofill
+        // and form-filler extensions fill it too, so a form that asks the security question lets
+        // the question decide: a person then sees a real error, and their message is not lost.
+        $asksQuestion = $public->captchaEnabled();
+        if (! $asksQuestion && filled($request->post(PublicForm::HONEYPOT))) {
             return $this->sent($request, $public);
         }
 
@@ -44,7 +47,7 @@ final class PublicFormController
                 : __('This form could not be sent. Please try again.')]);
         }
 
-        if ($public->captchaEnabled() && ! FormCaptcha::check($public->id(), $request->post(FormCaptcha::TOKEN), $request->post(FormCaptcha::ANSWER))) {
+        if ($asksQuestion && ! FormCaptcha::check($public->id(), $request->post(FormCaptcha::TOKEN), $request->post(FormCaptcha::ANSWER))) {
             return $this->refused($request, $public, [FormCaptcha::ANSWER => __('The answer to the security question is not right. Try the new question.')]);
         }
 
