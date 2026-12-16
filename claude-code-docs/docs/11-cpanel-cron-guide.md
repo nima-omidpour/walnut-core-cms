@@ -57,6 +57,8 @@ Without SSH (common on DirectAdmin hosts), run an Artisan command once by adding
 cd /home/ACCOUNT/walnut && (/opt/alt/php83/usr/bin/php artisan migrate --force && /opt/alt/php83/usr/bin/php artisan optimize:clear) >> storage/logs/oneoff.log 2>&1
 ```
 
+A ready list of these commands for the goldencg.net host (clearing caches, migrating, updating Golden, importing content) is in [goldencg-oneoff-commands.md](goldencg-oneoff-commands.md); copy its layout for another site.
+
 Wait one or two minutes, read `storage/logs/oneoff.log` in the File Manager, then **delete the cron job**: left in place, it runs again every minute. Delete the log file too.
 
 ## Check that it works

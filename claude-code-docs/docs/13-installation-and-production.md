@@ -30,6 +30,9 @@ bash scripts/release/build-release.sh 0.1.0
 - The version must match `'version'` in `config/walnut.php`.
 - Your local PHP needs the `zip` and `sodium` extensions.
 - "warning: RELEASE_SIGNING_KEY is not set" is expected for a local build.
+- Run `npm run build` again right before every release build: the zip ships whatever is in `public/build`, so an old build gives the server an old admin.
+- Start the script with `bash` (as above); the file is not executable, so `scripts/release/build-release.sh` alone answers "Permission denied".
+- "error: public/hot exists (Vite dev server running)": `composer dev` is running and its `public/hot` file blocks the build. Stop the dev server with Ctrl+C in its terminal, or move `public/hot` away for the build (`mv public/hot /tmp/`) and move it back afterwards. The file is never in the zip.
 - The result is `dist/walnut-0.1.0.zip`. It contains `vendor/` and the built admin, and never your `.env`, local database or uploads.
 - In Windows the file is under `\\wsl.localhost\Ubuntu\home\<you>\...\walnut-core-cms\dist\`. Browsers cannot always upload from a `\\wsl.localhost` path, so copy the zip to the Desktop first.
 
@@ -77,6 +80,9 @@ Details that differ in DirectAdmin:
 - **Database.** Names and users get the account prefix (`ACCOUNT_`), so typing `walnut` gives `ACCOUNT_walnut` for both. Open **Advanced mode** to set the user name and password yourself; in simple mode a generated password is shown **only once**, right after **Create**, so copy it at once. There is no separate "add user to database" step.
 - **SSL.** Tick the domain and its `www` form. Leave the wildcard (`*.example.ir`) off unless it works without DNS changes. If the certificate fails, the domain's DNS does not point at this server yet.
 - **Home folder.** In File Manager, **My Files** (or the house icon) is `/home/ACCOUNT`. The `public_html` there, shown with a link icon, is DirectAdmin's own link to `domains/example.ir/public_html`: leave it alone.
+- **The host's own error log.** When the site answers a bare "Internal Server Error" page (white page, Apache wording, not Walnut's page), Walnut's `laravel.log` has nothing: Apache refused the request before PHP ran, for example because of a rule in a `.htaccess` file. Open **Account Manager → Site Summary / Statistics / Logs → Site summary & logs**, and on the domain's row click **Error log**. Scroll to the bottom and read the last lines: they name the file and the rule. Copy only those lines when asking for help.
+- **File Manager habits that cause trouble.** "Select all" ticks every file and folder in the list, including ones you must not touch: tick only what you mean to copy. **Copy** and **Move** ask for a destination and have an **Overwrite** box that is off by default: with it off, files that already exist are silently skipped and nothing updates. A deleted file goes to **Trash Bin**, which still counts against the quota until emptied.
+- **Mail settings.** An account's **Connect Devices** page (or the account's details) shows the SMTP host and port. On many DirectAdmin servers it is `mail.example.ir`, port 587 with STARTTLS, which in `.env` is `MAIL_SCHEME=smtp` (section 6, step 5).
 
 DirectAdmin hosts often give no SSH. Run Artisan commands as one-off cron jobs ([11, "One-off commands without a terminal"](11-cpanel-cron-guide.md#one-off-commands-without-a-terminal)), and make the domain's `public_html` a symlink to `walnut/public` the same way (section 4.2, option C).
 
@@ -198,7 +204,9 @@ Do these in the same session.
    MAIL_FROM_ADDRESS=no-reply@example.ir
    ```
 
-   Your host's **Connect Devices** page shows the exact host and port. Avoid `${` in passwords.
+   Your host's **Connect Devices** page shows the exact host and port. If it gives port 587 (STARTTLS), use `MAIL_PORT=587` with `MAIL_SCHEME=smtp`; `smtps` goes with port 465 (SSL). The wrong pair gives a timeout or a certificate error in `laravel.log`. Avoid `${` in passwords.
+
+   Mails are sent by the queue, so they arrive up to a minute after the action (the cron job from step 2 must run). **A first test mail often lands in Spam** (a new domain has no sending history): ask the host's support (or the DNS screen) for the domain's **SPF**, **DKIM** and **DMARC** records, send from an address on the same domain as the site, and mark the first mails "Not spam". Check at least one mail from the live site in a Gmail inbox before announcing the site.
 6. **HTTPS.** Sign in over `https://`, open **Settings → Security** and turn on **Force HTTPS**. Turn on **HSTS** only after HTTPS has worked for a few weeks: browsers then refuse plain http for a year, even if the certificate lapses.
 7. **CDN (only if you use one, such as ArvanCloud).** Put the CDN's published IP ranges in `TRUSTED_PROXIES` (comma-separated), so rate limits and logs see real visitor IPs. Never use `*`. Leave it empty without a CDN.
 8. **Site settings.** In the admin: site name, logo, favicon, contact details, menus, front page (**Settings → Reading**), and **Settings → Search engines**.
@@ -219,7 +227,7 @@ Skip this section for a site that uses only the core. A client site's theme and 
    ```
 
    The zip holds `extensions/modules/<Module>` and `extensions/themes/<theme>` as real files. Never zip a core folder where they are linked in for development.
-3. **Upload** the zip into `/home/ACCOUNT/walnut` and **Extract** it there. Check that `walnut/extensions/modules/<Module>/module.json` and `walnut/extensions/themes/<theme>/theme.json` exist.
+3. **Upload** the zip into `/home/ACCOUNT/walnut` and **Extract** it there. In the extract dialog the destination must be the `walnut` folder itself: extracted in the home folder, it creates a stray `/home/ACCOUNT/extensions` that the site never reads (delete that folder, and only that one, then extract again into `walnut`). The panel's **Merge and overwrite** option keeps the files already there. Check that `walnut/extensions/modules/<Module>/module.json` and `walnut/extensions/themes/<theme>/theme.json` exist.
 4. **Enable the module, run its migrations and publish the theme**, after the installer has finished (a module's migrations may need the first admin account, for example to add default pictures to the media library). With Terminal:
 
    ```bash
@@ -255,7 +263,10 @@ Tick every line before announcing the site.
 | At least two Super Admin accounts | So one locked-out owner can be helped |
 | Permissions 644 / 755, `.env` 640 | File Manager, **Permissions** column; nothing is 777 |
 | Media cannot run code | System screen: no media probe warning (appears after the cron has run) |
-| No test content or test users | Pages, Posts, Users |
+| No test content or test users | Pages, Posts, Users. A user can be deleted from its edit dialog (needs `users.delete` and your password); deactivate instead if unsure. |
+| No placeholder text left | Search the live pages for `[` and `]`: the starter pages and themes mark what to replace in square brackets (phone, address, names, counters). |
+| A mail from the site reaches an inbox, not Spam | Section 6, step 5 |
+| Every role can sign in | After each update, sign in once as the lowest role you use (for example an Author): permission checks that only fail for non-Super-Admins show up there first |
 | Search engines can see the site | **Settings → Search engines**: robots.txt does not block everything; `https://example.ir/sitemap.xml` opens |
 
 ## 9. Updating to a new version
@@ -264,7 +275,17 @@ The in-app updater is not built yet (task 3.9). Until then:
 
 1. **Backups → Back up now**, then download the file.
 2. Turn on **Settings → Maintenance mode**.
-3. Build the new zip (section 2), upload it into `walnut/` and extract it over the old files. This keeps `.env`, `storage/`, `public/media` and the site's own `extensions/`, which are not in the zip.
+3. Build the new zip (section 2) and put the new files on the server, in one of two ways:
+
+   **A. Extract over the old files.** Upload the zip into `walnut/` and extract it there. This keeps `.env`, `storage/`, `public/media` and the site's own `extensions/`, which are not in the zip. Simple, but it rewrites every file, and a failed or partial extraction leaves a mix of old and new.
+
+   **B. Copy only what changed** (the careful way, and the only sensible one for a small fix). Upload the zip to the **home folder**, not into `walnut/`, extract it into a new folder (for example `walnut-new`), then in File Manager:
+   1. Untick everything (the checkbox at the top of the list), then tick only the folders that changed. For most releases that is `app`, `lang`, `resources` and `public/build`; also `config`, `database`, `routes` or `vendor` when the change touched them (`git diff --stat <old-tag> HEAD` lists the paths). Never copy `.env`, `storage`, `public/media` or `extensions`.
+   2. **Copy** them to `/walnut/` and tick **Overwrite** before pressing Copy (see section 3.4).
+   3. `public/build` holds the admin's compiled files and the old ones are never removed by a copy: delete `walnut/public/build` first, then copy the new `public/build` into `walnut/public/`. The admin looks unstyled for a moment in between.
+   4. Delete `walnut-new` and the uploaded zip, and empty the Trash Bin.
+
+   For one or two changed PHP files, upload just those files over the old ones at the same path.
 4. Run the update commands. With **Terminal**:
 
    ```bash
@@ -274,8 +295,11 @@ The in-app updater is not built yet (task 3.9). Until then:
    php artisan page-cache:clear
    ```
 
-   Without Terminal, run them as a one-off cron job ([11, "One-off commands without a terminal"](11-cpanel-cron-guide.md#one-off-commands-without-a-terminal)), then **delete** that cron job.
+   Without Terminal, run them as a one-off cron job ([11, "One-off commands without a terminal"](11-cpanel-cron-guide.md#one-off-commands-without-a-terminal)), then **delete** that cron job. Skip `migrate` when the release added no migration; running it is harmless.
 5. Turn maintenance mode off and check the System screen.
+6. **Test the update:** open the site, sign in as a Super Admin, then sign in once as an account with a lower role. If sign-in answers 500, read the last `production.ERROR` line of `laravel.log` (section 10).
+
+Updates are manual until the in-app updater (task 3.9) exists; that task is the way to remove the file copying.
 
 After restoring or importing a database, also run `php artisan walnut:search-index`.
 
@@ -286,6 +310,10 @@ After restoring or importing a database, also run `php artisan walnut:search-ind
 | "the document root must point to the public folder" | The domain points at `walnut/` or the files are in `public_html`. Redo section 4.2. |
 | 500 error, blank page | Read `walnut/storage/logs/laravel.log`. Usually a missing PHP extension or a folder that is not writable. |
 | Pictures do not show; opening one gives "Internal Server Error", and the host's error log (DirectAdmin: Site summary & logs → Error log) says `media/.htaccess: Option ExecCGI not allowed here` | Fixed in the core after 0.1.0. On an older install, edit `walnut/public/media/.htaccess` and change the line `Options -ExecCGI -Indexes` to `Options -Indexes`, and update `app/Core/Media/Actions/ProtectMediaFolder.php` so the next upload does not write the old line back. |
+| Sign-in answers 500 for an Admin, Editor or Author, but a Super Admin can sign in; `laravel.log` says `Too few arguments to function ...SettingsServiceProvider` | Fixed in commit `ad36774` (16 December 2026): upload `app/Core/Settings/SettingsServiceProvider.php` from a current build, then clear the caches. |
+| After an update the admin has no styling, or a screen is blank | `public/build` was not copied completely, or the browser has the old files: copy `public/build` again (delete the old one first), clear the caches, press Ctrl+F5. |
+| An update "did nothing" after a File Manager copy | The **Overwrite** box was off, so existing files were skipped. Copy again with it ticked. |
+| A white "Internal Server Error" page, and `laravel.log` has no new entry | Apache stopped the request before PHP: read the host's error log (section 3.4). A `.htaccess` rule is the usual cause. |
 | Installer: requirement red | **Select PHP Version → Extensions**, or fix permissions (section 4.3), then **Check again**. |
 | Installer: database user or password wrong | Re-check in **MySQL Databases** that the user was added to the database with all privileges. "Access denied" is the user or password; "can't connect" or "connection refused" is the host or port. With host `localhost` the port is not used (PHP connects through a local socket); to see it anyway, run `SHOW VARIABLES LIKE 'port';` in phpMyAdmin. |
 | Installer stops at "saving the site name" and `laravel.log` says `database.sqlite ... does not exist` | A bug in releases built before 15 December 2026 (commit `3203670`): settings kept the SQLite connection the installer starts with. Build the zip from current `main`, or upload only the fixed `app/Core/Settings/SettingsManager.php` over the old one. Then open `/install` again; finished steps are safe to repeat. |
