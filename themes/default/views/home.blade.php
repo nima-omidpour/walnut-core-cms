@@ -2,6 +2,9 @@
      Data from BuildListPage::latest(): $cards, $pages and $title. --}}
 @extends('theme::layouts.base')
 
+{{-- Tells the header that this page shows the tagline in its hero, so it is not shown twice. --}}
+@section('hero', 'true')
+
 @section('content')
     <section class="hero">
         <h1>{{ $site['name'] }}</h1>

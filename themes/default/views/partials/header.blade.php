@@ -12,7 +12,7 @@
                     {{ $site['name'] }}
                 @endif
             </a>
-            @if ($site['tagline'])
+            @if ($site['tagline'] && ! View::hasSection('hero'))
                 <p class="site-tagline">{{ $site['tagline'] }}</p>
             @endif
         </div>
