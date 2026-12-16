@@ -43,6 +43,7 @@ TO_SHA="$(git rev-parse --short HEAD)"
 # Paths a release never ships (build-release.sh removes the same).
 never_ships() {
     case "$1" in
+        .claude/*|.codex/*|.cursor/*|.vscode/*|.idea/*) return 0 ;;
         .github/*|.husky/*|tests/*|scripts/*|claude-code-docs/*|resources/admin/*|resources/css/*|resources/js/*) return 0 ;;
         database/factories/*|database/seeders/Demo*.php) return 0 ;;
         .editorconfig|.gitattributes|.gitignore|.gitleaks.toml|.npmrc|.prettierignore|.prettierrc.json|.env.testing) return 0 ;;
