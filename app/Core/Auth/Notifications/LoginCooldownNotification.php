@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Auth\Notifications;
 
+use App\Core\I18n\Digits;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -35,11 +36,11 @@ final class LoginCooldownNotification extends Notification implements ShouldQueu
         return (new MailMessage)
             ->subject(__('Repeated failed sign-in attempts'))
             ->line(__('There were :count failed attempts to sign in to your account (last from IP :ip).', [
-                'count' => $this->failures,
+                'count' => Digits::forLocale($this->failures),
                 'ip' => $this->ip ?? '-',
             ]))
             ->line(__('Sign-in is paused for :minutes minutes. Your account is not locked.', [
-                'minutes' => $this->cooldownMinutes,
+                'minutes' => Digits::forLocale($this->cooldownMinutes),
             ]))
             ->line(__('If this was not you, consider changing your password.'));
     }

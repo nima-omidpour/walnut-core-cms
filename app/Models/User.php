@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Core\Auth\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -31,7 +32,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Fillable(['name', 'email', 'mobile', 'locale', 'password'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_last_used_step'])]
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
@@ -66,6 +67,12 @@ class User extends Authenticatable
     public function requiresTwoFactor(): bool
     {
         return $this->roles->contains(fn ($role): bool => (bool) $role->getAttribute('requires_two_factor'));
+    }
+
+    /** Emails to this person are written in the language they chose (fa or en). */
+    public function preferredLocale(): ?string
+    {
+        return in_array($this->locale, ['fa', 'en'], true) ? $this->locale : null;
     }
 
     /**

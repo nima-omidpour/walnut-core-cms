@@ -22,6 +22,12 @@ final class Digits
         return str_replace(self::LATIN, self::PERSIAN, (string) $value);
     }
 
+    /** Persian digits while the app speaks Persian (for example inside a queued email), else as given. */
+    public static function forLocale(string|int|float $value): string
+    {
+        return app()->getLocale() === 'fa' ? self::toPersian($value) : (string) $value;
+    }
+
     /** Persian and Arabic-Indic digits (and their separators) to Latin ones. */
     public static function toLatin(string $value): string
     {
