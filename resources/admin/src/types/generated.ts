@@ -266,6 +266,7 @@ export type FormSettingsData = {
 submit_label: string | null,
 success_message: string | null,
 notify: string[],
+captcha: boolean,
 };
 export type FormSubmissionData = {
 id: number,

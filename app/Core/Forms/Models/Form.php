@@ -78,6 +78,12 @@ final class Form extends Model
         return $this->setting('success_message') ?? $declared ?? __('Thank you. Your message has been sent.');
     }
 
+    /** On unless an editor turned it off: every public form asks the security question. */
+    public function captchaEnabled(): bool
+    {
+        return ($this->settings['captcha'] ?? true) !== false;
+    }
+
     /** @return list<string> */
     public function notifyEmails(): array
     {

@@ -16,5 +16,6 @@ final class FormSettingsData extends Data
         public ?string $submit_label,
         public ?string $success_message,
         public array $notify,
+        public bool $captcha = true,
     ) {}
 }

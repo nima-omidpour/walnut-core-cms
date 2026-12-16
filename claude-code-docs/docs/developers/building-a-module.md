@@ -147,12 +147,13 @@ In a block, hand the form to the view with `app(FindPublicForm::class)->byKey('e
 ```blade
 <form method="post" action="{{ $form->action() }}">
     {{ $form->hiddenFields() }}
+    {{ $form->captchaFields() }}
     <input type="tel" name="phone" required>
     <button type="submit">{{ $form->submitLabel() }}</button>
 </form>
 ```
 
-Pass `successMessage:` to `RegisteredForm` for your own thank-you text; an editor's wording in the admin replaces it. Use the declared names. Add `enctype="multipart/form-data"` for a file field. A field with `only_when: new FormConditionData('type', 'job')` is read only when `type` was sent as `job`; do not mark its input `required` unless your script also disables it. A block that draws a form must return `true` from `isDynamic()`. `FormSubmitted` fires after a message is saved.
+`captchaFields()` draws the form's security question (nothing when the editor turned it off); a theme with its own design uses `$form->captcha()` instead, see the theme guide. Pass `successMessage:` to `RegisteredForm` for your own thank-you text; an editor's wording in the admin replaces it. Use the declared names. Add `enctype="multipart/form-data"` for a file field. A field with `only_when: new FormConditionData('type', 'job')` is read only when `type` was sent as `job`; do not mark its input `required` unless your script also disables it. A block that draws a form must return `true` from `isDynamic()`. `FormSubmitted` fires after a message is saved.
 
 ### Permissions and policies
 

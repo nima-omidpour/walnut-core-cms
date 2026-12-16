@@ -49,6 +49,7 @@ final class SaveFormRequest extends FormRequest
             'settings' => ['sometimes', 'array'],
             'settings.submit_label' => ['sometimes', 'nullable', 'string', 'max:60'],
             'settings.success_message' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'settings.captcha' => ['sometimes', 'boolean'],
             'settings.notify' => ['sometimes', 'array', 'list', 'max:5'],
             'settings.notify.*' => ['string', 'email', 'max:190', 'distinct'],
         ];
@@ -73,11 +74,11 @@ final class SaveFormRequest extends FormRequest
     }
 
     /**
-     * @return array{name?: string, fields?: list<FormFieldData>, settings?: array{submit_label?: string|null, success_message?: string|null, notify?: list<string>}}
+     * @return array{name?: string, fields?: list<FormFieldData>, settings?: array{submit_label?: string|null, success_message?: string|null, notify?: list<string>, captcha?: bool}}
      */
     public function formData(): array
     {
-        /** @var array{name?: string, fields?: list<array<string, mixed>>, settings?: array{submit_label?: string|null, success_message?: string|null, notify?: list<string>}} $data */
+        /** @var array{name?: string, fields?: list<array<string, mixed>>, settings?: array{submit_label?: string|null, success_message?: string|null, notify?: list<string>, captcha?: bool}} $data */
         $data = $this->validated();
         $result = [];
 

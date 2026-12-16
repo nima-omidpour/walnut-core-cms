@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Form, SubmitButton } from '../../components/form/Form';
-import { InputField } from '../../components/form/FormField';
+import { CheckboxField, InputField } from '../../components/form/FormField';
 import { useZodForm } from '../../components/form/use-zod-form';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Button } from '../../components/ui/button';
@@ -133,6 +133,11 @@ function Editor({ form }: { form: FormDefinition | undefined }) {
                         label={t('forms.editor.successMessage')}
                         description={t('forms.editor.defaultHint')}
                         rows={2}
+                    />
+                    <CheckboxField
+                        name="settings.captcha"
+                        label={t('forms.editor.captcha')}
+                        description={t('forms.editor.captchaHint')}
                     />
                 </section>
 

@@ -52,11 +52,14 @@ return [
     |
     | min_seconds: a form sent sooner than this after its page was made is
     |              taken for a script.
+    | captcha_seconds: how long a form's security question stays valid. Longer
+    |              than the page cache keeps a page (page_cache.ttl).
     |
     */
 
     'forms' => [
         'min_seconds' => 3,
+        'captcha_seconds' => 172800,
     ],
 
     /*

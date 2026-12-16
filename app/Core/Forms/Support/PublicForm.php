@@ -67,6 +67,50 @@ final class PublicForm
         ));
     }
 
+    public function captchaEnabled(): bool
+    {
+        return $this->form->captchaEnabled();
+    }
+
+    /**
+     * A fresh security question, or null when this form does not ask one. A theme with its own
+     * design draws `expression` and a `FormCaptcha::ANSWER` input, and sends `token` back as the
+     * hidden `FormCaptcha::TOKEN` field.
+     *
+     * @return array{expression: string, token: string}|null
+     */
+    public function captcha(): ?array
+    {
+        return $this->captchaEnabled() ? FormCaptcha::make($this->form->id) : null;
+    }
+
+    /** The question as the core's own view draws it (nothing when the form does not ask one). */
+    public function captchaFields(?string $id = null, bool $invalid = false): HtmlString
+    {
+        $challenge = $this->captcha();
+        if ($challenge === null) {
+            return new HtmlString('');
+        }
+
+        $id ??= 'form-'.$this->form->id.'-captcha';
+
+        return new HtmlString(sprintf(
+            '<div class="form__field form__field--full form__captcha">'
+            .'<label class="form__label" for="%1$s">%2$s <bdi dir="ltr" data-captcha-expression>%3$s</bdi> %4$s <span aria-hidden="true">*</span></label>'
+            .'<input type="hidden" name="%5$s" value="%6$s">'
+            .'<input id="%1$s" type="text" name="%7$s" value="" dir="ltr" inputmode="numeric" autocomplete="off" maxlength="3" required%8$s>'
+            .'</div>',
+            e($id),
+            e(__('Security question:')),
+            e($challenge['expression']),
+            e(__('equals?')),
+            FormCaptcha::TOKEN,
+            e($challenge['token']),
+            FormCaptcha::ANSWER,
+            $invalid ? ' aria-invalid="true"' : '',
+        ));
+    }
+
     public function submitLabel(): string
     {
         return $this->form->submitLabel();

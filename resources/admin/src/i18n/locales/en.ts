@@ -1232,6 +1232,9 @@ export const en = {
             help: 'Help text',
             settings: 'After sending',
             notify: 'Email new messages to',
+            captcha: 'Security question',
+            captchaHint:
+                'A simple sum such as “۷ + ۳ equals?” stops scripts. Works without JavaScript and without a foreign service.',
             notifyHint: 'One address per line, at most 5. Empty: no email is sent.',
             submitLabel: 'Button text',
             successMessage: 'Thank-you message',

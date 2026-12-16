@@ -44,6 +44,7 @@ final class FormData extends Data
                 submit_label: is_string($settings['submit_label'] ?? null) ? $settings['submit_label'] : null,
                 success_message: is_string($settings['success_message'] ?? null) ? $settings['success_message'] : null,
                 notify: $form->notifyEmails(),
+                captcha: $form->captchaEnabled(),
             ),
             submissions_count: (int) $form->submissions_count,
             unread_count: (int) $form->unread_count,

@@ -97,7 +97,7 @@ Copy the core view you want to change from `resources/views/theme` and edit it. 
 
 ## Forms
 
-The `form` block draws `theme::partials.form`, and a send without JavaScript ends on `theme::form`. Override either, or just style the `form__*` classes. Keep `$publicForm->hiddenFields()` inside the form: a post without it is refused. To send with a script, post the form's `FormData` with `Accept: application/json` and show the `message` of the answer.
+The `form` block draws `theme::partials.form`, and a send without JavaScript ends on `theme::form`. Override either, or just style the `form__*` classes. Keep `$publicForm->hiddenFields()` inside the form: a post without it is refused. Every form also asks a **security question** (a small sum in Persian, on unless the editor turns it off): draw `$publicForm->captchaFields()`, or your own markup from `$publicForm->captcha()` (`expression`, `token`): a hidden `_captcha` field with the token and a text input `_answer`. A post without a right answer is refused. When you send with a script, the JSON answer (success or 422) carries a new `captcha` with `expression` and `token`: put them in the form, because each question works once. To send with a script, post the form's `FormData` with `Accept: application/json` and show the `message` of the answer.
 
 ## Settings editors can change
 

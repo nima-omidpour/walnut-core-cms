@@ -76,6 +76,7 @@
                 @endif
             </div>
         @endforeach
+        {{ $publicForm->captchaFields($prefix.'-captcha', isset($formErrors['_answer'])) }}
     </div>
 
     <button class="button form__submit" type="submit">{{ $publicForm->submitLabel() }}</button>

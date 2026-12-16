@@ -83,6 +83,7 @@ export type FieldValues = z.input<typeof fieldSchema>;
 const settingsSchema = z.object({
     submit_label: z.string().max(60),
     success_message: z.string().max(1000),
+    captcha: z.boolean(),
     notify: z
         .string()
         .refine((value) => lines(value).length <= MAX_RECIPIENTS, 'حداکثر ۵ نشانی ایمیل بنویسید.')
@@ -150,6 +151,7 @@ export function toValues(form: FormDefinition | undefined): EditorValues {
         settings: {
             submit_label: form?.settings.submit_label ?? '',
             success_message: form?.settings.success_message ?? '',
+            captcha: form?.settings.captcha ?? true,
             notify: form?.settings.notify.join('\n') ?? '',
         },
         fields:
@@ -185,6 +187,7 @@ export function toInput(values: EditorValues, form: FormDefinition | undefined):
         settings: {
             submit_label: values.settings.submit_label.trim() || null,
             success_message: values.settings.success_message.trim() || null,
+            captcha: values.settings.captcha,
             notify: lines(values.settings.notify),
         },
     };

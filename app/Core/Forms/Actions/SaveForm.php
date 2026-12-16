@@ -11,7 +11,7 @@ use App\Core\Forms\Models\Form;
 final class SaveForm
 {
     /**
-     * @param  array{name?: string, fields?: list<FormFieldData>, settings?: array{submit_label?: string|null, success_message?: string|null, notify?: list<string>}}  $data
+     * @param  array{name?: string, fields?: list<FormFieldData>, settings?: array{submit_label?: string|null, success_message?: string|null, notify?: list<string>, captcha?: bool}}  $data
      */
     public function handle(?Form $form, array $data): Form
     {

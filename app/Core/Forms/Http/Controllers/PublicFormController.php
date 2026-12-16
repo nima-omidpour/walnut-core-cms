@@ -6,6 +6,7 @@ namespace App\Core\Forms\Http\Controllers;
 
 use App\Core\Forms\Actions\FindPublicForm;
 use App\Core\Forms\Actions\SubmitForm;
+use App\Core\Forms\Support\FormCaptcha;
 use App\Core\Forms\Support\FormStamp;
 use App\Core\Forms\Support\PublicForm;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Where public forms are sent (docs/07 "Public forms"). The endpoint has no session and no CSRF
  * token, so that pages with forms can be cached; it is guarded by the signed stamp, the honeypot,
- * the rate limit and the Origin header. A script gets JSON; a plain browser gets a themed page.
+ * the security question, the rate limit and the Origin header. A script gets JSON; a plain browser gets a themed page.
  */
 final class PublicFormController
 {
@@ -41,6 +42,10 @@ final class PublicFormController
             return $this->refused($request, $public, ['form' => $check === FormStamp::TOO_FAST
                 ? __('Please wait a few seconds, then send it again.')
                 : __('This form could not be sent. Please try again.')]);
+        }
+
+        if ($public->captchaEnabled() && ! FormCaptcha::check($public->id(), $request->post(FormCaptcha::TOKEN), $request->post(FormCaptcha::ANSWER))) {
+            return $this->refused($request, $public, [FormCaptcha::ANSWER => __('The answer to the security question is not right. Try the new question.')]);
         }
 
         try {
@@ -72,7 +77,8 @@ final class PublicFormController
     private function sent(Request $request, PublicForm $public): Response
     {
         if ($request->expectsJson()) {
-            return response()->json(['message' => $public->successMessage()], 200, self::NO_CACHE);
+            // A new question comes with the answer: the old one is used up.
+            return response()->json(['message' => $public->successMessage(), 'captcha' => $public->captcha()], 200, self::NO_CACHE);
         }
 
         // 303: reloading the thank-you page never sends the form again.
@@ -86,6 +92,7 @@ final class PublicFormController
             return response()->json([
                 'message' => reset($errors) ?: __('This form could not be sent. Please try again.'),
                 'errors' => $errors,
+                'captcha' => $public->captcha(),
             ], 422, self::NO_CACHE);
         }
 
