@@ -275,9 +275,16 @@ The in-app updater is not built yet (task 3.9). Until then:
 
 1. **Backups → Back up now**, then download the file.
 2. Turn on **Settings → Maintenance mode**.
-3. Build the new zip (section 2) and put the new files on the server, in one of two ways:
+3. Put the new files on the server, in one of three ways. **C** is the usual one for an installed site.
 
-   **A. Extract over the old files.** Upload the zip into `walnut/` and extract it there. This keeps `.env`, `storage/`, `public/media` and the site's own `extensions/`, which are not in the zip. Simple, but it rewrites every file, and a failed or partial extraction leaves a mix of old and new.
+   **C. A patch zip (recommended).** On the development computer, run `bash scripts/release/build-patch.sh` (source nvm first; move `public/hot` aside if the dev server runs). It compares HEAD with the git tag `live` (the commit the server runs; give another commit as the first argument) and builds `dist/walnut-patch-<from>-<to>.zip` with only what changed: the changed files, `vendor/composer` every time (the release's class map is authoritative, so without it a new PHP class does not load), the whole `public/build` when the admin or site front end changed, and the whole `vendor/` when `composer.json`/`composer.lock` changed. Next to the zip it writes `walnut-patch-<from>-<to>.txt` with the file list and **one** cron command that removes deleted files, runs `migrate --force` and clears every cache; a copy goes into the zip under `storage/app/patches/`. Then:
+   1. Upload the patch zip into `walnut/` and extract it there; tick **Overwrite** ("Merge and overwrite").
+   2. Run the command from the `.txt` as a one-off cron job, read `storage/logs/oneoff.log`, delete the job and the log, and delete the zip.
+   3. On the computer, move the tag: `git tag -f live <to> && git push -f origin live`. A patch built from the wrong `live` misses files, so move it only after the patch is on the server.
+
+   Old files in `public/build` stay after a patch; they are never loaded (the new `manifest.json` names the new ones) and can be left. Docs, tests and tooling changes are left out, and a patch with nothing for the server is refused.
+
+   **A. The full release zip, extracted over the old files.** Build it (section 2), upload it into `walnut/` and extract it there the old files.** This keeps `.env`, `storage/`, `public/media` and the site's own `extensions/`, which are not in the zip. Simple, but it rewrites every file, and a failed or partial extraction leaves a mix of old and new.
 
    **B. Copy only what changed** (the careful way, and the only sensible one for a small fix). Upload the zip to the **home folder**, not into `walnut/`, extract it into a new folder (for example `walnut-new`), then in File Manager:
    1. Untick everything (the checkbox at the top of the list), then tick only the folders that changed. For most releases that is `app`, `lang`, `resources` and `public/build`; also `config`, `database`, `routes` or `vendor` when the change touched them (`git diff --stat <old-tag> HEAD` lists the paths). Never copy `.env`, `storage`, `public/media` or `extensions`.
@@ -299,7 +306,7 @@ The in-app updater is not built yet (task 3.9). Until then:
 5. Turn maintenance mode off and check the System screen.
 6. **Test the update:** open the site, sign in as a Super Admin, then sign in once as an account with a lower role. If sign-in answers 500, read the last `production.ERROR` line of `laravel.log` (section 10).
 
-Updates are manual until the in-app updater (task 3.9) exists; that task is the way to remove the file copying.
+Until the in-app updater (task 3.9) exists, way C is the update: one upload, one extraction, one cron job.
 
 After restoring or importing a database, also run `php artisan walnut:search-index`.
 

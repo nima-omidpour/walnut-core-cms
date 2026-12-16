@@ -32,6 +32,10 @@ cd /home/goldecf/walnut && (/opt/alt/php83/usr/bin/php artisan cache:clear && /o
 
 Success looks like three lines saying the cache, the compiled views and the page cache were cleared.
 
+## Update the core with a patch zip
+
+Build it on the computer with `bash scripts/release/build-patch.sh` (doc 13, section 9, way C). Upload `walnut-patch-<from>-<to>.zip` into `walnut/`, extract it there with "Merge and overwrite", then run the command printed in `walnut-patch-<from>-<to>.txt` (it is made for this host: it removes deleted files, migrates and clears every cache). Afterwards move the tag: `git tag -f live <to> && git push -f origin live`.
+
 ## Run the migrations
 
 After an update that adds database changes (check the release notes).
