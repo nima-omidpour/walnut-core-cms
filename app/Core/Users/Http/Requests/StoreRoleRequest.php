@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Users\Http\Requests;
 
+use App\Core\Api\Support\ItemRules;
 use App\Core\Modules\PermissionRegistry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -15,11 +16,13 @@ final class StoreRoleRequest extends FormRequest
      */
     public function rules(): array
     {
+        $known = app(PermissionRegistry::class)->all();
+
         return [
             'name' => ['required', 'string', 'max:50', Rule::unique('roles', 'name')],
             'level' => ['required', 'integer', 'min:1', 'max:99'],
-            'permissions' => ['present', 'array'],
-            'permissions.*' => ['string', 'distinct', Rule::in(app(PermissionRegistry::class)->all())],
+            'permissions' => ['present', 'array', 'max:'.count($known)],
+            ...ItemRules::upTo($this->input('permissions'), count($known), ['permissions.*' => ['string', 'distinct', Rule::in($known)]]),
             'requires_two_factor' => ['sometimes', 'boolean'],
         ];
     }

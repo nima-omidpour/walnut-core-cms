@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Users\Http\Requests;
 
+use App\Core\Api\Support\ItemRules;
 use App\Core\Auth\Rules\PasswordPolicy;
 use App\Core\Auth\Support\LoginIdentifier;
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,8 +32,8 @@ final class StoreUserRequest extends FormRequest
             'locale' => ['sometimes', 'string', Rule::in(['fa', 'en'])],
             'is_active' => ['sometimes', 'boolean'],
             'password' => ['required', 'string', new PasswordPolicy],
-            'roles' => ['required', 'array', 'min:1'],
-            'roles.*' => ['integer', 'distinct', Rule::exists('roles', 'id')],
+            'roles' => ['required', 'array', 'min:1', 'max:50'],
+            ...ItemRules::upTo($this->input('roles'), 50, ['roles.*' => ['integer', 'distinct', Rule::exists('roles', 'id')]]),
         ];
     }
 

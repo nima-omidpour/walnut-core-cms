@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Http\Requests;
 
+use App\Core\Api\Support\ItemRules;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -19,10 +20,12 @@ final class ReorderTermsRequest extends FormRequest
     {
         return [
             'terms' => ['present', 'list', 'max:5000'],
-            'terms.*' => ['array'],
-            'terms.*.id' => ['required', 'integer', 'distinct'],
-            'terms.*.parent_id' => ['present', 'nullable', 'integer'],
-            'terms.*.position' => ['required', 'integer', 'min:0'],
+            ...ItemRules::upTo($this->input('terms'), 5000, [
+                'terms.*' => ['array'],
+                'terms.*.id' => ['required', 'integer', 'distinct'],
+                'terms.*.parent_id' => ['present', 'nullable', 'integer'],
+                'terms.*.position' => ['required', 'integer', 'min:0'],
+            ]),
         ];
     }
 

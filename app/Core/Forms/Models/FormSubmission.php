@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int $form_id
  * @property array<int, array{name: string, label: string, type: string, value: string}> $data
  * @property array<int, array{label: string, name: string, path: string, mime: string, size: int}>|null $files
+ * @property int $files_size bytes of all attachments together
  * @property string|null $source
  * @property string|null $ip
  * @property string|null $user_agent
@@ -32,7 +33,7 @@ final class FormSubmission extends Model
 {
     use Prunable;
 
-    protected $fillable = ['form_id', 'data', 'files', 'source', 'ip', 'user_agent'];
+    protected $fillable = ['form_id', 'data', 'files', 'files_size', 'source', 'ip', 'user_agent'];
 
     protected $hidden = ['ip', 'user_agent'];
 
@@ -42,6 +43,7 @@ final class FormSubmission extends Model
             // Persian written as it is, so the messages can be searched.
             'data' => 'json:unicode',
             'files' => 'json:unicode',
+            'files_size' => 'integer',
             'read_at' => 'datetime',
         ];
     }

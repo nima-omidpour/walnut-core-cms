@@ -9,7 +9,7 @@ use App\Models\User;
 
 /**
  * Menus are site appearance: one permission, `menus.manage`, lists, creates, changes, assigns
- * and deletes them. Linking an entry also needs `content.view` in the builder's entry search.
+ * and deletes them. Linking an entry also needs `content.view` (the builder's entry search, and SaveMenuItems).
  */
 final class MenuPolicy
 {

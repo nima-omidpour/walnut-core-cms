@@ -5,7 +5,7 @@ See ADR 0011 for the design.
 ## Set up
 1. In `.env` set `BACKUP_ARCHIVE_PASSWORD` to a random string of at least 16 characters. Store it in a password manager, **not only on the server**.
 2. Make sure the scheduler runs (see `11-cpanel-cron-guide.md`). A backup is made every night at `BACKUP_AT` (UTC, default `00:30`).
-3. Off-site copy (strongly recommended): add an S3-compatible disk to `config/filesystems.php` (a domestic provider), then set `BACKUP_OFFSITE_DISK=<disk name>`. `BACKUP_KEEP` (default 14) is how many backups are kept.
+3. Off-site copy (strongly recommended): add an S3-compatible disk to `config/filesystems.php` (a domestic provider), then set `BACKUP_OFFSITE_DISK=<disk name>`. `BACKUP_KEEP` (default 14) is for how many days the daily backup is kept; the three newest others (made by hand) are kept too.
 4. Keep a copy of `APP_KEY` outside the server. It is **not** in the backup.
 
 Manual backup: the **Backups** page in the admin, or `php artisan walnut:backup`.

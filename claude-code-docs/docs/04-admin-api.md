@@ -48,7 +48,7 @@ Every controller action calls a Policy. Permissions are named `module.action` (`
 | `POST /entries` | `content.create` | Always a draft by the signed-in user; `type` is a registered type; `fields` holds `featured_image` and the type's own fields (keys it does not declare are dropped; a bad value answers 422 on `fields.<name>`); `template` must be one the type lists, when it lists any; `terms` is a list of term ids from the taxonomies the type uses (422 on `terms` otherwise); `seo` as below; `content` is checked against the block types (errors keyed like `content.2.attrs.url`) |
 | `PATCH /entries/{id}` | `content.update` own, or `content.update_any` | Only the fields sent; `updated_at` for 409; type, language and status are not changed here |
 | `DELETE /entries/{id}` | `content.delete` own, or `content.delete_any` | Moves to the trash |
-| `POST /entries/{id}/restore` | as delete | |
+| `POST /entries/{id}/restore` | as delete | A published or scheduled entry comes back as a draft when the user may not publish it |
 | `POST /entries/{id}/submit` | as update | Draft → pending (for authors who cannot publish) |
 | `POST /entries/{id}/publish`, `/schedule`, `/unpublish` | `content.publish`, on own entries or with `content.update_any` | `schedule` takes `published_at` (future, ISO 8601). Publishing or scheduling an entry whose required fields are empty answers 422 on `fields.<name>`; so does saving one that is already published or scheduled |
 | `POST /entries/bulk` | `content.view`, then each entry's own permission | `{ action: publish\|unpublish\|submit\|trash\|restore, ids: [≤100] }`; answers `{ data: { succeeded: [ids], failed: [{ id, code, message }] } }` with codes `forbidden`, `not_found`, `invalid_transition`, `incomplete` (required fields empty) |
@@ -184,7 +184,7 @@ Every route needs `menus.manage` (Admin and Editor by default).
 | `POST /menus` | `{ name, location? }`. 201 with `MenuData` |
 | `GET /menus/{id}` | `MenuData`: `items` flat, siblings in order (`MenuItemData`: `parent_id`, `position`, `label`, `type` `entry` or `url`, `entry` with `title`, `type`, `status`, `published`, `trashed`, `path`, or `url`, `new_tab`) |
 | `PATCH /menus/{id}` | `name`, `location`; only the fields sent change. A location must be one the theme declares; taking a location another menu fills moves it to this menu |
-| `PUT /menus/{id}/items` | `{ items: [{ key, parent_key, label, type, entry_id?, url?, new_tab }] }`, every item in tree order (a parent before its children), replacing the saved list. At most 300 items and three levels; URLs pass the scheme allow-list (docs/07); entries must exist. Errors are 422 on `items.{index}.{field}`. Answers `MenuData` |
+| `PUT /menus/{id}/items` | `{ items: [{ key, parent_key, label, type, entry_id?, url?, new_tab }] }`, every item in tree order (a parent before its children), replacing the saved list. At most 300 items and three levels; URLs pass the scheme allow-list (docs/07); entries must exist, and linking one the menu does not link yet needs `content.view`. Errors are 422 on `items.{index}.{field}`. Answers `MenuData` |
 | `DELETE /menus/{id}` | Deletes the menu and its items. 204 |
 
 ### Dashboard

@@ -106,7 +106,13 @@ final class Installation
 
         $this->ensureDirectory(dirname($path));
 
-        $handle = @fopen($path, 'x');
+        // Private from the moment it exists: a chmod afterwards leaves time to open it.
+        $umask = umask(0077);
+        try {
+            $handle = @fopen($path, 'x');
+        } finally {
+            umask($umask);
+        }
         if ($handle === false) {
             // Another request made it first, or the folder is not writable.
             if (is_file($path)) {

@@ -9,7 +9,7 @@ use App\Models\User;
 
 /**
  * Who may manage users. Needs the `users.*` permission, and for a specific user also a level
- * at least equal to theirs; nobody deletes themselves. Role and last-Super-Admin rules are
+ * at least equal to theirs and every permission they hold; nobody deletes themselves. Role and last-Super-Admin rules are
  * enforced in the Actions.
  */
 final class UserPolicy
@@ -45,6 +45,6 @@ final class UserPolicy
 
     private function mayManage(User $actor, User $target): bool
     {
-        return $this->guard->level($target) <= $this->guard->level($actor);
+        return $this->guard->mayManageUser($actor, $target);
     }
 }

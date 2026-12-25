@@ -12,7 +12,8 @@ use App\Models\User;
 /**
  * The privilege-escalation rules from docs/07:
  * - a user cannot grant a role or permission they do not hold;
- * - a user cannot edit or delete a user (or edit a role) with a higher level than their own;
+ * - a user cannot edit or delete a user (or edit a role) with a higher level than their own, nor a
+ *   user who holds a permission they lack: with that account's password they would hold it too;
  * - the last active Super Admin cannot be deleted, demoted or deactivated.
  *
  * A user's level is the highest level among their roles (no role means 0).
@@ -74,13 +75,28 @@ final class PrivilegeGuard
         }
     }
 
+    /** Whether the target has neither a higher level than the actor nor a permission they lack. */
+    public function mayManageUser(User $actor, User $target): bool
+    {
+        return $actor->is($target)
+            || ($this->level($target) <= $this->level($actor) && $this->permissionsBeyond($actor, $target) === []);
+    }
+
     /**
-     * @throws PrivilegeEscalation when the target has a higher level than the actor
+     * @throws PrivilegeEscalation when the target has a higher level, or a permission the actor lacks
      */
     public function assertMayManageUser(User $actor, User $target): void
     {
+        if ($actor->is($target)) {
+            return;
+        }
         if ($this->level($target) > $this->level($actor)) {
             throw PrivilegeEscalation::higherUser();
+        }
+
+        $beyond = $this->permissionsBeyond($actor, $target);
+        if ($beyond !== []) {
+            throw PrivilegeEscalation::userWithMore($beyond);
         }
     }
 
@@ -111,6 +127,14 @@ final class PrivilegeGuard
         if ($activeSuperAdmins <= 1) {
             throw new LastSuperAdmin;
         }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function permissionsBeyond(User $actor, User $target): array
+    {
+        return array_values(array_diff($this->heldPermissions($target), $this->heldPermissions($actor)));
     }
 
     private function assertRolePermissionsHeld(User $actor, Role $role): void

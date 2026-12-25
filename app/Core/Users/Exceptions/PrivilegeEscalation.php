@@ -31,6 +31,14 @@ final class PrivilegeEscalation extends RuntimeException
         return new self(__('You cannot manage a user with a higher role than yours.'));
     }
 
+    /**
+     * @param  list<string>  $names
+     */
+    public static function userWithMore(array $names): self
+    {
+        return new self(__('You cannot manage this user because they hold permissions you do not: :list.', ['list' => implode(', ', $names)]));
+    }
+
     public static function higherRole(): self
     {
         return new self(__('You cannot manage a role above your own level.'));

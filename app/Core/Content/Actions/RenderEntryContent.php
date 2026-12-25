@@ -124,7 +124,10 @@ final class RenderEntryContent
         return $this->renderer->render($content)->toHtml();
     }
 
-    private function hasDynamicBlock(mixed $blocks): bool
+    /**
+     * @param  array<int, true>  $seen  reusable blocks already looked into
+     */
+    private function hasDynamicBlock(mixed $blocks, bool $inReusable = false, array &$seen = []): bool
     {
         if (! is_array($blocks)) {
             return false;
@@ -136,8 +139,17 @@ final class RenderEntryContent
             }
 
             $type = is_string($block['type'] ?? null) ? $this->registry->find($block['type']) : null;
-            if ($type?->isDynamic() === true || $this->hasDynamicBlock($block['children'] ?? null)) {
+            if ($type?->isDynamic() === true || $this->hasDynamicBlock($block['children'] ?? null, $inReusable, $seen)) {
                 return true;
+            }
+
+            // A form or a list of entries inside a reusable block is just as dynamic.
+            $ref = ($block['type'] ?? null) === 'reusable' && is_array($block['attrs'] ?? null) ? ($block['attrs']['ref'] ?? null) : null;
+            if (! $inReusable && is_int($ref) && ! isset($seen[$ref])) {
+                $seen[$ref] = true;
+                if ($this->hasDynamicBlock($this->library->content($ref), true, $seen)) {
+                    return true;
+                }
             }
         }
 

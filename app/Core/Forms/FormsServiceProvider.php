@@ -14,6 +14,7 @@ use App\Core\Forms\Settings\FormsSettings;
 use App\Core\Forms\Support\FormRegistry;
 use App\Core\Modules\PermissionRegistry;
 use App\Core\PageCache\Listeners\InvalidatePageCache;
+use App\Core\Security\ClientAddress;
 use App\Core\Settings\SettingsRegistry;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -59,7 +60,11 @@ final class FormsServiceProvider extends ServiceProvider
         }
     }
 
-    /** docs/07: 5 sends a minute from one address; a daily ceiling stops a patient script. */
+    /**
+     * docs/07: 5 sends a minute from one address; a daily ceiling stops a patient script. The last
+     * two hold whatever addresses the requests come from, so that a script with many of them can
+     * neither fill the inbox nor use up the host's email quota.
+     */
     private function limits(): void
     {
         RateLimiter::for('forms', function (Request $request): array {
@@ -71,9 +76,13 @@ final class FormsServiceProvider extends ServiceProvider
                     : response($message, 429, [...$headers, 'Content-Type' => 'text/plain; charset=UTF-8']);
             };
 
+            $client = ClientAddress::rateKey($request->ip());
+
             return [
-                Limit::perMinute(5)->by('minute:'.$request->ip())->response($tooMany),
-                Limit::perDay(100)->by('day:'.$request->ip())->response($tooMany),
+                Limit::perMinute(5)->by('minute:'.$client)->response($tooMany),
+                Limit::perDay(100)->by('day:'.$client)->response($tooMany),
+                Limit::perHour(max(1, (int) config('walnut.forms.max_per_hour', 200)))->by('form:'.(int) $request->route('form'))->response($tooMany),
+                Limit::perDay(max(1, (int) config('walnut.forms.max_per_day', 2000)))->by('site')->response($tooMany),
             ];
         });
     }

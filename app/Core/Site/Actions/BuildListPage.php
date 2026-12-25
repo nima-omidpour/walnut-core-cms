@@ -103,6 +103,11 @@ final class BuildListPage
             throw new NotFoundHttpException;
         }
 
+        // Only the address with the exact slug is cached (see FindPublishedEntry).
+        if ($term->slug !== $slug) {
+            $this->tags->doNotStore();
+        }
+
         $termId = (int) $term->id;
         $posts = $this->posts->handle($page, fn (Builder $query) => $query->whereIn(
             'id',

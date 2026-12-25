@@ -8,6 +8,7 @@ use App\Core\Forms\Data\FormFieldData;
 use App\Core\Forms\Models\FormSubmission;
 use App\Core\Media\Support\ImageSanitizer;
 use App\Core\Media\Support\MediaFileGuard;
+use App\Core\Media\Support\StorageRoom;
 use App\Core\Media\Support\UploadLimits;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
@@ -67,7 +68,20 @@ final class Attachments
             $this->images->sanitize($path, $extension, $field->name);
         }
 
-        return ['extension' => $extension, 'mime' => $mime, 'name' => Str::limit($this->guard->baseName($original), 250, '')];
+        return ['extension' => $extension, 'mime' => $mime, 'name' => $this->guard->shortName($original, field: $field->name)];
+    }
+
+    /**
+     * Whether these files still fit in what all forms together may keep
+     * (`walnut.forms.max_attachments_mb`), and on the disk. Visitors are anonymous, so a limit per
+     * address alone does not bound what they can leave here.
+     */
+    public function hasRoomFor(int $bytes): bool
+    {
+        $limit = max(0, (int) config('walnut.forms.max_attachments_mb', 1024)) * 1024 * 1024;
+
+        return ($limit === 0 || (int) FormSubmission::query()->sum('files_size') + $bytes <= $limit)
+            && StorageRoom::diskHasRoom($bytes);
     }
 
     /**

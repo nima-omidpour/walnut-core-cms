@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Http\Requests;
 
+use App\Core\Api\Support\ItemRules;
+use App\Core\Content\Models\Term;
 use App\Core\Seo\Models\SeoMeta;
+use Closure;
 use Illuminate\Validation\Rule;
 
 /**
@@ -14,14 +17,15 @@ use Illuminate\Validation\Rule;
 final class EntryRules
 {
     /**
+     * @param  array<mixed>  $input  the request's body, for the length of its lists
      * @return array<string, list<mixed>>
      */
-    public static function fields(): array
+    public static function fields(array $input): array
     {
         return [
             'slug' => ['nullable', 'string', 'max:190'],
             'content' => ['nullable', 'list', 'max:2000'],
-            'content.*' => ['array'],
+            ...ItemRules::upTo($input['content'] ?? null, 2000, ['content.*' => ['array']]),
             'fields' => ['nullable', 'array', 'max:200'],
             // The featured image: a media id, picked in the editor (the media library, task 1.11).
             'fields.featured_image' => ['nullable', 'integer', 'min:1'],
@@ -29,7 +33,7 @@ final class EntryRules
             'parent_id' => ['nullable', 'integer'],
             'template' => ['nullable', 'string', 'max:100', 'regex:/^[a-z0-9][a-z0-9_-]*(\.[a-z0-9][a-z0-9_-]*)*$/'],
             'terms' => ['nullable', 'list', 'max:100'],
-            'terms.*' => ['integer', 'distinct', Rule::exists('terms', 'id')],
+            ...ItemRules::upTo($input['terms'] ?? null, 100, ['terms.*' => ['integer', 'distinct', self::termExists($input['terms'] ?? null)]]),
             // Search engine overrides (task 1.16); empty values mean "use the default".
             'seo' => ['nullable', 'array'],
             'seo.title' => ['nullable', 'string', 'max:190'],
@@ -39,6 +43,23 @@ final class EntryRules
             // The social sharing image: a media id, like the featured image.
             'seo.og_image_id' => ['nullable', 'integer', 'min:1'],
         ];
+    }
+
+    /**
+     * Fails for a term that does not exist. All of them are looked up in one query, the first time.
+     */
+    private static function termExists(mixed $terms): Closure
+    {
+        $known = null;
+
+        return function (string $attribute, mixed $value, Closure $fail) use ($terms, &$known): void {
+            $ids = array_filter(is_array($terms) ? $terms : [], fn (mixed $id): bool => is_int($id) || (is_string($id) && ctype_digit($id)));
+            $known ??= Term::query()->whereKey(array_map('intval', array_values($ids)))->pluck('id')->flip();
+
+            if (! is_scalar($value) || ! $known->has((int) $value)) {
+                $fail('validation.exists')->translate();
+            }
+        };
     }
 
     /**

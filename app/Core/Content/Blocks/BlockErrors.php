@@ -13,9 +13,18 @@ final class BlockErrors
     /** @var array<string, list<string>> */
     private array $messages = [];
 
+    private int $count = 0;
+
     public function add(string $path, string $message): void
     {
         $this->messages[$path][] = $message;
+        $this->count++;
+    }
+
+    /** How many problems were added so far; the same number before and after a check means it passed. */
+    public function count(): int
+    {
+        return $this->count;
     }
 
     public function has(string $path): bool

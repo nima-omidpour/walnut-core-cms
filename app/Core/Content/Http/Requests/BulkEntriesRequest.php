@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Http\Requests;
 
+use App\Core\Api\Support\ItemRules;
 use App\Core\Content\Actions\ApplyBulkEntryAction;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -21,7 +22,7 @@ final class BulkEntriesRequest extends FormRequest
         return [
             'action' => ['required', 'string', Rule::in(array_keys(ApplyBulkEntryAction::ACTIONS))],
             'ids' => ['required', 'list', 'min:1', 'max:100'],
-            'ids.*' => ['integer', 'distinct'],
+            ...ItemRules::upTo($this->input('ids'), 100, ['ids.*' => ['integer', 'distinct']]),
         ];
     }
 

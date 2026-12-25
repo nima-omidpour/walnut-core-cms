@@ -16,6 +16,7 @@ use App\Core\Hooks\CoreHooks;
 use App\Core\Hooks\HookManager;
 use App\Core\Media\Models\Media;
 use App\Core\PageCache\Console\ClearPageCacheCommand;
+use App\Core\PageCache\Console\PrunePageCacheCommand;
 use App\Core\PageCache\Http\Middleware\CacheGuestPages;
 use App\Core\PageCache\Http\Middleware\StartSessionIfResumed;
 use App\Core\PageCache\Listeners\InvalidatePageCache;
@@ -66,7 +67,7 @@ final class PageCacheServiceProvider extends ServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ClearPageCacheCommand::class]);
+            $this->commands([ClearPageCacheCommand::class, PrunePageCacheCommand::class]);
         }
     }
 }

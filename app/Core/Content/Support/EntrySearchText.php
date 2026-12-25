@@ -15,9 +15,19 @@ use App\Core\Content\Types\ContentFieldType;
  * Collects what a visitor can read of an entry (task 3.5): title, summary, the text fields of
  * its content type and the text of its blocks, reusable blocks included. Which block attributes
  * are text comes from the block type's fields, so links, ids and settings are left out.
+ *
+ * A reusable block is read once, however often the entry shows it, and collecting stops at
+ * {@see MAX_BYTES}: far more than IndexEntry keeps.
  */
 final class EntrySearchText
 {
+    private const MAX_BYTES = 1_000_000;
+
+    /** @var array<int, true> reusable blocks already read for this entry */
+    private array $seen = [];
+
+    private int $bytes = 0;
+
     public function __construct(
         private readonly BlockRegistry $blocks,
         private readonly ReusableBlocks $library,
@@ -25,6 +35,8 @@ final class EntrySearchText
 
     public function for(Entry $entry): string
     {
+        $this->seen = [];
+        $this->bytes = 0;
         $parts = [$entry->title, (string) $entry->excerpt];
 
         $values = $entry->fields ?? [];
@@ -47,6 +59,9 @@ final class EntrySearchText
     private function collect(array $blocks, array &$parts, bool $inReusable): void
     {
         foreach ($blocks as $block) {
+            if ($this->bytes > self::MAX_BYTES) {
+                return;
+            }
             if (! is_array($block) || ! is_string($block['type'] ?? null)) {
                 continue;
             }
@@ -55,7 +70,8 @@ final class EntrySearchText
 
             if ($block['type'] === 'reusable') {
                 $ref = $attrs['ref'] ?? null;
-                if (! $inReusable && is_int($ref)) {
+                if (! $inReusable && is_int($ref) && ! isset($this->seen[$ref])) {
+                    $this->seen[$ref] = true;
                     $this->collect($this->library->content($ref) ?? [], $parts, inReusable: true);
                 }
 
@@ -73,6 +89,13 @@ final class EntrySearchText
         }
     }
 
+    /** @param  list<string>  $parts */
+    private function add(string $text, array &$parts): void
+    {
+        $parts[] = $text;
+        $this->bytes += strlen($text);
+    }
+
     /**
      * @param  list<Field>  $fields
      * @param  array<mixed>  $values
@@ -85,9 +108,9 @@ final class EntrySearchText
 
             if (is_string($value) && in_array($field->type, [BlockFieldType::String, BlockFieldType::Text], true)) {
                 // The HTML block holds markup: tags become spaces so words stay apart.
-                $parts[] = html_entity_decode(strip_tags(str_replace('<', ' <', $value)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $this->add(html_entity_decode(strip_tags(str_replace('<', ' <', $value)), ENT_QUOTES | ENT_HTML5, 'UTF-8'), $parts);
             } elseif (is_array($value) && $field->type === BlockFieldType::RichText) {
-                $parts[] = RichText::plainText(array_values($value));
+                $this->add(RichText::plainText(array_values($value)), $parts);
             } elseif (is_array($value) && $field->type === BlockFieldType::List) {
                 foreach ($value as $item) {
                     if (is_array($item)) {

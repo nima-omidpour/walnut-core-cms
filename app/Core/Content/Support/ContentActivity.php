@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Core\Content\Support;
 
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Models\PageTemplate;
+use App\Core\Content\Models\ReusableBlock;
 use App\Core\Content\Models\Revision;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
@@ -23,15 +25,18 @@ final class ContentActivity
 
     public const REVISION_RESTORED = 'revision_restored';
 
+    /** Block ids named in the record of a refused request. */
+    private const MAX_LISTED = 20;
+
     /**
      * @param  list<array{id: string, type: string, before: array<mixed>|null, after: array<mixed>|null}>  $changes
      */
-    public static function restrictedChanges(Entry $entry, ?User $actor, array $changes): void
+    public static function restrictedChanges(Entry|ReusableBlock|PageTemplate $subject, ?User $actor, array $changes): void
     {
         foreach ($changes as $change) {
             $logger = activity(self::LOG_NAME)
                 ->event(self::RESTRICTED_BLOCK_CHANGED)
-                ->performedOn($entry)
+                ->performedOn($subject)
                 ->withProperties([
                     'block_id' => $change['id'],
                     'block_type' => $change['type'],
@@ -57,25 +62,39 @@ final class ContentActivity
     }
 
     /**
+     * One row for the whole refused request, however many blocks it had, so repeating it cannot
+     * bury the rest of the log.
+     *
+     * @param  Entry|ReusableBlock|PageTemplate|null  $subject  null when it was being created
      * @param  list<array{id: string, type: string, path: string}>  $blocks
      */
-    public static function restrictedDenied(?Entry $entry, User $actor, array $blocks): void
+    public static function restrictedDenied(Entry|ReusableBlock|PageTemplate|null $subject, User $actor, array $blocks): void
     {
-        foreach ($blocks as $block) {
-            $logger = activity(self::LOG_NAME)
-                ->event(self::RESTRICTED_BLOCK_DENIED)
-                ->causedBy($actor)
-                ->withProperties(['block_id' => $block['id'], 'block_type' => $block['type']]);
-            if ($entry !== null) {
-                $logger->performedOn($entry);
-            }
-            $logger->log(self::RESTRICTED_BLOCK_DENIED);
+        if ($blocks === []) {
+            return;
         }
+
+        $listed = array_slice($blocks, 0, self::MAX_LISTED);
+        $properties = ['block_id' => $blocks[0]['id'], 'block_type' => $blocks[0]['type']];
+        if (count($blocks) > 1) {
+            $properties['count'] = count($blocks);
+            $properties['block_ids'] = array_column($listed, 'id');
+        }
+
+        $logger = activity(self::LOG_NAME)
+            ->event(self::RESTRICTED_BLOCK_DENIED)
+            ->causedBy($actor)
+            ->withProperties($properties);
+        if ($subject !== null) {
+            $logger->performedOn($subject);
+        }
+        $logger->log(self::RESTRICTED_BLOCK_DENIED);
 
         Log::warning('A user without permission tried to add or change restricted blocks.', [
             'user_id' => $actor->id,
-            'entry_id' => $entry?->id,
-            'blocks' => array_map(fn (array $block): string => $block['type'].'#'.$block['id'], $blocks),
+            'subject' => $subject === null ? null : class_basename($subject).'#'.$subject->id,
+            'count' => count($blocks),
+            'blocks' => array_map(fn (array $block): string => $block['type'].'#'.$block['id'], $listed),
         ]);
     }
 }

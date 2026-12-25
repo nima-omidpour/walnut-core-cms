@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Core\Activity\Support;
 
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Models\PageTemplate;
+use App\Core\Content\Models\ReusableBlock;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
 use App\Core\Forms\Models\Form;
@@ -46,6 +48,17 @@ final class TrackedModels
                 'module' => ActivityLog::CONTENT,
                 'attributes' => ['title', 'slug', 'type', 'status', 'author_id', 'locale', 'published_at', 'scheduled_at', 'deleted_at'],
                 'label' => 'title',
+            ],
+            // Names only, like entries: changes to raw HTML in them have entries of their own.
+            ReusableBlock::class => [
+                'module' => ActivityLog::CONTENT,
+                'attributes' => ['name'],
+                'label' => 'name',
+            ],
+            PageTemplate::class => [
+                'module' => ActivityLog::CONTENT,
+                'attributes' => ['name'],
+                'label' => 'name',
             ],
             Taxonomy::class => [
                 'module' => ActivityLog::CONTENT,

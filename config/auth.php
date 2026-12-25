@@ -115,4 +115,8 @@ return [
     // 15 minutes (docs/07): sensitive actions need a password confirmation this recent.
     'password_timeout' => (int) env('AUTH_PASSWORD_TIMEOUT', 900),
 
+    // Microseconds every "forgot password" and reset request takes at least. Longer than hashing
+    // a token on a slow shared host, so the time does not show whether an account exists.
+    'timebox_duration' => 1_000_000,
+
 ];

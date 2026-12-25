@@ -374,5 +374,11 @@
     "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "اگر دکمهٔ «:actionText» کار نمی‌کند، نشانی زیر را در مرورگر خود باز کنید:",
     "Security question:": "پرسش امنیتی:",
     "equals?": "چند می‌شود؟",
-    "The answer to the security question is not right. Try the new question.": "پاسخ پرسش امنیتی درست نبود. به پرسش تازه پاسخ دهید."
+    "The answer to the security question is not right. Try the new question.": "پاسخ پرسش امنیتی درست نبود. به پرسش تازه پاسخ دهید.",
+    "You may not link pages or posts, because you cannot view them.": "نمی‌توانید به برگه‌ها یا نوشته‌ها پیوند بدهید، چون اجازهٔ دیدن آن‌ها را ندارید.",
+    "You cannot manage this user because they hold permissions you do not: :list.": "نمی‌توانید این کاربر را مدیریت کنید، چون دسترسی‌هایی دارد که شما ندارید: :list.",
+    "The media library is full. Delete files you no longer need, or ask the site manager to raise its limit.": "کتابخانهٔ رسانه پر است. فایل‌هایی را که لازم ندارید پاک کنید یا از مدیر سایت بخواهید سقف آن را بالا ببرد.",
+    "You have reached the upload limit for one day. Please try again tomorrow.": "به سقف بارگذاری یک روز رسیده‌اید. فردا دوباره امتحان کنید.",
+    "The server has almost no free space left, so files cannot be uploaded.": "فضای خالی سرور تقریباً تمام شده است، برای همین نمی‌توان فایل بارگذاری کرد.",
+    "This form cannot take files right now. Please contact us another way.": "این فرم فعلاً فایل نمی‌پذیرد. لطفاً از راه دیگری با ما تماس بگیرید."
 }

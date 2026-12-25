@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Core\Content\Actions;
 
 use App\Core\Content\Models\PageTemplate;
+use App\Core\Content\Support\ContentActivity;
 use App\Models\User;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -14,7 +16,10 @@ use Illuminate\Validation\ValidationException;
  */
 final class SavePageTemplate
 {
-    public function __construct(private readonly PrepareLibraryContent $content) {}
+    public function __construct(
+        private readonly PrepareLibraryContent $content,
+        private readonly ConnectionInterface $database,
+    ) {}
 
     /**
      * @param  array{name?: string, content?: list<mixed>}  $data  validated input; a new item needs both
@@ -25,13 +30,20 @@ final class SavePageTemplate
     {
         $item ??= new PageTemplate(['created_by' => $actor->id, 'content' => []]);
 
+        $changes = [];
         if (array_key_exists('content', $data)) {
-            $item->content = $this->content->handle($data['content'], $item->content, $actor, reusable: false);
+            $prepared = $this->content->handle($data['content'], $item, $actor);
+            $item->content = $prepared->blocks;
+            $changes = $prepared->restrictedChanges;
         }
         if (array_key_exists('name', $data)) {
             $item->name = trim($data['name']);
         }
-        $item->save();
+        $this->database->transaction(function () use ($item, $actor, $changes): void {
+            $item->save();
+            // Raw HTML in the library reaches every page that uses it (docs/07).
+            ContentActivity::restrictedChanges($item, $actor, $changes);
+        });
 
         return $item;
     }

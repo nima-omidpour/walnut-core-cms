@@ -6,6 +6,7 @@ namespace App\Core\Site\Actions;
 
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Types\ContentType;
+use App\Core\PageCache\PageCacheTags;
 use App\Core\Settings\Groups\ReadingSettings;
 use App\Core\Settings\SettingsManager;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -16,7 +17,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class FindPublishedEntry
 {
-    public function __construct(private readonly SettingsManager $settings) {}
+    public function __construct(
+        private readonly SettingsManager $settings,
+        private readonly PageCacheTags $tags,
+    ) {}
 
     public function handle(ContentType|string $type, string $slug): Entry
     {
@@ -27,6 +31,10 @@ final class FindPublishedEntry
 
         if ($entry === null) {
             throw new NotFoundHttpException;
+        }
+        // The database also finds "About" and "abóut" for "about": only one address is cached.
+        if ($entry->slug !== $slug) {
+            $this->tags->doNotStore();
         }
 
         return $entry;

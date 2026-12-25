@@ -6,9 +6,11 @@ namespace App\Core\Content\Actions;
 
 use App\Core\Content\Jobs\RebuildSearchIndexJob;
 use App\Core\Content\Models\ReusableBlock;
+use App\Core\Content\Support\ContentActivity;
 use App\Core\Content\Support\ReusableBlocks;
 use App\Core\PageCache\PageCache;
 use App\Models\User;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -21,6 +23,7 @@ final class SaveReusableBlock
         private readonly PrepareLibraryContent $content,
         private readonly ReusableBlocks $library,
         private readonly PageCache $pages,
+        private readonly ConnectionInterface $database,
     ) {}
 
     /**
@@ -32,13 +35,20 @@ final class SaveReusableBlock
     {
         $item ??= new ReusableBlock(['created_by' => $actor->id, 'content' => []]);
 
+        $changes = [];
         if (array_key_exists('content', $data)) {
-            $item->content = $this->content->handle($data['content'], $item->content, $actor, reusable: true);
+            $prepared = $this->content->handle($data['content'], $item, $actor);
+            $item->content = $prepared->blocks;
+            $changes = $prepared->restrictedChanges;
         }
         if (array_key_exists('name', $data)) {
             $item->name = trim($data['name']);
         }
-        $item->save();
+        $this->database->transaction(function () use ($item, $actor, $changes): void {
+            $item->save();
+            // Raw HTML in the library reaches every page that uses it (docs/07).
+            ContentActivity::restrictedChanges($item, $actor, $changes);
+        });
 
         $this->library->changed();
         $this->pages->flush();

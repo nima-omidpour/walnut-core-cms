@@ -11,7 +11,9 @@ use App\Core\Navigation\Enums\MenuLinkType;
 use App\Core\Navigation\Models\Menu;
 use App\Core\Navigation\Models\MenuItem;
 use App\Core\Navigation\Support\MenuLinks;
+use App\Models\User;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -19,6 +21,7 @@ use Illuminate\Validation\ValidationException;
  * come in tree order (a parent before its children), each with a key from the builder and its
  * parent's key. Checked as a whole before anything is written: parents must come earlier, at
  * most MAX_DEPTH levels, entries must exist, and URLs pass the scheme allow-list (docs/07).
+ * Linking an entry the menu does not link yet needs `content.view`: the answer holds its title.
  * Errors are 422 on `items.{index}.{field}`.
  */
 final class SaveMenuItems
@@ -34,12 +37,13 @@ final class SaveMenuItems
 
     /**
      * @param  list<array{key: string, parent_key: string|null, label: string, type: string, entry_id: int|null, url: string|null, new_tab: bool}>  $items  validated
+     * @param  User|null  $actor  who saves; null for trusted system code
      *
      * @throws ValidationException
      */
-    public function handle(Menu $menu, array $items): Menu
+    public function handle(Menu $menu, array $items, ?User $actor = null): Menu
     {
-        $this->check($items);
+        $this->check($menu, $items, $actor);
 
         $this->database->transaction(function () use ($menu, $items): void {
             // Locked, so two people saving the same menu take turns.
@@ -90,7 +94,7 @@ final class SaveMenuItems
      *
      * @throws ValidationException
      */
-    private function check(array $items): void
+    private function check(Menu $menu, array $items, ?User $actor): void
     {
         $depths = [];
         $entryIds = [];
@@ -115,6 +119,19 @@ final class SaveMenuItems
                 throw ValidationException::withMessages([
                     "items.$index.url" => __('Use a link starting with https://, http://, /, #, mailto: or tel:.'),
                 ]);
+            }
+        }
+
+        if ($entryIds !== [] && $actor !== null && ! Gate::forUser($actor)->allows('viewAny', Entry::class)) {
+            $linked = MenuItem::query()->where('menu_id', $menu->id)->where('linkable_type', Entry::class)
+                ->pluck('linkable_id')->map(fn ($id): int => (int) $id)->all();
+            foreach ($entryIds as $index => $id) {
+                if (! in_array($id, $linked, true)) {
+                    // Said before looking the entry up, so it does not show whether it exists.
+                    throw ValidationException::withMessages([
+                        "items.$index.entry_id" => __('You may not link pages or posts, because you cannot view them.'),
+                    ]);
+                }
             }
         }
 

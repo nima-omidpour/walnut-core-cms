@@ -21,8 +21,14 @@ use Illuminate\Validation\ValidationException;
  * authenticator app, or one of the recovery codes, finishes the challenge LogIn started.
  *
  * - Attempts are throttled like logins (per IP and per account, then a cooldown with an email).
+ * - Wrong app codes are also counted over 24 hours, whatever succeeds in between: past that limit
+ *   the cooldown is hours long, so six digits cannot be guessed slowly by someone who has the
+ *   password. Recovery codes are too long to guess and have limits of their own, so they still
+ *   let the owner in then.
  * - A code is accepted once only; a recovery code works once and is then removed.
  * - "Trust this device" sets the signed 30-day cookie (TrustedDevices).
+ *
+ * @phpstan-import-type ThrottleKeys from AttemptThrottle
  */
 final class PassTwoFactorChallenge
 {
@@ -51,10 +57,11 @@ final class PassTwoFactorChallenge
             ]);
         }
 
-        $keys = AttemptThrottle::keys('two-factor', (string) $user->getKey(), (string) $request->ip());
-        $this->throttle->ensureNotThrottled($keys);
-
         $usingRecovery = $recoveryCode !== null && $recoveryCode !== '';
+
+        $keys = AttemptThrottle::keys($usingRecovery ? 'two-factor-recovery' : 'two-factor', (string) $user->getKey(), (string) $request->ip());
+        $this->throttle->attempt($keys);
+
         $codesLeft = null;
 
         $valid = $usingRecovery
@@ -71,7 +78,7 @@ final class PassTwoFactorChallenge
             ]);
         }
 
-        $this->throttle->clear($keys);
+        $this->throttle->succeed($keys);
 
         if ($usingRecovery) {
             AuthActivity::log(AuthActivity::TWO_FACTOR_RECOVERY_USED, $user, $request, ['codes_left' => $codesLeft]);
@@ -90,11 +97,11 @@ final class PassTwoFactorChallenge
     }
 
     /**
-     * @param  array{ip: string, account: string, failures: string, cooldown: string}  $keys
+     * @param  ThrottleKeys  $keys
      */
     private function recordFailure(Request $request, User $user, array $keys, bool $usingRecovery): void
     {
-        $result = $this->throttle->recordFailure($keys);
+        $result = $this->throttle->recordFailure($keys, daily: ! $usingRecovery);
 
         AuthActivity::log(AuthActivity::TWO_FACTOR_FAILED, $user, $request, [
             'method' => $usingRecovery ? 'recovery_code' : 'code',

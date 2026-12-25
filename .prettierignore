@@ -12,3 +12,5 @@ resources/admin/src/types/generated.ts
 resources/admin/src/features/blocks/fixtures
 # Hand-written project docs are kept as written.
 claude-code-docs
+# Local security scan reports, not part of the project.
+CLAUDE-SECURITY-*

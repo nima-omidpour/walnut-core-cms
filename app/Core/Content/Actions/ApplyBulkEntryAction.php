@@ -57,7 +57,7 @@ final class ApplyBulkEntryAction
             }
 
             try {
-                $runner->handle($entry);
+                $runner instanceof RestoreEntry ? $runner->handle($entry, $actor) : $runner->handle($entry);
                 $succeeded[] = $id;
             } catch (InvalidEntryTransition $e) {
                 $failed[] = ['id' => $id, 'code' => 'invalid_transition', 'message' => $e->getMessage()];

@@ -14,6 +14,7 @@ use App\Core\Navigation\Http\Requests\MenuRequest;
 use App\Core\Navigation\Http\Requests\SaveMenuItemsRequest;
 use App\Core\Navigation\Models\Menu;
 use App\Core\Themes\MenuLocationRegistry;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
@@ -61,7 +62,10 @@ final class MenuController
 
     public function items(SaveMenuItemsRequest $request, Menu $menu, SaveMenuItems $save): JsonResponse
     {
-        return new JsonResponse(['data' => MenuData::fromModel($save->handle($menu, $request->items()))->toArray()]);
+        /** @var User $actor */
+        $actor = $request->user();
+
+        return new JsonResponse(['data' => MenuData::fromModel($save->handle($menu, $request->items(), $actor))->toArray()]);
     }
 
     public function destroy(Menu $menu, DeleteMenu $delete): Response

@@ -104,9 +104,9 @@ final class EntryController
         return new EntryResource($trashEntry->handle($entry));
     }
 
-    public function restore(Entry $entry, RestoreEntry $restoreEntry): EntryResource
+    public function restore(Request $request, Entry $entry, RestoreEntry $restoreEntry): EntryResource
     {
-        return new EntryResource($restoreEntry->handle($entry));
+        return new EntryResource($restoreEntry->handle($entry, $this->actor($request)));
     }
 
     public function submit(Entry $entry, SubmitEntryForReview $submit): EntryResource

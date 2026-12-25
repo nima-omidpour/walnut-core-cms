@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Actions;
 
+use App\Core\Content\Blocks\PreparedContent;
+use App\Core\Content\Exceptions\RestrictedBlocksDenied;
+use App\Core\Content\Models\PageTemplate;
+use App\Core\Content\Models\ReusableBlock;
+use App\Core\Content\Support\ContentActivity;
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
 
 /**
  * Checks the blocks of a library item like an entry's content (PrepareEntryContent: block types,
  * versions, ids, restricted blocks). A reusable block may not hold another reusable block, so
- * references never nest or loop (task 3.3).
+ * references never nest or loop (task 3.3). A refused change to a restricted block (raw HTML) is
+ * recorded here; the caller records the accepted ones with the saved item.
  */
 final class PrepareLibraryContent
 {
@@ -18,16 +24,22 @@ final class PrepareLibraryContent
 
     /**
      * @param  array<mixed>  $blocks  submitted content
-     * @param  array<mixed>  $stored  the item's current content
-     * @return list<array<mixed>>
+     * @param  ReusableBlock|PageTemplate  $item  the item being saved, with its current content
      *
+     * @throws RestrictedBlocksDenied
      * @throws ValidationException
      */
-    public function handle(array $blocks, array $stored, User $actor, bool $reusable): array
+    public function handle(array $blocks, ReusableBlock|PageTemplate $item, User $actor): PreparedContent
     {
-        $prepared = $this->content->handle($blocks, $stored, $actor)->blocks;
+        try {
+            $prepared = $this->content->handle($blocks, $item->content, $actor);
+        } catch (RestrictedBlocksDenied $e) {
+            ContentActivity::restrictedDenied($item->exists ? $item : null, $actor, $e->blocks);
 
-        if ($reusable && ($path = $this->nestedReference($prepared, 'content')) !== null) {
+            throw $e;
+        }
+
+        if ($item instanceof ReusableBlock && ($path = $this->nestedReference($prepared->blocks, 'content')) !== null) {
             throw ValidationException::withMessages([
                 $path.'.type' => __('A reusable block cannot contain another reusable block.'),
             ]);

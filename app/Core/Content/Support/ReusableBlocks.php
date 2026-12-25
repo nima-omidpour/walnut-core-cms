@@ -19,6 +19,9 @@ final class ReusableBlocks
     /** @var array<int, list<array<string, mixed>>|null> */
     private array $memo = [];
 
+    /** @var array<int, int> */
+    private array $sizes = [];
+
     public function __construct(private readonly Cache $cache) {}
 
     /**
@@ -38,6 +41,25 @@ final class ReusableBlocks
         return $this->content($id) !== null;
     }
 
+    /** How many blocks it holds, nested ones included. */
+    public function size(int $id): int
+    {
+        return $this->sizes[$id] ??= self::count($this->content($id) ?? []);
+    }
+
+    /**
+     * @param  array<mixed>  $blocks
+     */
+    private static function count(array $blocks): int
+    {
+        $count = 0;
+        foreach ($blocks as $block) {
+            $count += 1 + (is_array($block) && is_array($block['children'] ?? null) ? self::count($block['children']) : 0);
+        }
+
+        return $count;
+    }
+
     public function version(): string
     {
         $version = $this->cache->get(self::VERSION_KEY);
@@ -49,6 +71,7 @@ final class ReusableBlocks
     public function changed(): void
     {
         $this->memo = [];
+        $this->sizes = [];
         $this->cache->forever(self::VERSION_KEY, (string) microtime(true));
     }
 }

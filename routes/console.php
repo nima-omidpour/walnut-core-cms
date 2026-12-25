@@ -46,6 +46,13 @@ Schedule::job(new PruneMediaUploads)
     ->hourly()
     ->withoutOverlapping();
 
+// The file store of the guest page cache deletes nothing by itself: expired pages go, and the
+// oldest above walnut.page_cache.max_pages.
+Schedule::call($artisan('page-cache:prune'))
+    ->name('prune-page-cache')
+    ->hourly()
+    ->withoutOverlapping();
+
 // The 404 log keeps the 5,000 paths seen most recently, none older than 90 days (task 1.17).
 Schedule::job(new PruneNotFoundLog)
     ->name('prune-not-found-log')

@@ -26,7 +26,7 @@ final class StoreEntryRequest extends FormRequest
             'type' => ['required', 'string', Rule::in(app(ContentTypeRegistry::class)->names())],
             'locale' => ['sometimes', Rule::enum(Locale::class)],
             'title' => ['required', 'string', 'max:255'],
-            ...array_map(fn (array $rules): array => ['sometimes', ...$rules], EntryRules::fields()),
+            ...array_map(fn (array $rules): array => ['sometimes', ...$rules], EntryRules::fields($this->all())),
         ];
     }
 

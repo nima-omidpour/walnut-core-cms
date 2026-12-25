@@ -68,6 +68,10 @@ final class ActivityLog
     /**
      * The fields whose values differ, as field => {before, after}. Missing keys count as null.
      *
+     * Whole values are compared and shortened only afterwards, so a change near the end of a long
+     * text is still recorded; it is then shown from just before the first difference. A group of
+     * named values (a form's settings) gives one field for each that changed, `settings.notify`.
+     *
      * @param  array<string, mixed>  $before
      * @param  array<string, mixed>  $after
      * @return array<string, array{before: mixed, after: mixed}>
@@ -77,12 +81,25 @@ final class ActivityLog
         $changes = [];
 
         foreach (array_unique([...array_keys($before), ...array_keys($after)]) as $field) {
-            $old = self::value($before[$field] ?? null);
-            $new = self::value($after[$field] ?? null);
+            $old = $before[$field] ?? null;
+            $new = $after[$field] ?? null;
 
-            if ($old !== $new) {
-                $changes[(string) $field] = ['before' => $old, 'after' => $new];
+            if (self::isGroup($old) || self::isGroup($new)) {
+                foreach (self::diff(self::group($old), self::group($new)) as $key => $change) {
+                    $changes[$field.'.'.$key] = $change;
+                }
+
+                continue;
             }
+            if (self::full($old) === self::full($new)) {
+                continue;
+            }
+
+            [$old, $new] = [self::full($old), self::full($new)];
+            if (is_string($old) && is_string($new)) {
+                [$old, $new] = self::fromFirstDifference($old, $new);
+            }
+            $changes[(string) $field] = ['before' => self::value($old), 'after' => self::value($new)];
         }
 
         return $changes;
@@ -94,23 +111,63 @@ final class ActivityLog
      */
     public static function value(mixed $value): mixed
     {
+        $value = self::full($value);
+
+        if (is_array($value)) {
+            return array_map(fn (mixed $item): mixed => is_string($item) ? self::text($item) : $item, $value);
+        }
+
+        return is_string($value) ? self::text($value) : $value;
+    }
+
+    /** The same, at full length. */
+    private static function full(mixed $value): mixed
+    {
         if ($value instanceof CarbonInterface) {
             return $value->utc()->toIso8601String();
         }
 
-        if (is_array($value)) {
-            if (self::isFlatList($value)) {
-                return array_map(fn (mixed $item): mixed => is_string($item) ? self::text($item) : $item, $value);
-            }
+        return is_array($value) && ! self::isFlatList($value)
+            ? (string) json_encode($value, JSON_UNESCAPED_UNICODE)
+            : $value;
+    }
 
-            return self::text((string) json_encode($value, JSON_UNESCAPED_UNICODE));
+    /** An array with names for keys. */
+    private static function isGroup(mixed $value): bool
+    {
+        return is_array($value) && $value !== [] && ! array_is_list($value);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function group(mixed $value): array
+    {
+        $group = [];
+        foreach (is_array($value) ? $value : [] as $key => $item) {
+            $group[(string) $key] = $item;
         }
 
-        if (is_string($value)) {
-            return self::text($value);
+        return $group;
+    }
+
+    /**
+     * Two texts that differ only after what the log keeps are both cut to start a little before
+     * the difference.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private static function fromFirstDifference(string $before, string $after): array
+    {
+        if (self::text($before) !== self::text($after)) {
+            return [$before, $after];
         }
 
-        return $value;
+        // The number of equal bytes at the start; mb_strcut never splits a character.
+        $same = strspn($before ^ $after, "\0");
+        $start = max(0, $same - 200);
+
+        return ['…'.mb_strcut($before, $start, null, 'UTF-8'), '…'.mb_strcut($after, $start, null, 'UTF-8')];
     }
 
     /**

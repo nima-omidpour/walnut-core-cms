@@ -52,14 +52,20 @@ return [
     |
     | min_seconds: a form sent sooner than this after its page was made is
     |              taken for a script.
-    | captcha_seconds: how long a form's security question stays valid. Longer
-    |              than the page cache keeps a page (page_cache.ttl).
+    | captcha_seconds: how long a form's security question stays valid.
+    | max_per_hour: messages one form takes in an hour, from all visitors.
+    | max_per_day: messages all forms take in a day, from all visitors.
+    | max_attachments_mb: files of all messages together; above it a form
+    |              takes no more files. 0 means no limit.
     |
     */
 
     'forms' => [
         'min_seconds' => 3,
         'captcha_seconds' => 172800,
+        'max_per_hour' => (int) env('FORMS_MAX_PER_HOUR', 200),
+        'max_per_day' => (int) env('FORMS_MAX_PER_DAY', 2000),
+        'max_attachments_mb' => (int) env('FORMS_MAX_ATTACHMENTS_MB', 1024),
     ],
 
     /*
@@ -93,6 +99,9 @@ return [
             // "Trust this device": a signed cookie, revoked when the password changes.
             'trusted_device_days' => 30,
             'recovery_codes' => 8,
+            // Wrong app codes on one account within 24 hours before a long cooldown starts.
+            'failures_per_day' => 20,
+            'daily_cooldown_minutes' => 720,
             // Codes from one 30-second step before or after now are accepted (clock drift).
             'window' => 1,
         ],
@@ -188,6 +197,8 @@ return [
     | always-blocked list (scripts, HTML, SVG) are refused even when listed here.
     | `max_upload_mb` limits a whole file, chunked or not. `chunk_size_kb` is lowered to the
     | host's upload_max_filesize and post_max_size when those are smaller.
+    | `max_storage_mb` limits the whole library and `max_daily_mb` one person's uploads in 24
+    | hours; `min_free_mb` is what must stay free on the server's disk. 0 turns one off.
     |
     */
 
@@ -209,6 +220,9 @@ return [
         'store' => env('PAGE_CACHE_STORE', 'pages'),
         'ttl' => (int) env('PAGE_CACHE_TTL', 86400),
         'query' => ['page'],
+        // More stored pages than this in the file store and the hourly page-cache:prune deletes the
+        // oldest.
+        'max_pages' => (int) env('PAGE_CACHE_MAX_PAGES', 20000),
     ],
 
     /*
@@ -250,6 +264,9 @@ return [
     'media' => [
         'disk' => env('MEDIA_DISK', 'media'),
         'max_upload_mb' => (int) env('MEDIA_MAX_UPLOAD_MB', 64),
+        'max_storage_mb' => (int) env('MEDIA_MAX_STORAGE_MB', 20480),
+        'max_daily_mb' => (int) env('MEDIA_MAX_DAILY_MB', 2048),
+        'min_free_mb' => (int) env('MEDIA_MIN_FREE_MB', 200),
         'max_pixels' => 40_000_000,
         'chunk_size_kb' => (int) env('MEDIA_CHUNK_SIZE_KB', 2048),
         'max_open_uploads' => 5,

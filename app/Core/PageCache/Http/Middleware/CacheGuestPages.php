@@ -6,6 +6,7 @@ namespace App\Core\PageCache\Http\Middleware;
 
 use App\Core\PageCache\PageCache;
 use App\Core\PageCache\PageCacheTags;
+use App\Core\Site\Support\PageNumber;
 use Closure;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Cookie\CookieJar;
@@ -20,7 +21,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *
  * A page is stored only when all of these hold: a GET from a visitor without a session (so it
  * holds nothing personal and no CSRF token), status 200, HTML, no cookie set or queued, no
- * `no-store`, at most PageCache::MAX_BYTES, and no CSRF token field in the HTML.
+ * `no-store`, at most PageCache::MAX_BYTES, no CSRF token field in the HTML, and one address per
+ * page: a `?page=` the page did not read, or another spelling of its slug, is answered but not
+ * stored, so a visitor cannot fill the disk with copies.
  * `X-Page-Cache` says HIT, MISS or BYPASS.
  */
 final class CacheGuestPages
@@ -53,7 +56,7 @@ final class CacheGuestPages
         $response = $next($request);
 
         if ($this->storable($request, $response)) {
-            $this->cache->put($key, $response, $this->tags->all(), $renderedAt);
+            $this->cache->put($key, $response, $this->tags->all(), $renderedAt, $this->tags->fresh());
         }
 
         return $this->mark($response, 'MISS');
@@ -75,6 +78,9 @@ final class CacheGuestPages
         }
         if ($response->headers->hasCacheControlDirective('no-store')
             || ! str_starts_with(strtolower((string) $response->headers->get('Content-Type')), 'text/html')) {
+            return false;
+        }
+        if (! $this->tags->storable() || ($request->query->has('page') && ! PageNumber::wasRead($request))) {
             return false;
         }
 

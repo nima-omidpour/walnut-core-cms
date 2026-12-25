@@ -7,6 +7,7 @@ namespace App\Core\Media\Actions;
 use App\Core\Media\Models\MediaFolder;
 use App\Core\Media\Models\MediaUpload;
 use App\Core\Media\Support\MediaFileGuard;
+use App\Core\Media\Support\StorageRoom;
 use App\Core\Media\Support\UploadLimits;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
@@ -20,7 +21,10 @@ use Illuminate\Validation\ValidationException;
  */
 final class StartChunkedUpload
 {
-    public function __construct(private readonly MediaFileGuard $guard) {}
+    public function __construct(
+        private readonly MediaFileGuard $guard,
+        private readonly StorageRoom $room,
+    ) {}
 
     public function handle(User $user, string $name, int $size, ?int $folderId): MediaUpload
     {
@@ -39,6 +43,8 @@ final class StartChunkedUpload
         if ($open >= max(1, (int) config('walnut.media.max_open_uploads', 5))) {
             throw ValidationException::withMessages(['name' => __('Too many uploads are in progress. Wait for them to finish or cancel some.')]);
         }
+
+        $this->room->assertForMedia($user, $size, 'size', countOpen: true);
 
         $upload = MediaUpload::query()->create([
             'user_id' => $user->id,

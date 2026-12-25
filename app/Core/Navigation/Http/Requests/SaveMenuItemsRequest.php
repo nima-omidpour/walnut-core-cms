@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Navigation\Http\Requests;
 
+use App\Core\Api\Support\ItemRules;
 use App\Core\Content\Blocks\SafeUrl;
 use App\Core\Navigation\Actions\SaveMenuItems;
 use App\Core\Navigation\Enums\MenuLinkType;
@@ -23,14 +24,16 @@ final class SaveMenuItemsRequest extends FormRequest
     {
         return [
             'items' => ['present', 'array', 'list', 'max:'.SaveMenuItems::MAX_ITEMS],
-            'items.*' => ['array:key,parent_key,label,type,entry_id,url,new_tab'],
-            'items.*.key' => ['required', 'string', 'max:50', 'distinct'],
-            'items.*.parent_key' => ['nullable', 'string', 'max:50'],
-            'items.*.label' => ['required', 'string', 'max:150'],
-            'items.*.type' => ['required', Rule::enum(MenuLinkType::class)],
-            'items.*.entry_id' => ['nullable', 'required_if:items.*.type,entry', 'integer', 'min:1'],
-            'items.*.url' => ['nullable', 'required_if:items.*.type,url', 'string', 'max:'.SafeUrl::MAX_LENGTH],
-            'items.*.new_tab' => ['sometimes', 'boolean'],
+            ...ItemRules::upTo($this->input('items'), SaveMenuItems::MAX_ITEMS, [
+                'items.*' => ['array:key,parent_key,label,type,entry_id,url,new_tab'],
+                'items.*.key' => ['required', 'string', 'max:50', 'distinct'],
+                'items.*.parent_key' => ['nullable', 'string', 'max:50'],
+                'items.*.label' => ['required', 'string', 'max:150'],
+                'items.*.type' => ['required', Rule::enum(MenuLinkType::class)],
+                'items.*.entry_id' => ['nullable', 'required_if:items.*.type,entry', 'integer', 'min:1'],
+                'items.*.url' => ['nullable', 'required_if:items.*.type,url', 'string', 'max:'.SafeUrl::MAX_LENGTH],
+                'items.*.new_tab' => ['sometimes', 'boolean'],
+            ]),
         ];
     }
 

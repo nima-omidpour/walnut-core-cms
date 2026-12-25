@@ -66,7 +66,7 @@ export default function BackupsPage() {
     }, [watching]);
 
     const start = useMutation({
-        mutationFn: startBackup,
+        mutationFn: () => confirmed(startBackup),
         onSuccess: () => {
             toast.success(t('backups.queued'));
             setWatching(true);

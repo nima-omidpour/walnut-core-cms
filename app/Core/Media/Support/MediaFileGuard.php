@@ -114,6 +114,24 @@ final class MediaFileGuard
         return trim($slash === false ? $name : substr($name, $slash + 1));
     }
 
+    /**
+     * A checked name cut to `$max` characters. Only the part before the extension is cut, and the
+     * result is checked again: cutting `photo.html….jpg` in the wrong place would leave a name that
+     * downloads as `photo.html`.
+     */
+    public function shortName(string $originalName, int $max = 250, string $field = 'file'): string
+    {
+        $name = $this->baseName($originalName);
+        if (mb_strlen($name) > $max) {
+            $dot = (int) mb_strrpos($name, '.');
+            $end = mb_substr($name, $dot);
+            $name = rtrim(mb_substr($name, 0, max(1, min($dot, $max - mb_strlen($end)))), ' .').$end;
+        }
+        $this->checkName($name, $field);
+
+        return $name;
+    }
+
     public function isBlocked(string $extension): bool
     {
         return in_array($extension, self::ALWAYS_BLOCKED, true)

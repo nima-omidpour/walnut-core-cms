@@ -9,6 +9,7 @@ use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Support\EntryUrl;
 use App\Core\Content\Types\ContentType;
 use App\Core\Content\Types\ContentTypeRegistry;
+use App\Core\PageCache\PageCacheTags;
 use App\Core\Site\Actions\BuildEntryPage;
 use App\Core\Site\Actions\BuildListPage;
 use App\Core\Site\Actions\FindPublishedEntry;
@@ -102,8 +103,13 @@ final class SiteController
         return view('theme::archive', $lists->term(Taxonomy::TAG, $slug, PageNumber::from($request)));
     }
 
-    public function author(Request $request, string $id, BuildListPage $lists): View
+    public function author(Request $request, string $id, BuildListPage $lists, PageCacheTags $tags): View
     {
+        // "/author/007" shows author 7, but only "/author/7" is cached.
+        if ((string) (int) $id !== $id) {
+            $tags->doNotStore();
+        }
+
         return view('theme::archive', $lists->author((int) $id, PageNumber::from($request)));
     }
 

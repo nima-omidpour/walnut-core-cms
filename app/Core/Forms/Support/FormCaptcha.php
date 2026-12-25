@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Core\Forms\Support;
 
 use App\Core\I18n\Digits;
+use App\Core\PageCache\FreshText;
+use App\Core\PageCache\PageCacheTags;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -13,9 +15,10 @@ use Illuminate\Support\Facades\Cache;
  * answer's signature, not the answer, so a cached page can carry it.
  *
  * A token lives a few days (a page may sit in the guest cache) and works once: the first answer
- * to it, right or wrong, uses it up.
+ * to it, right or wrong, uses it up. Visitors who get the same cached page each get a token of
+ * their own for its question (freshText).
  */
-final class FormCaptcha
+final class FormCaptcha implements FreshText
 {
     /** The signed token, a hidden field. */
     public const TOKEN = '_captcha';
@@ -34,18 +37,25 @@ final class FormCaptcha
         $plus = random_int(0, 1) === 0 || $second >= $first;
 
         $answer = $plus ? $first + $second : $first - $second;
-        $expires = now()->getTimestamp() + self::lifetime();
-        $nonce = bin2hex(random_bytes(8));
+        $token = self::token($formId, $answer);
+
+        app(PageCacheTags::class)->refresh($token, self::class, ['form' => $formId, 'answer' => $answer]);
 
         return [
             'expression' => Digits::toPersian($first).($plus ? ' + ' : ' − ').Digits::toPersian($second),
-            'token' => $expires.'.'.$nonce.'.'.self::sign($formId, $expires, $nonce, $answer),
+            'token' => $token,
         ];
+    }
+
+    /** Another token for the same question, for the next visitor of a cached page. */
+    public static function freshText(array $data): string
+    {
+        return self::token((int) ($data['form'] ?? 0), (int) ($data['answer'] ?? 0));
     }
 
     public static function check(int $formId, mixed $token, mixed $answer): bool
     {
-        if (! is_string($token) || preg_match('/^(\d{1,12})\.([a-f0-9]{16})\.([a-f0-9]{64})$/', $token, $parts) !== 1) {
+        if (! is_string($token) || preg_match('/^([1-9]\d{0,11})\.([a-f0-9]{16})\.([a-f0-9]{64})$/', $token, $parts) !== 1) {
             return false;
         }
 
@@ -56,7 +66,7 @@ final class FormCaptcha
         }
 
         // One try per question; the record lasts as long as the token could.
-        if (! Cache::add('form-captcha:'.hash('sha256', $token), 1, $left)) {
+        if (! Cache::add('form-captcha:'.hash('sha256', $parts[3]), 1, $left)) {
             return false;
         }
 
@@ -67,6 +77,14 @@ final class FormCaptcha
         }
 
         return hash_equals(self::sign($formId, $expires, $parts[2], (int) $typed), $parts[3]);
+    }
+
+    private static function token(int $formId, int $answer): string
+    {
+        $expires = now()->getTimestamp() + self::lifetime();
+        $nonce = bin2hex(random_bytes(8));
+
+        return $expires.'.'.$nonce.'.'.self::sign($formId, $expires, $nonce, $answer);
     }
 
     private static function lifetime(): int

@@ -17,8 +17,11 @@ final class PageNumber
 {
     private const MAX = 100000;
 
+    private const READ = 'walnut.page_number_read';
+
     public static function from(Request $request): int
     {
+        $request->attributes->set(self::READ, true);
         $raw = $request->query('page');
 
         if ($raw === null) {
@@ -32,11 +35,17 @@ final class PageNumber
         if ($raw === '1') {
             $query = $request->query();
             unset($query['page']);
-            $target = $request->url().($query === [] ? '' : '?'.http_build_query($query));
+            $target = url($request->path()).($query === [] ? '' : '?'.http_build_query($query));
 
             throw new HttpResponseException(redirect($target, 301));
         }
 
         return (int) $raw;
+    }
+
+    /** Whether the page being answered is a list that uses `?page=`. */
+    public static function wasRead(Request $request): bool
+    {
+        return $request->attributes->get(self::READ) === true;
     }
 }

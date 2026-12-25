@@ -20,7 +20,7 @@ final class UpdateEntryRequest extends FormRequest
     {
         return [
             'title' => ['sometimes', 'string', 'max:255'],
-            ...array_map(fn (array $rules): array => ['sometimes', ...$rules], EntryRules::fields()),
+            ...array_map(fn (array $rules): array => ['sometimes', ...$rules], EntryRules::fields($this->all())),
             'updated_at' => ['sometimes', 'nullable', 'date'],
         ];
     }

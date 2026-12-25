@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Redirects\Actions;
 
+use App\Core\Activity\Support\ActivityLog;
 use App\Core\I18n\Digits;
 use App\Core\Redirects\Data\RedirectImportProblemData;
 use App\Core\Redirects\Data\RedirectImportResultData;
@@ -20,7 +21,8 @@ use Illuminate\Validation\ValidationException;
  * (301 or 302, default 301); a header row is optional; commas or semicolons; UTF-8 (a BOM is
  * fine). A row whose `from` already has a redirect overwrites it. Rows that fail the same checks
  * as a single save (docs/07) are skipped and reported by line number. Everything is checked in
- * memory against all redirects (RedirectIndex), then written in a few batched queries.
+ * memory against all redirects (RedirectIndex), then written in a few batched queries. Every
+ * redirect that is new or leads somewhere else is written to the activity log.
  */
 final class ImportRedirects
 {
@@ -143,6 +145,9 @@ final class ImportRedirects
         $this->database->transaction(function () use ($writes): void {
             $now = now();
             foreach (array_chunk($writes, 500, true) as $chunk) {
+                $froms = array_map('strval', array_keys($chunk));
+                $before = Redirect::query()->whereIn('from_path', $froms)->lockForUpdate()->get()->keyBy('from_path');
+
                 $rows = [];
                 foreach ($chunk as $from => $write) {
                     $rows[] = [
@@ -155,7 +160,18 @@ final class ImportRedirects
                     ];
                 }
                 Redirect::query()->upsert($rows, ['from_path'], ['to_path', 'status_code', 'updated_at']);
-                NotFoundLog::query()->whereIn('path', array_map('strval', array_keys($chunk)))->delete();
+                NotFoundLog::query()->whereIn('path', $froms)->delete();
+
+                foreach (Redirect::query()->whereIn('from_path', $froms)->get() as $redirect) {
+                    $old = $before->get($redirect->from_path);
+                    $changes = ActivityLog::diff(
+                        $old === null ? [] : ['to_path' => $old->to_path, 'status_code' => $old->status_code],
+                        ['to_path' => $redirect->to_path, 'status_code' => $redirect->status_code],
+                    );
+                    if ($changes !== []) {
+                        ActivityLog::record(ActivityLog::REDIRECTS, $old === null ? 'created' : 'updated', $redirect, $redirect->from_path, $changes);
+                    }
+                }
             }
         });
     }

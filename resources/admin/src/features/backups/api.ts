@@ -15,7 +15,10 @@ export const backupsQuery = queryOptions({
         (await http.get<ApiItem<BackupsData>>(backups)).data.data,
 });
 
-/** Queues a backup ("Back up now"); it appears in the list when the queue has run it. */
+/**
+ * Queues a backup ("Back up now"); it appears in the list when the queue has run it. Needs a recent
+ * password confirmation (the caller wraps this in `useConfirmedRun`).
+ */
 export async function startBackup(): Promise<void> {
     await http.post(backups);
 }

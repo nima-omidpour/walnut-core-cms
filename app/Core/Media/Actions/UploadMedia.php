@@ -10,6 +10,7 @@ use App\Core\Media\Models\MediaFolder;
 use App\Core\Media\Models\MediaLibrary;
 use App\Core\Media\Support\ImageSanitizer;
 use App\Core\Media\Support\MediaFileGuard;
+use App\Core\Media\Support\StorageRoom;
 use App\Core\Media\Support\UploadLimits;
 use App\Models\User;
 use Illuminate\Support\Str;
@@ -19,7 +20,7 @@ use Illuminate\Validation\ValidationException;
  * Adds a file to the media library (docs/07 "Uploads and media"), whether it came in one request
  * or was put together from chunks:
  *
- * 1. size within walnut.media.max_upload_mb;
+ * 1. size within walnut.media.max_upload_mb, and room for it (StorageRoom);
  * 2. name and extension safe, and the content's MIME type matching the extension (MediaFileGuard);
  * 3. images re-encoded, which strips EXIF/GPS and breaks polyglots (ImageSanitizer);
  * 4. the media folder's no-execute .htaccess in place (ProtectMediaFolder);
@@ -34,6 +35,7 @@ final class UploadMedia
         private readonly MediaFileGuard $guard,
         private readonly ImageSanitizer $images,
         private readonly ProtectMediaFolder $protect,
+        private readonly StorageRoom $room,
     ) {}
 
     /**
@@ -47,6 +49,8 @@ final class UploadMedia
                 'size' => intdiv(UploadLimits::maxFileBytes(), 1024 * 1024),
             ])]);
         }
+
+        $this->room->assertForMedia($uploader, $size, $field);
 
         ['extension' => $extension] = $this->guard->check($path, $originalName, $field);
 
@@ -66,7 +70,7 @@ final class UploadMedia
             ->usingFileName(Str::lower((string) Str::ulid()).'.'.$extension)
             ->withAttributes([
                 'folder_id' => $folderId,
-                'original_name' => Str::limit($baseName, 250, ''),
+                'original_name' => $this->guard->shortName($originalName, field: $field),
                 'alt' => $this->text($details['alt'] ?? null),
                 'caption' => $this->text($details['caption'] ?? null),
                 'width' => $dimensions['width'] ?? null,

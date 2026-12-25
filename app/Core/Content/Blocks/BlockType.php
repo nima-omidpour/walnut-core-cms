@@ -87,6 +87,17 @@ abstract class BlockType
     public function validate(array $attrs, array $children, string $path, BlockErrors $errors): void {}
 
     /**
+     * How many blocks this one stands for in the limit on a document's size
+     * ({@see BlockValidator::MAX_BLOCKS}): more than one when it shows blocks kept elsewhere.
+     *
+     * @param  array<string, mixed>  $attrs  checked attributes, defaults filled in
+     */
+    public function weight(array $attrs): int
+    {
+        return 1;
+    }
+
+    /**
      * Changes checked attributes before they are stored (the HTML block sanitises its HTML).
      * Must give the same result when run again on its own output.
      *
@@ -130,8 +141,8 @@ abstract class BlockType
     /**
      * True when the block shows other content (such as the latest entries), so its HTML changes
      * without the entry being saved: the page holding it is not kept in the rendered-HTML cache,
-     * and the guest page cache drops it when published content changes. Not seen through a
-     * reusable block.
+     * and the guest page cache drops it when published content changes. Inside a reusable block
+     * too.
      */
     public function isDynamic(): bool
     {

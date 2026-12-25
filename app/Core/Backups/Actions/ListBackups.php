@@ -6,6 +6,7 @@ namespace App\Core\Backups\Actions;
 
 use App\Core\Backups\Data\BackupData;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Storage;
 
 /** The backup files on the primary disk, newest first. */
@@ -39,6 +40,19 @@ final class ListBackups
         usort($backups, fn (BackupData $a, BackupData $b): int => strcmp($b->name, $a->name));
 
         return $backups;
+    }
+
+    /**
+     * The backup file names in a folder of any disk, newest first.
+     *
+     * @return list<string>
+     */
+    public static function names(Filesystem $disk, string $folder = ''): array
+    {
+        $names = array_values(array_filter(array_map(basename(...), $disk->files($folder)), self::isBackupName(...)));
+        rsort($names);
+
+        return $names;
     }
 
     public static function isBackupName(string $name): bool

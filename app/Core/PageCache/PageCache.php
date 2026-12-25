@@ -41,6 +41,9 @@ final class PageCache
 
     private const EPOCH = 'walnut:page:epoch';
 
+    /** The end date Laravel's file store writes for values kept forever (tags, the epoch). */
+    private const FOREVER = 9999999999;
+
     /** Headers never stored with a page. */
     private const DROPPED_HEADERS = ['set-cookie', 'date', 'x-page-cache'];
 
@@ -63,14 +66,17 @@ final class PageCache
 
     /**
      * The key of the page a request asks for, or null when it must not be cached. Built from
-     * the scheme, the APP_URL host (a request for another host is never cached, so a forged
-     * Host header cannot poison the cache), the decoded path and the allow-listed query
-     * parameters; every other parameter (utm_*, fbclid...) is ignored.
+     * the scheme, the APP_URL host, the decoded path and the allow-listed query parameters;
+     * every other parameter (utm_*, fbclid...) is ignored.
+     *
+     * A request for another host, port or base path (`/index.php/blog`) is never cached: links in
+     * the page could be built from it, so a forged Host header could poison the cache.
      */
     public function key(Request $request): ?string
     {
-        $host = strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));
-        if ($host === '' || strtolower($request->getHost()) !== $host) {
+        $host = $this->host();
+        if ($host === null || strtolower($request->getHttpHost()) !== $host
+            || rtrim($request->getBaseUrl(), '/') !== rtrim((string) parse_url((string) config('app.url'), PHP_URL_PATH), '/')) {
             return null;
         }
 
@@ -80,14 +86,18 @@ final class PageCache
             if (! is_string($name) || ! array_key_exists($name, $all)) {
                 continue;
             }
-            if (! is_string($all[$name])) {
+            // Only what a list page accepts (PageNumber); anything else is a 404 or an address
+            // that does not use the parameter.
+            if (! is_string($all[$name]) || ($name === 'page' && preg_match('/^[1-9][0-9]{0,5}$/', $all[$name]) !== 1)) {
                 return null;
             }
             $query[$name] = $all[$name];
         }
         ksort($query);
 
-        $address = ($request->isSecure() ? 'https' : 'http').'://'.$host.rawurldecode($request->getPathInfo()).'?'.http_build_query($query);
+        // "/about" and "/about/" are the same page.
+        $path = '/'.trim(rawurldecode($request->getPathInfo()), '/');
+        $address = ($request->isSecure() ? 'https' : 'http').'://'.$host.$path.'?'.http_build_query($query);
 
         return self::PREFIX.'p:'.hash('sha256', $address);
     }
@@ -112,7 +122,7 @@ final class PageCache
         /** @var array<string, list<string|null>> $headers */
         $headers = $page['headers'];
 
-        return new Response($page['content'], 200, $headers);
+        return new Response($this->freshen($page['content'], $page['fresh'] ?? []), 200, $headers);
     }
 
     /**
@@ -130,8 +140,9 @@ final class PageCache
      * Stores a page rendered from `$renderedAt` on (microtime), with what it shows.
      *
      * @param  list<string>  $tags
+     * @param  array<string, array{class: class-string<FreshText>, data: array<string, int|string>}>  $fresh  PageCacheTags::fresh()
      */
-    public function put(string $key, SymfonyResponse $response, array $tags, float $renderedAt): void
+    public function put(string $key, SymfonyResponse $response, array $tags, float $renderedAt, array $fresh = []): void
     {
         $content = $response->getContent();
         if (! is_string($content)) {
@@ -150,6 +161,7 @@ final class PageCache
             'headers' => $headers,
             'tags' => array_values(array_unique([self::SITE, ...$tags])),
             'rendered_at' => $renderedAt,
+            'fresh' => $fresh,
         ], max(60, (int) config('walnut.page_cache.ttl', 86400)));
     }
 
@@ -178,6 +190,81 @@ final class PageCache
             $this->store()->clear();
         }
         $this->flush();
+    }
+
+    /**
+     * Deletes expired pages, then the oldest above `walnut.page_cache.max_pages`. Only for a file
+     * store of its own; Redis does both by itself. Tag times and the epoch are never deleted:
+     * without them a stale page would count as fresh again. Returns how many files went.
+     */
+    public function prune(): int
+    {
+        $store = config('cache.stores.'.$this->storeName());
+        $path = is_array($store) && ($store['driver'] ?? null) === 'file' ? ($store['path'] ?? null) : null;
+        if (! is_string($path) || ! is_dir($path) || $this->storeName() === config('cache.default')) {
+            return 0;
+        }
+
+        $now = time();
+        $deleted = 0;
+        $kept = [];
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS));
+
+        /** @var \SplFileInfo $file */
+        foreach ($files as $file) {
+            // Laravel names cache files by a hash and writes the end time first; leave anything else.
+            if (! $file->isFile() || preg_match('/^[a-f0-9]{40}$/', $file->getFilename()) !== 1) {
+                continue;
+            }
+            $head = @file_get_contents($file->getPathname(), false, null, 0, 10);
+            if (! is_string($head) || ! ctype_digit($head) || strlen($head) !== 10 || (int) $head === self::FOREVER) {
+                continue;
+            }
+            if ((int) $head <= $now) {
+                $deleted += (int) @unlink($file->getPathname());
+            } else {
+                // The end time is the time it was stored plus the same number of seconds for all.
+                $kept[$file->getPathname()] = (int) $head;
+            }
+        }
+
+        $over = count($kept) - max(1, (int) config('walnut.page_cache.max_pages', 20000));
+        if ($over > 0) {
+            asort($kept);
+            foreach (array_slice(array_keys($kept), 0, $over) as $oldest) {
+                $deleted += (int) @unlink($oldest);
+            }
+        }
+
+        return $deleted;
+    }
+
+    /** The host of APP_URL, with its port when that is not the scheme's own. */
+    private function host(): ?string
+    {
+        $url = parse_url((string) config('app.url'));
+        if (! is_array($url) || ($url['host'] ?? '') === '') {
+            return null;
+        }
+
+        $port = $url['port'] ?? null;
+        $usual = strtolower($url['scheme'] ?? 'http') === 'https' ? 443 : 80;
+
+        return strtolower($url['host']).($port === null || $port === $usual ? '' : ':'.$port);
+    }
+
+    /** The stored HTML with a new text in place of each one that works for one visitor only. */
+    private function freshen(string $content, mixed $fresh): string
+    {
+        $replace = [];
+        foreach (is_array($fresh) ? $fresh : [] as $text => $source) {
+            $class = $source['class'] ?? null;
+            if (is_string($class) && is_subclass_of($class, FreshText::class)) {
+                $replace[(string) $text] = $class::freshText($source['data'] ?? []);
+            }
+        }
+
+        return $replace === [] ? $content : strtr($content, $replace);
     }
 
     /**

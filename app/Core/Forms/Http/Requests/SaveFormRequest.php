@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Forms\Http\Requests;
 
+use App\Core\Api\Support\ItemRules;
 use App\Core\Forms\Data\FormFieldData;
 use App\Core\Forms\Enums\FormFieldType;
 use App\Core\Forms\Enums\FormFieldWidth;
@@ -30,28 +31,30 @@ final class SaveFormRequest extends FormRequest
             'name' => [...$sometimes, 'required', 'string', 'max:190'],
 
             'fields' => [...$sometimes, 'required', 'array', 'list', 'min:1', 'max:50'],
-            'fields.*' => ['array'],
-            'fields.*.name' => ['required', 'string', 'regex:'.FormFieldData::NAME_PATTERN, 'distinct'],
-            'fields.*.type' => ['required', Rule::enum(FormFieldType::class)],
-            'fields.*.label' => ['required', 'string', 'max:190'],
-            'fields.*.required' => ['sometimes', 'boolean'],
-            'fields.*.placeholder' => ['sometimes', 'nullable', 'string', 'max:190'],
-            'fields.*.help' => ['sometimes', 'nullable', 'string', 'max:500'],
-            'fields.*.width' => ['sometimes', Rule::enum(FormFieldWidth::class)],
-            'fields.*.options' => ['sometimes', 'array', 'list', 'max:100'],
-            'fields.*.options.*.value' => ['required', 'string', 'max:190'],
-            'fields.*.options.*.label' => ['required', 'string', 'max:190'],
-            'fields.*.max_length' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:10000'],
-            'fields.*.extensions' => ['sometimes', 'array', 'list'],
-            'fields.*.extensions.*' => ['string', Rule::in(FormFieldData::FILE_EXTENSIONS)],
-            'fields.*.max_size_mb' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:'.FormFieldData::MAX_FILE_MB],
+            ...ItemRules::upTo($this->input('fields'), 50, [
+                'fields.*' => ['array'],
+                'fields.*.name' => ['required', 'string', 'regex:'.FormFieldData::NAME_PATTERN, 'distinct'],
+                'fields.*.type' => ['required', Rule::enum(FormFieldType::class)],
+                'fields.*.label' => ['required', 'string', 'max:190'],
+                'fields.*.required' => ['sometimes', 'boolean'],
+                'fields.*.placeholder' => ['sometimes', 'nullable', 'string', 'max:190'],
+                'fields.*.help' => ['sometimes', 'nullable', 'string', 'max:500'],
+                'fields.*.width' => ['sometimes', Rule::enum(FormFieldWidth::class)],
+                'fields.*.options' => ['sometimes', 'array', 'list', 'max:100'],
+                'fields.*.options.*.value' => ['required', 'string', 'max:190'],
+                'fields.*.options.*.label' => ['required', 'string', 'max:190'],
+                'fields.*.max_length' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:10000'],
+                'fields.*.extensions' => ['sometimes', 'array', 'list'],
+                'fields.*.extensions.*' => ['string', Rule::in(FormFieldData::FILE_EXTENSIONS)],
+                'fields.*.max_size_mb' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:'.FormFieldData::MAX_FILE_MB],
+            ]),
 
             'settings' => ['sometimes', 'array'],
             'settings.submit_label' => ['sometimes', 'nullable', 'string', 'max:60'],
             'settings.success_message' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'settings.captcha' => ['sometimes', 'boolean'],
             'settings.notify' => ['sometimes', 'array', 'list', 'max:5'],
-            'settings.notify.*' => ['string', 'email', 'max:190', 'distinct'],
+            ...ItemRules::upTo($this->input('settings.notify'), 5, ['settings.notify.*' => ['string', 'email', 'max:190', 'distinct']]),
         ];
     }
 

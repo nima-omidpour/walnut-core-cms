@@ -10,6 +10,8 @@ use App\Core\Content\Events\TermUpdated;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Support\EntryUrl;
 use App\Core\Redirects\Actions\AddSlugRedirect;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Changing a slug moves a public address; the old one gets a 301 to the new one (docs/07). Only
@@ -30,7 +32,15 @@ final class RedirectChangedSlugs
         // Redirect paths are stored decoded (docs/03).
         $old = $entry->contentType()->decodedPath($event->previousSlug);
 
-        $this->redirects->handle($old, EntryUrl::path($entry));
+        $this->redirects->handle($old, EntryUrl::path($entry), $this->mayReplace());
+    }
+
+    /** Whoever changed the slug may manage redirects, or it was system code. */
+    private function mayReplace(): bool
+    {
+        $actor = Auth::user();
+
+        return ! $actor instanceof User || $actor->checkPermissionTo('redirects.manage');
     }
 
     public function term(TermUpdated $event): void
@@ -41,6 +51,6 @@ final class RedirectChangedSlugs
             return;
         }
 
-        $this->redirects->handle('/'.$key.'/'.$event->previousSlug, '/'.$key.'/'.$term->slug);
+        $this->redirects->handle('/'.$key.'/'.$event->previousSlug, '/'.$key.'/'.$term->slug, $this->mayReplace());
     }
 }

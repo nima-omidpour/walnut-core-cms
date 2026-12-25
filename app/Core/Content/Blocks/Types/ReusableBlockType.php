@@ -57,6 +57,14 @@ final class ReusableBlockType extends BlockType
         }
     }
 
+    /** The blocks it shows count on every page that uses it. */
+    public function weight(array $attrs): int
+    {
+        $ref = $attrs['ref'] ?? null;
+
+        return is_int($ref) ? 1 + $this->library->size($ref) : 1;
+    }
+
     public function viewData(BlockView $block): array
     {
         $content = $this->library->content($block->integer('ref'));

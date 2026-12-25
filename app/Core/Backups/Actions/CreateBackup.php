@@ -28,6 +28,8 @@ use Throwable;
  */
 final class CreateBackup
 {
+    private const LOCK_SECONDS = 7200;
+
     public function __construct(
         private readonly DumpDatabase $dump,
         private readonly BuildBackupArchive $archive,
@@ -42,7 +44,7 @@ final class CreateBackup
      */
     public function handle(?User $actor = null): array
     {
-        $lock = Cache::lock('walnut:backup', 7200);
+        $lock = Cache::lock('walnut:backup', self::LOCK_SECONDS);
         if (! $lock->get()) {
             throw BackupFailed::alreadyRunning();
         }
@@ -50,6 +52,7 @@ final class CreateBackup
         $work = null;
 
         try {
+            $this->sweep();
             $password = BackupPassword::get();
 
             $work = storage_path('app/private/backup-tmp/'.Str::ulid());
@@ -86,8 +89,10 @@ final class CreateBackup
 
             throw $e;
         } catch (Throwable $e) {
+            // Only the log gets the exception: its text can hold SQL, paths and data, and the
+            // backups screen is for people who may not read the logs.
             Log::error('A backup failed.', ['exception' => $e]);
-            $failure = BackupFailed::failed('running', mb_strimwidth($e->getMessage(), 0, 300, '…'));
+            $failure = BackupFailed::failed('running', 'The details are in the application log (storage/logs).');
             $this->failed($failure->getMessage(), $actor);
 
             throw $failure;
@@ -96,6 +101,19 @@ final class CreateBackup
                 File::deleteDirectory($work);
             }
             $lock->release();
+        }
+    }
+
+    /**
+     * Deletes work folders of runs that were killed (out of memory, a restarted server): they hold
+     * an unencrypted dump. None can belong to a running backup, since the lock is ours.
+     */
+    private function sweep(): void
+    {
+        foreach (glob(storage_path('app/private/backup-tmp/*'), GLOB_ONLYDIR) ?: [] as $folder) {
+            if (Str::isUlid(basename($folder)) && (int) @filemtime($folder) < time() - self::LOCK_SECONDS) {
+                File::deleteDirectory($folder);
+            }
         }
     }
 

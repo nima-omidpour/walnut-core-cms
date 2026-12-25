@@ -69,7 +69,7 @@ final class SearchPublishedEntries
                 $builder->whereKey([]);
             }
 
-            return PublicPaginator::paginate($builder, $this->posts->perPage(), $page);
+            return PublicPaginator::paginate($builder, $this->posts->perPage(), $page, ['q' => $query]);
         }
 
         // The database driver gets a boolean query; the short words are added as LIKE.
@@ -91,8 +91,8 @@ final class SearchPublishedEntries
 
         // Scout adds its own `query` parameter to page links; the site's address uses `q`.
         return (new Paginator($results->items(), $results->total(), $results->perPage(), $page, [
-            'path' => Paginator::resolveCurrentPath(),
-        ]))->withQueryString();
+            'path' => PublicPaginator::path(),
+        ]))->appends(['q' => $query]);
     }
 
     /**

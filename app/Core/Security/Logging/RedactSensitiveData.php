@@ -6,13 +6,15 @@ namespace App\Core\Security\Logging;
 
 use Monolog\LogRecord;
 use Monolog\Processor\ProcessorInterface;
+use Throwable;
 
 /**
  * Keeps secrets out of the application log (docs/07 "Logs", task 2.5). Before a record is
  * written, every context and extra value whose key names a secret (password, token, secret,
  * API key, authorization, cookie, session, 2FA code, recovery code, private key) becomes
  * `[redacted]`, at any depth, and bearer tokens or `password=` style pairs in the message are
- * cut out. It is a safety net: code should not log secrets in the first place, and parameters
+ * cut out. An exception is written out here, in the form Monolog would give it, so that its message
+ * (a failed query quotes the values it was given) goes through the same filter. It is a safety net: code should not log secrets in the first place, and parameters
  * that carry them are marked `#[\SensitiveParameter]` so they never appear in stack traces.
  */
 final class RedactSensitiveData implements ProcessorInterface
@@ -45,10 +47,31 @@ final class RedactSensitiveData implements ProcessorInterface
                 $values[$key] = self::redact($value, $depth + 1);
             } elseif (is_string($value)) {
                 $values[$key] = self::redactText($value);
+            } elseif ($value instanceof Throwable) {
+                $values[$key] = self::redactText(self::describe($value));
             }
         }
 
         return $values;
+    }
+
+    /** An exception and those before it, as Monolog's LineFormatter writes them. */
+    private static function describe(Throwable $e): string
+    {
+        $parts = [];
+        for ($depth = 0; $e !== null && $depth < self::MAX_DEPTH; $depth++, $e = $e->getPrevious()) {
+            $parts[] = sprintf(
+                "[object] (%s(code: %s): %s at %s:%d)\n[stacktrace]\n%s\n",
+                $e::class,
+                $e->getCode(),
+                $e->getMessage(),
+                $e->getFile(),
+                $e->getLine(),
+                $e->getTraceAsString(),
+            );
+        }
+
+        return implode("\n[previous exception] ", $parts);
     }
 
     public static function redactText(string $text): string

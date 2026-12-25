@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Users\Http\Requests;
 
+use App\Core\Api\Support\ItemRules;
 use App\Core\Modules\PermissionRegistry;
 use App\Core\Users\Models\Role;
 use Illuminate\Foundation\Http\FormRequest;
@@ -18,12 +19,13 @@ final class UpdateRoleRequest extends FormRequest
     {
         /** @var Role $role */
         $role = $this->route('role');
+        $known = app(PermissionRegistry::class)->all();
 
         return [
             'name' => ['sometimes', 'string', 'max:50', Rule::unique('roles', 'name')->ignore($role->id)],
             'level' => ['sometimes', 'integer', 'min:1', 'max:99'],
-            'permissions' => ['sometimes', 'array'],
-            'permissions.*' => ['string', 'distinct', Rule::in(app(PermissionRegistry::class)->all())],
+            'permissions' => ['sometimes', 'array', 'max:'.count($known)],
+            ...ItemRules::upTo($this->input('permissions'), count($known), ['permissions.*' => ['string', 'distinct', Rule::in($known)]]),
             'requires_two_factor' => ['sometimes', 'boolean'],
             'updated_at' => ['sometimes', 'nullable', 'date'],
         ];

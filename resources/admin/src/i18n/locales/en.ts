@@ -242,7 +242,7 @@ export const en = {
             failed: 'Copy to {{disk}} failed',
         },
         kept: 'Kept',
-        keptValue: 'The last {{count}} backups',
+        keptValue: 'The daily backups of the last {{count}} days, and the 3 newest others',
         appKeyNote:
             'APP_KEY and the .env file are not inside a backup. Keep APP_KEY somewhere else: without it, two-factor secrets and encrypted settings cannot be recovered. Restore steps: docs/12-backup-restore.md.',
         empty: 'No backup has been made yet.',

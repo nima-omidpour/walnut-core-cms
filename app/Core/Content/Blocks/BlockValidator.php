@@ -18,7 +18,11 @@ namespace App\Core\Content\Blocks;
  *
  * A block of an unregistered type (its module is switched off) is accepted only unchanged:
  * when the stored content has a block with the same id and exactly the same JSON. It is kept
- * as stored, so the content survives until the module comes back.
+ * as stored, so the content survives until the module comes back. The ids inside it count too:
+ * no block may reuse one.
+ *
+ * Checking stops at {@see MAX_BLOCKS} blocks, wherever they are nested. A reusable block counts
+ * with the blocks it shows, so a small document cannot stand for a huge page.
  */
 final class BlockValidator
 {
@@ -99,6 +103,9 @@ final class BlockValidator
     {
         $result = [];
         foreach ($blocks as $index => $block) {
+            if ($this->count > self::MAX_BLOCKS) {
+                break;
+            }
             $checked = $this->block($block, $path.'.'.$index, $depth, $parent, $errors);
             if ($checked !== null) {
                 $result[] = $checked;
@@ -154,14 +161,16 @@ final class BlockValidator
                 : __('The block version is not valid.'));
         }
 
+        $problems = $errors->count();
         $result = [
             'id' => $id,
             'type' => $type->name(),
             'v' => $type->version(),
             'attrs' => $this->attributes($type, $block['attrs'] ?? [], $path.'.attrs', $errors),
         ];
-        if (! $errors->has($path.'.attrs') && ! $this->hasFieldErrors($errors, $path.'.attrs.')) {
+        if ($errors->count() === $problems) {
             $result['attrs'] = $type->prepare($result['attrs']);
+            $this->count += max(1, $type->weight($result['attrs'])) - 1;
         }
 
         $children = $block['children'] ?? null;
@@ -184,23 +193,13 @@ final class BlockValidator
             $children = [];
         } elseif ($childRule->max !== null && count($children) > $childRule->max) {
             $errors->add($path.'.children', __('This block may not hold more than :max blocks.', ['max' => $childRule->max]));
+            $children = array_slice($children, 0, $childRule->max);
         }
 
         $result['children'] = $this->list($children, $path.'.children', $depth + 1, $type, $errors);
         $type->validate($result['attrs'], $result['children'], $path, $errors);
 
         return $result;
-    }
-
-    private function hasFieldErrors(BlockErrors $errors, string $prefix): bool
-    {
-        foreach (array_keys($errors->all()) as $key) {
-            if (str_starts_with($key, $prefix)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
@@ -213,12 +212,35 @@ final class BlockValidator
 
         // Loose comparison: the same keys and values, in any key order.
         if ($stored !== null && $stored == $block) {
+            $this->claimIds($stored['children'] ?? null, $path, $errors);
+
             return $stored;
         }
 
         $errors->add($path.'.type', __('This block type is not available.'));
 
         return null;
+    }
+
+    /**
+     * Counts the blocks inside a kept block and takes their ids.
+     */
+    private function claimIds(mixed $children, string $path, BlockErrors $errors): void
+    {
+        foreach (is_array($children) ? $children : [] as $child) {
+            if (! is_array($child)) {
+                continue;
+            }
+            $this->count++;
+            $id = $child['id'] ?? null;
+            if (is_string($id)) {
+                if (isset($this->ids[$id])) {
+                    $errors->add($path.'.id', __('Two blocks have the same id.'));
+                }
+                $this->ids[$id] = true;
+            }
+            $this->claimIds($child['children'] ?? null, $path, $errors);
+        }
     }
 
     /**

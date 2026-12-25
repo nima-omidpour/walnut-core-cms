@@ -125,9 +125,11 @@ AdminApi::routes(function (): void {
 /*
 | The preview page (docs/07): a web route, so the admin's session cookie signs the user in.
 | `signed:relative` refuses an expired or altered link with 403; the controller then checks
-| that the link was made for this user and that they may still view the entry.
+| that the link was made for this user and that they may still view the entry. `auth.session`
+| signs out a session from before a password change, as on every other signed-in route. The limit
+| is for a page that is slow to render: previews are never cached.
 */
-Route::middleware(['web', 'auth', 'signed:relative'])
+Route::middleware(['web', 'auth', 'auth.session', 'signed:relative', 'throttle:60,1,preview'])
     ->get('preview/entries/{entry}', EntryPreviewController::class)
     ->withTrashed()
     ->name(CreateEntryPreviewLink::ROUTE);

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Core\Backups\Actions;
 
 use App\Core\Backups\Exceptions\BackupFailed;
+use Generator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PDO;
+use Throwable;
 
 /**
  * Writes the whole database to one file in `$directory`, in plain PHP over PDO: shared hosts
@@ -17,10 +19,15 @@ use PDO;
  *   `mysql` can import. It is read inside one `REPEATABLE READ` snapshot, so every table is from the
  *   same moment while the site keeps running. Tables that only hold transient data (cache,
  *   sessions, queue) keep their structure but no rows.
+ *   Rows are read and written one at a time, so a table of large rows needs no more memory than
+ *   its largest one.
  * - SQLite (development): `database.sqlite`, made with `VACUUM INTO`.
  */
 final class DumpDatabase
 {
+    /** A new INSERT starts after this many bytes, well below MySQL's usual max_allowed_packet. */
+    private const INSERT_BYTES = 1024 * 1024;
+
     public function handle(string $directory): string
     {
         $driver = DB::connection()->getDriverName();
@@ -80,6 +87,11 @@ final class DumpDatabase
 
             $pdo->exec('COMMIT');
             fwrite($file, "SET FOREIGN_KEY_CHECKS = 1;\nSET UNIQUE_CHECKS = 1;\n");
+        } catch (Throwable $e) {
+            // Ends the snapshot: the same connection records the failure.
+            $pdo->exec('ROLLBACK');
+
+            throw $e;
         } finally {
             fclose($file);
         }
@@ -113,25 +125,61 @@ final class DumpDatabase
         do {
             $where = $keyset && $last !== null ? ' WHERE `id` > '.$last : '';
             $limit = $keyset ? " LIMIT {$chunk}" : " LIMIT {$chunk} OFFSET {$offset}";
-            $statement = $pdo->query("SELECT * FROM `{$table}`{$where} ORDER BY {$order}{$limit}");
-            $rows = $statement === false ? [] : $statement->fetchAll(PDO::FETCH_ASSOC);
-            if ($rows === []) {
-                break;
+            $count = 0;
+            $written = 0;
+
+            foreach ($this->rows($pdo, "SELECT * FROM `{$table}`{$where} ORDER BY {$order}{$limit}") as $row) {
+                $values = '('.implode(',', array_map(fn (mixed $value): string => $this->literal($pdo, $value), array_values($row))).')';
+
+                if ($written > 0 && $written + strlen($values) > self::INSERT_BYTES) {
+                    fwrite($file, ";\n");
+                    $written = 0;
+                }
+                fwrite($file, $written === 0 ? "INSERT INTO `{$table}` ({$list}) VALUES\n" : ",\n");
+                fwrite($file, $values);
+                $written += strlen($values);
+
+                $count++;
+                if ($keyset) {
+                    $last = (int) $row['id'];
+                }
+            }
+            if ($written > 0) {
+                fwrite($file, ";\n");
             }
 
-            $values = [];
-            foreach ($rows as $row) {
-                $values[] = '('.implode(',', array_map(fn (mixed $value): string => $this->literal($pdo, $value), array_values($row))).')';
-            }
-            fwrite($file, "INSERT INTO `{$table}` ({$list}) VALUES\n".implode(",\n", $values).";\n");
-
-            if ($keyset) {
-                $last = (int) end($rows)['id'];
-            }
             $offset += $chunk;
-        } while (count($rows) === $chunk);
+        } while ($count === $chunk);
 
         fwrite($file, "\n");
+    }
+
+    /**
+     * The rows of a query, one at a time. PDO otherwise loads the whole result into memory first.
+     *
+     * @return Generator<int, array<string, mixed>>
+     */
+    private function rows(PDO $pdo, string $query): Generator
+    {
+        $buffered = (int) (defined('Pdo\\Mysql::ATTR_USE_BUFFERED_QUERY')
+            ? constant('Pdo\\Mysql::ATTR_USE_BUFFERED_QUERY')
+            : constant('PDO::MYSQL_ATTR_USE_BUFFERED_QUERY'));
+
+        $pdo->setAttribute($buffered, false);
+        $statement = false;
+
+        try {
+            $statement = $pdo->query($query);
+            while ($statement !== false && is_array($row = $statement->fetch(PDO::FETCH_ASSOC))) {
+                yield $row;
+            }
+        } finally {
+            // The connection takes no other query until this one is closed.
+            if ($statement !== false) {
+                $statement->closeCursor();
+            }
+            $pdo->setAttribute($buffered, true);
+        }
     }
 
     private function literal(PDO $pdo, mixed $value): string

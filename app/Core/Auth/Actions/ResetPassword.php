@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Auth\Actions;
 
 use App\Core\Auth\Notifications\PasswordChangedNotification;
+use App\Core\Auth\Support\AttemptThrottle;
 use App\Core\Auth\Support\AuthActivity;
 use App\Core\Auth\Support\UserSessions;
 use App\Models\User;
@@ -18,13 +19,16 @@ use Illuminate\Validation\ValidationException;
 /**
  * Resets a password with an emailed token. Tokens expire after 60 minutes and work once.
  * A successful reset ends every session and remember token of the account and emails the
- * owner. The password must already be validated against the password policy.
+ * owner. It also ends a sign-in cooldown: whoever has the mailbox is the owner, and must be able
+ * to get in while a stranger keeps failing on the account. The two-factor limits stay.
+ * The password must already be validated against the password policy.
  */
 final class ResetPassword
 {
     public function __construct(
         private readonly PasswordBrokerManager $passwords,
         private readonly UserSessions $sessions,
+        private readonly AttemptThrottle $throttle,
     ) {}
 
     /**
@@ -47,6 +51,7 @@ final class ResetPassword
                 ])->save();
 
                 $this->sessions->end($user);
+                $this->throttle->release(LogIn::throttleKeys($user, (string) $request->ip()));
 
                 event(new PasswordReset($user));
                 $user->notify(new PasswordChangedNotification);

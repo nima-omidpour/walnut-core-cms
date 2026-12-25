@@ -74,6 +74,13 @@ final class SubmitForm
             throw ValidationException::withMessages(['form' => __('The form is empty.')]);
         }
 
+        $size = array_sum(array_map(fn (array $upload): int => (int) $upload[1]->getSize(), $uploads));
+        if ($uploads !== [] && ! $this->attachments->hasRoomFor($size)) {
+            Log::warning('A form refused a file because there is no room for more attachments.', ['form' => $form->id]);
+
+            throw ValidationException::withMessages(['form' => __('This form cannot take files right now. Please contact us another way.')]);
+        }
+
         $submission = $this->store($form, $values, $uploads, $meta);
 
         FormSubmitted::dispatch($submission);
@@ -142,6 +149,7 @@ final class SubmitForm
             return $form->submissions()->create([
                 'data' => $values,
                 'files' => $files,
+                'files_size' => array_sum(array_column($files, 'size')),
                 'source' => $this->limit($meta['source'] ?? null),
                 'ip' => $meta['ip'] ?? null,
                 'user_agent' => $this->limit($meta['user_agent'] ?? null),
