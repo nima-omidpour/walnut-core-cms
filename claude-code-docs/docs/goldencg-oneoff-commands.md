@@ -64,6 +64,18 @@ cd /home/goldecf/walnut && (/opt/alt/php83/usr/bin/php artisan golden:import-con
 
 The log ends with a line like `Created 14, updated 3, skipped 0. Pictures: 11 added, 1 reused.` Afterwards delete the zip from `storage/app/` too. The smaller picture sizes are made by the normal scheduler job within a few minutes.
 
+## Start Arabic and English
+
+After the core and Golden are both updated, with their migrations. First switch the languages on in the admin (settings → languages), then run:
+
+```
+cd /home/goldecf/walnut && (/opt/alt/php83/usr/bin/php artisan golden:translate-content ar && /opt/alt/php83/usr/bin/php artisan golden:translate-content en && /opt/alt/php83/usr/bin/php artisan page-cache:clear) >> storage/logs/oneoff.log 2>&1
+```
+
+It makes drafts of the Golden pages, projects, jobs and posts, plus the menus, and lists the texts that are still in Persian. Nothing it makes is public until someone publishes it: have the drafts read by someone fluent, then publish them in the admin, the home page first. Safe to run again: whatever a language already has is left alone.
+
+Until the drafts are published, the language switcher leads to pages that are not found. On the live site, do the switching on, the reading and the publishing close together, or prepare them on another site and bring them in with the import above (the languages must be on there too).
+
 ## Notes
 
 - Never put a password, a key or the contents of `.env` in a command or in this file.

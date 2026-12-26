@@ -7,6 +7,7 @@ namespace App\Core\Forms\Support;
 use App\Core\I18n\Digits;
 use App\Core\PageCache\FreshText;
 use App\Core\PageCache\PageCacheTags;
+use App\Core\Site\Support\PublicFormat;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -42,7 +43,7 @@ final class FormCaptcha implements FreshText
         app(PageCacheTags::class)->refresh($token, self::class, ['form' => $formId, 'answer' => $answer]);
 
         return [
-            'expression' => Digits::toPersian($first).($plus ? ' + ' : ' − ').Digits::toPersian($second),
+            'expression' => PublicFormat::number($first).($plus ? ' + ' : ' − ').PublicFormat::number($second),
             'token' => $token,
         ];
     }
