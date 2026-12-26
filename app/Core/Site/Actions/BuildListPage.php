@@ -8,8 +8,11 @@ use App\Core\Content\Models\Entry;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
 use App\Core\Content\Support\EntryUrl;
+use App\Core\Content\Support\LocalizedTerms;
 use App\Core\Content\Types\ContentType;
 use App\Core\I18n\JalaliDate;
+use App\Core\I18n\LanguageLinks;
+use App\Core\I18n\SiteUrl;
 use App\Core\PageCache\PageCache;
 use App\Core\PageCache\PageCacheTags;
 use App\Core\Seo\Actions\BuildSeoPage;
@@ -48,6 +51,7 @@ final class BuildListPage
         private readonly MakeEntryCards $cards,
         private readonly BuildSeoPage $seo,
         private readonly PageCacheTags $tags,
+        private readonly LanguageLinks $languages,
     ) {}
 
     /**
@@ -55,6 +59,8 @@ final class BuildListPage
      */
     public function latest(int $page): array
     {
+        $this->languages->forPath('/');
+
         return $this->page($this->posts->handle($page), __('Latest posts'), null, [], self::HOME);
     }
 
@@ -63,6 +69,8 @@ final class BuildListPage
      */
     public function blog(int $page): array
     {
+        $this->languages->forPath('/'.EntryUrl::BLOG_PREFIX);
+
         return $this->page(
             $this->posts->handle($page),
             __('Blog'),
@@ -80,6 +88,10 @@ final class BuildListPage
     public function type(ContentType $type, int $page): array
     {
         $label = __($type->label);
+        $archive = $type->archivePath();
+        if ($archive !== null) {
+            $this->languages->forPath($archive);
+        }
 
         return [
             ...$this->page($this->posts->handle($page, null, $type), $label, null, Breadcrumbs::start()->add($label)->items()),
@@ -94,11 +106,7 @@ final class BuildListPage
      */
     public function term(string $taxonomyKey, string $slug, int $page): array
     {
-        $term = Term::query()
-            ->where('slug', $slug)
-            ->whereHas('taxonomy', fn (Builder $query) => $query->where('key', $taxonomyKey))
-            ->first();
-
+        $term = LocalizedTerms::find($taxonomyKey, $slug);
         if ($term === null) {
             throw new NotFoundHttpException;
         }
@@ -108,13 +116,15 @@ final class BuildListPage
             $this->tags->doNotStore();
         }
 
+        $this->languages->forPath(LocalizedTerms::paths($term, $taxonomyKey));
+
         $termId = (int) $term->id;
         $posts = $this->posts->handle($page, fn (Builder $query) => $query->whereIn(
             'id',
             fn (QueryBuilder $sub) => $sub->select('entry_id')->from('entry_term')->where('term_id', $termId),
         ));
 
-        $trail = Breadcrumbs::start()->add(__('Blog'), url('/'.EntryUrl::BLOG_PREFIX));
+        $trail = Breadcrumbs::start()->add(__('Blog'), SiteUrl::to('/'.EntryUrl::BLOG_PREFIX));
         foreach (TermTrail::ancestors($term) as $ancestor) {
             $trail->add($ancestor->name, TermTrail::url($ancestor, $taxonomyKey));
         }
@@ -146,7 +156,7 @@ final class BuildListPage
             $posts,
             __('Posts by :name', ['name' => $author->name]),
             null,
-            Breadcrumbs::start()->add(__('Blog'), url('/'.EntryUrl::BLOG_PREFIX))->add($author->name)->items(),
+            Breadcrumbs::start()->add(__('Blog'), SiteUrl::to('/'.EntryUrl::BLOG_PREFIX))->add($author->name)->items(),
         );
     }
 
@@ -171,13 +181,13 @@ final class BuildListPage
         }
 
         $yearLabel = PublicFormat::number($year);
-        $trail = Breadcrumbs::start()->add(__('Blog'), url('/'.EntryUrl::BLOG_PREFIX));
+        $trail = Breadcrumbs::start()->add(__('Blog'), SiteUrl::to('/'.EntryUrl::BLOG_PREFIX));
         if ($month === null) {
             $trail->add($yearLabel);
             $heading = __('Archive: :period', ['period' => $yearLabel]);
         } else {
             $monthLabel = PublicFormat::month($from);
-            $trail->add($yearLabel, url('/archive/'.$year))->add($monthLabel);
+            $trail->add($yearLabel, SiteUrl::to('/archive/'.$year))->add($monthLabel);
             $heading = __('Archive: :period', ['period' => $monthLabel]);
         }
 

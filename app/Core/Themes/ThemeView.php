@@ -8,6 +8,9 @@ use App\Core\Hooks\CoreHooks;
 use App\Core\Hooks\HookManager;
 use App\Core\I18n\Digits;
 use App\Core\I18n\JalaliDate;
+use App\Core\I18n\LanguageLinks;
+use App\Core\I18n\SiteLanguages;
+use App\Core\I18n\SiteUrl;
 use Illuminate\Support\HtmlString;
 
 /**
@@ -27,6 +30,7 @@ final readonly class ThemeView
         private MenuLocationRegistry $menuLocations,
         private HookManager $hooks,
         private SiteDetails $site,
+        private LanguageLinks $languageLinks,
     ) {}
 
     /**
@@ -65,17 +69,40 @@ final readonly class ThemeView
 
     /**
      * The value of a setting the theme declares in theme.json, or null when it declares none by
-     * that name. Print it escaped, like any other value.
+     * that name. Print it escaped, like any other value. On a page in an additional language, a
+     * setting `<key>_<language>` (`footer_text_en`) wins when the theme declares it and it is filled.
      */
     public function setting(string $key): string|bool|null
     {
-        return $this->manager->settingValues()[$key] ?? null;
+        $values = $this->manager->settingValues();
+        $locale = SiteLanguages::current();
+        $own = $locale->isDefault() ? null : ($values[$key.'_'.$locale->value] ?? null);
+
+        return $own !== null && $own !== '' ? $own : ($values[$key] ?? null);
     }
 
     /** URL of an asset in the active theme (or its parent), or null if neither has it. */
     public function asset(string $path): ?string
     {
         return $this->manager->assetUrl($path);
+    }
+
+    /** The address of a path in the language of the page: `/` is `/ar` on an Arabic page. */
+    public function url(string $path = '/'): string
+    {
+        return SiteUrl::to($path);
+    }
+
+    /**
+     * The language switcher's links: one per language of the site, empty when it has only one.
+     * Each leads to this page in that language, or to that language's home page when there is no
+     * translation (`translated` is false).
+     *
+     * @return list<array{code: string, label: string, url: string, direction: string, current: bool, translated: bool}>
+     */
+    public function languages(): array
+    {
+        return $this->languageLinks->switcher();
     }
 
     public function lang(): string

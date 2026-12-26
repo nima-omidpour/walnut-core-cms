@@ -8,6 +8,7 @@ use App\Core\Api\Support\Pagination;
 use App\Core\Content\Actions\ApplyBulkEntryAction;
 use App\Core\Content\Actions\CreateEntry;
 use App\Core\Content\Actions\CreateEntryPreviewLink;
+use App\Core\Content\Actions\CreateTranslation;
 use App\Core\Content\Actions\PublishEntry;
 use App\Core\Content\Actions\RestoreEntry;
 use App\Core\Content\Actions\ScheduleEntry;
@@ -17,6 +18,7 @@ use App\Core\Content\Actions\UnpublishEntry;
 use App\Core\Content\Actions\UpdateEntry;
 use App\Core\Content\Data\EntryPreviewLinkData;
 use App\Core\Content\Http\Requests\BulkEntriesRequest;
+use App\Core\Content\Http\Requests\CreateTranslationRequest;
 use App\Core\Content\Http\Requests\ListEntriesRequest;
 use App\Core\Content\Http\Requests\ScheduleEntryRequest;
 use App\Core\Content\Http\Requests\StoreEntryRequest;
@@ -54,6 +56,7 @@ final class EntryController
                 }),
                 AllowedFilter::exact('type'),
                 AllowedFilter::exact('status'),
+                AllowedFilter::exact('locale'),
                 AllowedFilter::callback('author', fn (Builder $query, mixed $value) => $query->where('author_id', (int) $value)),
                 AllowedFilter::callback('term', fn (Builder $query, mixed $value) => $query->whereHas(
                     'terms',
@@ -127,6 +130,14 @@ final class EntryController
     public function unpublish(Entry $entry, UnpublishEntry $unpublishEntry): EntryResource
     {
         return new EntryResource($unpublishEntry->handle($entry));
+    }
+
+    /** Starts the entry's translation into another language (ADR 0020). */
+    public function translate(CreateTranslationRequest $request, Entry $entry, CreateTranslation $translate): JsonResponse
+    {
+        $copy = $translate->handle($entry, $request->targetLocale(), $this->actor($request));
+
+        return (new EntryResource($copy))->response()->setStatusCode(201);
     }
 
     public function preview(Request $request, Entry $entry, CreateEntryPreviewLink $link): JsonResponse

@@ -60,6 +60,8 @@ Copy the core view you want to change from `resources/views/theme` and edit it. 
 | `$theme->menu('primary')` | Links: `label`, `url`, `new_tab`, `children` (three levels) |
 | `$theme->setting('key')` | The value of a theme setting |
 | `$theme->lang()`, `$theme->direction()` | Language and `rtl` / `ltr` |
+| `$theme->url('/blog')` | The address of a path in the language of the page (`/ar/blog` on an Arabic page) |
+| `$theme->languages()` | The language switcher's links: `code`, `label`, `url`, `direction`, `current`, `translated`. Empty on a one-language site |
 | `$theme->year()` | This year (Jalali with Persian digits in Persian) |
 | `$theme->digits($value)` | The value with Persian digits on a Persian page |
 | `$theme->telUrl($phone)` | A `tel:` link for a typed phone number, or `null` |
@@ -111,6 +113,16 @@ The `form` block draws `theme::partials.form`, and a send without JavaScript end
 ```
 
 Types are `color`, `select`, `text` (at most 300 characters) and `boolean`. A colour with `css` is printed as that CSS variable; `scheme` limits it to `light` or `dark`. Child themes inherit the parent's settings and may redeclare them.
+
+## More than one language
+
+A site can add Arabic and English to its main language ([ADR 0020](../adr/0020-multilingual-content.md)). To be ready for it:
+
+- Put `lang` and `dir` on `<html>` from `$theme->lang()` and `$theme->direction()`, and use logical CSS properties.
+- Link with `$theme->url('/blog')`, never `/blog` or `url('/blog')`.
+- Write fixed texts with `__()`.
+- Include `theme::partials.languages` in the header, or draw `$theme->languages()` yourself. It prints nothing on a one-language site.
+- To translate a text setting, declare a second one with the language at the end: `footer_text` and `footer_text_en`. `$theme->setting('footer_text')` then returns the English one on English pages when it is filled.
 
 ## Assets
 

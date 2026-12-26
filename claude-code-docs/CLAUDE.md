@@ -18,7 +18,7 @@ Read the files in `docs/` before working. Start with `docs/01-product-scope.md`,
 4. Persian and RTL are first-class. Use Tailwind logical utilities (`ms-`, `pe-`, `start-`), never `left`/`right`. Store timestamps in UTC; show Jalali dates and Persian digits in the UI.
 5. Slow work (image conversion, sitemaps, cache purge, search indexing, email) runs in queued jobs. Queue and cache use the database driver by default so the app works on shared hosting.
 6. Public pages must work with zero JavaScript. Admin JS bundle budget: about 250 KB gzipped initial load.
-7. Do not add e-commerce, multisite, multilingual content or a page builder in v1. Say no and note it for later.
+7. Do not add e-commerce, multisite or a page builder in v1. Say no and note it for later. Multilingual content is in v1 since ADR 0020: public code must build addresses with `SiteUrl` / `SiteRoutes` / `$theme->url()`, never a hardcoded `/path`.
 8. TypeScript API types are generated from PHP Data classes (`types/generated.ts`). Never edit that file by hand.
 9. Never commit secrets. Use `.env` and keep `.env.example` current.
 10. Security criteria in `docs/07-seo-performance-security.md` are acceptance criteria for every task that touches auth, uploads, HTML output, caching, settings, installer, updater or plugins. In particular: never weaken CSRF or add CSRF exceptions for admin routes; never use `{!! !!}` or `dangerouslySetInnerHTML` on user content without the sanitiser; never mass-assign `$request->all()`; never interpolate input into raw SQL; never call foreign services for security features (no `Password::uncompromised()`, no reCAPTCHA).

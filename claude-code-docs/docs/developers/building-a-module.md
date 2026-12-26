@@ -193,6 +193,16 @@ Put slow work in a queued listener or job. The list is in [Hooks and events](../
 
 Pages are cached for guests. If your data appears on them, add tags while rendering with `PageCacheTags::add()` and call `PageCache::invalidate()` (or `flush()`) after it changes. Public views must not use the session, `auth()` or `@csrf`, and must work without JavaScript.
 
+Register public routes inside `SiteRoutes::localized()`, so they also exist under `/ar` and `/en` when the site has those languages ([ADR 0020](../adr/0020-multilingual-content.md)):
+
+```php
+SiteRoutes::localized(function (): void {
+    Route::get('/projects/map', ProjectMapController::class)->name('projects.map');
+});
+```
+
+Build addresses with `SiteUrl::to('/projects/map')` or `route(SiteRoutes::name('projects.map'))`; both follow the language of the page. A query for public entries filters on `locale` (`SiteLanguages::current()`), and one that selects columns to build an entry's address must include `locale`.
+
 ### Dashboard card
 
 Implement `App\Core\Dashboard\DashboardWidget` and register it with `DashboardWidgets::register()`. The card also needs a React component registered with `registerDashboardWidget()`, which means rebuilding the admin.

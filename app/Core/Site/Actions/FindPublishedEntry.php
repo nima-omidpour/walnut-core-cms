@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Core\Site\Actions;
 
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Support\FrontPage;
 use App\Core\Content\Types\ContentType;
+use App\Core\I18n\SiteLanguages;
 use App\Core\PageCache\PageCacheTags;
-use App\Core\Settings\Groups\ReadingSettings;
-use App\Core\Settings\SettingsManager;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -18,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class FindPublishedEntry
 {
     public function __construct(
-        private readonly SettingsManager $settings,
+        private readonly FrontPage $frontPage,
         private readonly PageCacheTags $tags,
     ) {}
 
@@ -40,11 +40,14 @@ final class FindPublishedEntry
         return $entry;
     }
 
-    /** The page chosen as the front page, when one is chosen and it is still published. */
+    /**
+     * The page chosen as the front page, or its translation in the language being shown, when it is
+     * published.
+     */
     public function frontPage(): ?Entry
     {
-        $id = $this->settings->get(ReadingSettings::name(), 'front_page_id');
-        if (! is_int($id)) {
+        $id = $this->frontPage->id(SiteLanguages::current());
+        if ($id === null) {
             return null;
         }
 

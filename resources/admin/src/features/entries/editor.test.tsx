@@ -40,6 +40,7 @@ function entryFixture(overrides: Partial<EntryData> = {}): EntryData {
         parent_id: null,
         template: null,
         author: { id: 1, name: 'نیما' },
+        translations: [],
         terms: [],
         seo: { title: null, description: null, canonical: null, robots: null, og_image_id: null },
         published_at: null,

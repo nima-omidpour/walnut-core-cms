@@ -6,6 +6,7 @@ namespace App\Core\Themes;
 
 use App\Core\Content\Blocks\Media\MediaImage;
 use App\Core\Content\Blocks\Media\MediaResolver;
+use App\Core\I18n\SiteLanguages;
 use App\Core\Settings\Groups\GeneralSettings;
 use App\Core\Settings\Groups\ScriptsSettings;
 use App\Core\Settings\SettingsManager;
@@ -20,12 +21,13 @@ use PDOException;
  */
 final class SiteDetails
 {
-    /** @var array{name: string, tagline: string|null, logo: MediaImage|null, favicon: string|null, header_script: string|null, footer_script: string|null}|null */
-    private ?array $details = null;
+    /** @var array<string, array{name: string, tagline: string|null, logo: MediaImage|null, favicon: string|null, header_script: string|null, footer_script: string|null}> by language */
+    private array $details = [];
 
     public function __construct(
         private readonly SettingsManager $settings,
         private readonly MediaResolver $media,
+        private readonly SiteLanguages $languages,
     ) {}
 
     /**
@@ -33,8 +35,9 @@ final class SiteDetails
      */
     public function get(): array
     {
-        if ($this->details !== null) {
-            return $this->details;
+        $locale = app()->getLocale();
+        if (isset($this->details[$locale])) {
+            return $this->details[$locale];
         }
 
         $name = null;
@@ -43,10 +46,13 @@ final class SiteDetails
         $favicon = null;
         $header = null;
         $footer = null;
+        $translated = [];
 
         try {
             $name = $this->settings->get(GeneralSettings::name(), 'site_name');
             $tagline = $this->settings->get(GeneralSettings::name(), 'tagline');
+
+            $translated = ['site_name' => $this->languages->text('site_name'), 'tagline' => $this->languages->text('tagline')];
 
             $logoId = $this->settings->get(GeneralSettings::name(), 'logo_media_id');
             $faviconId = $this->settings->get(GeneralSettings::name(), 'favicon_media_id');
@@ -61,9 +67,9 @@ final class SiteDetails
             // Not installed yet, or the database is down: render with what we have.
         }
 
-        return $this->details = [
-            'name' => is_string($name) && $name !== '' ? $name : (string) config('app.name'),
-            'tagline' => is_string($tagline) && $tagline !== '' ? $tagline : null,
+        return $this->details[$locale] = [
+            'name' => $translated['site_name'] ?? (is_string($name) && $name !== '' ? $name : (string) config('app.name')),
+            'tagline' => $translated['tagline'] ?? (is_string($tagline) && $tagline !== '' ? $tagline : null),
             'logo' => $logo,
             'favicon' => $favicon,
             'header_script' => is_string($header) && trim($header) !== '' ? $header : null,

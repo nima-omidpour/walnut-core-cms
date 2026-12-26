@@ -7,6 +7,7 @@ namespace App\Core\Content\Actions;
 use App\Core\Content\Events\TermUpdated;
 use App\Core\Content\Models\Term;
 use App\Core\Content\Support\TermTree;
+use App\Core\I18n\Locale;
 use App\Core\Seo\Actions\SaveSeoMeta;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Validation\ValidationException;
@@ -24,11 +25,12 @@ final class UpdateTerm
         private readonly GenerateTermSlug $slugs,
         private readonly TermTree $tree,
         private readonly SaveSeoMeta $seo,
+        private readonly SaveTermTranslations $translations,
         private readonly ConnectionInterface $database,
     ) {}
 
     /**
-     * @param  array{name?: string, slug?: string|null, description?: string|null, parent_id?: int|null, seo?: array{title?: string|null, description?: string|null, canonical?: string|null, robots?: string|null}}  $data  validated
+     * @param  array{name?: string, slug?: string|null, description?: string|null, parent_id?: int|null, seo?: array{title?: string|null, description?: string|null, canonical?: string|null, robots?: string|null}, translations?: list<array{locale: Locale, name: string|null, slug?: string|null, description?: string|null}>}  $data  validated
      *
      * @throws ValidationException
      */
@@ -58,6 +60,7 @@ final class UpdateTerm
             if (array_key_exists('seo', $data)) {
                 $this->seo->handle($term, $data['seo']);
             }
+            $this->translations->handle($term, $data['translations'] ?? []);
 
             TermUpdated::dispatch($term, $term->wasChanged('slug') ? $previousSlug : null);
 

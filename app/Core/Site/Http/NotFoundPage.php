@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Core\Site\Http;
 
 use App\Core\Api\Exceptions\ApiExceptionRenderer;
+use App\Core\I18n\Locale;
+use App\Core\I18n\SiteLanguages;
 use App\Core\Redirects\Actions\FollowRedirect;
 use App\Core\Redirects\Actions\LogNotFound;
 use Illuminate\Http\Request;
@@ -38,6 +40,12 @@ final class NotFoundPage
         }
 
         try {
+            // An address under `/ar/` that no route matched has not set its language yet.
+            $locale = Locale::tryFrom((string) $request->segment(1));
+            if ($locale !== null && app(SiteLanguages::class)->isEnabled($locale)) {
+                app()->setLocale($locale->value);
+            }
+
             return response()->view('theme::404', [], 404);
         } catch (Throwable $error) {
             Log::warning('The theme 404 page could not be rendered.', ['error' => $error->getMessage()]);

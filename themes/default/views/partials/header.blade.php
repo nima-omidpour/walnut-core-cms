@@ -5,7 +5,7 @@
 ])>
     <div class="container site-header__inner">
         <div class="site-brand">
-            <a class="site-title" href="{{ url('/') }}">
+            <a class="site-title" href="{{ $theme->url('/') }}">
                 @if ($site['logo'] !== null)
                     <img class="site-logo" src="{{ $site['logo']->url }}" @if ($site['logo']->width && $site['logo']->height) width="{{ $site['logo']->width }}" height="{{ $site['logo']->height }}"@endif alt="{{ $site['name'] }}">
                 @else
@@ -22,5 +22,6 @@
                 @include('theme::partials.menu-list', ['items' => $primary])
             </nav>
         @endif
+        @include('theme::partials.languages')
     </div>
 </header>

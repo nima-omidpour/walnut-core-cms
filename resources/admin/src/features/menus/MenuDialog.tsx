@@ -18,7 +18,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '../../components/ui/select';
-import type { MenuData, MenuLocationData, MenuSummaryData } from '../../types/generated';
+import type { Locale, MenuData, MenuLocationData, MenuSummaryData } from '../../types/generated';
+import { useSiteLanguages } from '../languages/api';
 import { createMenu, updateMenu } from './api';
 
 const NONE = '__none__';
@@ -82,15 +83,19 @@ function MenuForm({
 }) {
     const { t } = useTranslation();
     const [name, setName] = useState(menu?.name ?? '');
+    const languages = useSiteLanguages();
+    const [chosenLocale, setLocale] = useState<Locale | null>(menu?.locale ?? null);
+    const locale = chosenLocale ?? languages.find((language) => language.main)?.code;
     const [location, setLocation] = useState(menu?.location ?? NONE);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [busy, setBusy] = useState(false);
 
-    const holder = locations.find((item) => item.key === location)?.menu_id ?? null;
-    const takenFrom =
-        holder !== null && holder !== menu?.id
-            ? menus.find((item) => item.id === holder)
-            : undefined;
+    const takenFrom = menus.find(
+        (item) =>
+            item.location === location &&
+            item.id !== menu?.id &&
+            (locale === undefined || item.locale === locale),
+    );
     // A location the active theme no longer has stays until another is chosen.
     const unknown = menu?.location != null && !locations.some((item) => item.key === menu.location);
 
@@ -102,7 +107,11 @@ function MenuForm({
         }
         setBusy(true);
         try {
-            const input = { name: name.trim(), location: location === NONE ? null : location };
+            const input = {
+                name: name.trim(),
+                locale,
+                location: location === NONE ? null : location,
+            };
             onSaved(menu === null ? await createMenu(input) : await updateMenu(menu.id, input));
         } catch (failure) {
             const found = validationErrors(failure);
@@ -140,6 +149,25 @@ function MenuForm({
                 />
                 {error('name')}
             </div>
+            {languages.length > 0 && locale !== undefined && (
+                <div className="space-y-1.5">
+                    <label id="menu-locale-label" className="block text-sm font-medium">
+                        {t('menus.language')}
+                    </label>
+                    <Select value={locale} onValueChange={(value) => setLocale(value as Locale)}>
+                        <SelectTrigger aria-labelledby="menu-locale-label">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {languages.map((language) => (
+                                <SelectItem key={language.code} value={language.code}>
+                                    {language.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            )}
             <div className="space-y-1.5">
                 <label id="menu-location-label" className="block text-sm font-medium">
                     {t('menus.location')}

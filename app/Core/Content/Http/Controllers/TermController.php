@@ -13,6 +13,7 @@ use App\Core\Content\Http\Requests\ReorderTermsRequest;
 use App\Core\Content\Http\Requests\TermRequest;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
+use App\Core\I18n\Locale;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
@@ -29,7 +30,7 @@ final class TermController
 
     public function store(TermRequest $request, Taxonomy $taxonomy, CreateTerm $create): JsonResponse
     {
-        /** @var array{name: string, slug?: string|null, description?: string|null, parent_id?: int|null, seo?: array{title?: string|null, description?: string|null, canonical?: string|null, robots?: string|null}} $data */
+        /** @var array{name: string, slug?: string|null, description?: string|null, parent_id?: int|null, seo?: array{title?: string|null, description?: string|null, canonical?: string|null, robots?: string|null}, translations?: list<array{locale: Locale, name: string|null, slug?: string|null, description?: string|null}>} $data */
         $data = $request->termData();
 
         return new JsonResponse(['data' => TermData::fromModel($create->handle($taxonomy, $data))->toArray()], 201);

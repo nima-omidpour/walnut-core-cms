@@ -755,6 +755,7 @@ export const en = {
             postDescription: 'All posts on the site, including drafts and scheduled ones.',
             pageTitle: 'Pages',
             pageDescription: 'The fixed pages of the site, such as About and Contact.',
+            language: 'Language',
             statusLabel: 'Status',
             search: 'Search title or address',
             title: 'Title',
@@ -858,6 +859,18 @@ export const en = {
         restored: 'Revision restored.',
     },
     editor: {
+        language: {
+            title: 'Language',
+            newHint: 'The language cannot change after the first save.',
+            current: 'This one',
+            trashed: 'In the trash',
+            edit: 'Edit',
+            open: 'Open the {{language}} translation',
+            add: 'Add translation',
+            addIn: 'Add the {{language}} translation',
+            missing: 'Not translated',
+            created: 'Translation created. Write the text in the new language, then publish it.',
+        },
         back: 'Back',
         preview: 'Preview',
         previewFailed: 'The preview did not open. Try again.',
@@ -990,6 +1003,7 @@ export const en = {
         },
     },
     terms: {
+        translationHint: "Leave empty to show the main language's name.",
         title: 'Categories and tags',
         pageDescription: 'Categories, tags and other ways of grouping posts.',
         taxonomies: 'Taxonomies',
@@ -1317,6 +1331,8 @@ export const en = {
         },
     },
     menus: {
+        language: 'Menu language',
+        locationsIn: 'Menu locations: {{language}}',
         title: 'Menus',
         pageDescription: 'The links of the site menus, and where the theme shows each menu.',
         create: 'New menu',
@@ -1389,6 +1405,11 @@ export const en = {
         save: 'Save settings',
         noneChosen: 'None',
         sections: {
+            languages: {
+                title: 'Languages',
+                description:
+                    'More languages of the site beside the main one. Each has its own addresses, such as /ar.',
+            },
             forms: {
                 title: 'Forms',
                 description: 'How long what visitors send is kept.',
@@ -1422,6 +1443,23 @@ export const en = {
             },
         },
         fields: {
+            languages: {
+                fa_enabled: 'Offer the site in Persian too',
+                fa_site_name: 'Site name in Persian',
+                fa_tagline: 'Tagline in Persian',
+                fa_contact_address: 'Address in Persian',
+                fa_home_description: 'Home page description in Persian',
+                ar_enabled: 'Offer the site in Arabic too',
+                ar_site_name: 'Site name in Arabic',
+                ar_tagline: 'Tagline in Arabic',
+                ar_contact_address: 'Address in Arabic',
+                ar_home_description: 'Home page description in Arabic',
+                en_enabled: 'Offer the site in English too',
+                en_site_name: 'Site name in English',
+                en_tagline: 'Tagline in English',
+                en_contact_address: 'Address in English',
+                en_home_description: 'Home page description in English',
+            },
             forms: {
                 retention_days: 'Keep messages for (days)',
             },
@@ -1463,6 +1501,11 @@ export const en = {
             },
         },
         hints: {
+            languages: {
+                fa_enabled: 'Pages and posts without a translation are not shown in this language.',
+                ar_enabled: 'Pages and posts without a translation are not shown in this language.',
+                en_enabled: 'Pages and posts without a translation are not shown in this language.',
+            },
             forms: {
                 retention_days: 'Older messages and their files are deleted for good, every day.',
             },

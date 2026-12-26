@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Content\Data;
 
 use App\Core\Content\Models\Term;
+use App\Core\Content\Models\TermTranslation;
 use App\Core\Seo\Data\SeoMetaData;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -13,6 +14,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TermData extends Data
 {
+    /**
+     * @param  list<TermTranslationData>  $translations  its texts in the additional languages
+     */
     public function __construct(
         public int $id,
         public int $taxonomy_id,
@@ -22,12 +26,13 @@ final class TermData extends Data
         public ?string $description,
         public int $position,
         public SeoMetaData $seo,
+        public array $translations = [],
     ) {}
 
     /** Loads its SEO row when missing. */
     public static function fromModel(Term $term): self
     {
-        $term->loadMissing('seo');
+        $term->loadMissing(['seo', 'translations']);
 
         return new self(
             id: (int) $term->id,
@@ -38,6 +43,7 @@ final class TermData extends Data
             description: $term->description,
             position: (int) $term->position,
             seo: SeoMetaData::fromModel($term->seo),
+            translations: array_values($term->translations->map(fn (TermTranslation $translation): TermTranslationData => TermTranslationData::fromModel($translation))->all()),
         );
     }
 }

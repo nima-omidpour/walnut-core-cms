@@ -36,7 +36,7 @@ final class GenerateEntrySlug
     public function handle(string $source, ContentType|string $type, Locale $locale, ?int $ignoreId = null): string
     {
         $type = is_string($type) ? $this->types->resolve($type) : $type;
-        $base = $this->normalizer->normalize($source);
+        $base = $this->normalizer->normalize($source, locale: $locale);
 
         // A title of only emoji or punctuation leaves nothing: fall back to the type (`post`).
         if ($base === '') {

@@ -9,6 +9,8 @@ use App\Core\Forms\Actions\SubmitForm;
 use App\Core\Forms\Support\FormCaptcha;
 use App\Core\Forms\Support\FormStamp;
 use App\Core\Forms\Support\PublicForm;
+use App\Core\I18n\SiteRoutes;
+use App\Core\I18n\SiteUrl;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -73,7 +75,7 @@ final class PublicFormController
         return response()->view('theme::form', [
             'publicForm' => $public,
             'sent' => true,
-            'back' => $this->pagePath($request) ?? '/',
+            'back' => $this->pagePath($request) ?? SiteUrl::path('/'),
         ], 200, self::NO_CACHE);
     }
 
@@ -85,7 +87,7 @@ final class PublicFormController
         }
 
         // 303: reloading the thank-you page never sends the form again.
-        return redirect()->to(route('forms.sent', ['form' => $public->id()], false), 303, self::NO_CACHE);
+        return redirect()->to(route(SiteRoutes::name('forms.sent'), ['form' => $public->id()], false), 303, self::NO_CACHE);
     }
 
     /** @param  array<string, string>  $errors */
@@ -108,7 +110,7 @@ final class PublicFormController
             'formErrors' => $errors,
             'old' => array_filter((array) $request->post(), 'is_string'),
             'stamp' => FormStamp::check($stamp, $public->id()) === FormStamp::INVALID ? null : $stamp,
-            'back' => $this->pagePath($request) ?? '/',
+            'back' => $this->pagePath($request) ?? SiteUrl::path('/'),
         ], 422, self::NO_CACHE);
     }
 
@@ -131,7 +133,7 @@ final class PublicFormController
         }
 
         // One leading slash and nothing odd: it is printed as a link back.
-        return preg_match('#^/(?![/\\\\])[^\s\\\\]{0,499}$#', $path) === 1 && ! str_starts_with($path, '/forms/') ? $path : null;
+        return preg_match('#^/(?![/\\\\])[^\s\\\\]{0,499}$#', $path) === 1 && preg_match('#^(/[a-z]{2})?/forms/#', $path) !== 1 ? $path : null;
     }
 
     private function isOurHost(Request $request, mixed $host): bool

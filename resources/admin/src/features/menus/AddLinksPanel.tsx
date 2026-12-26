@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/button';
 import { Checkbox } from '../../components/ui/checkbox';
 import { Input } from '../../components/ui/input';
 import { isSafeUrl } from '../../lib/safe-url';
-import type { EntrySummaryData, MenuEntryData } from '../../types/generated';
+import type { EntrySummaryData, Locale, MenuEntryData } from '../../types/generated';
 import { EntryStatusBadge } from '../entries/EntryStatusBadge';
 import { typeLabel } from '../content-types/api';
 import { publicPath } from '../entries/public-path';
@@ -24,7 +24,7 @@ export function toMenuEntry(entry: EntrySummaryData, now = Date.now()): MenuEntr
             entry.published_at !== null &&
             new Date(entry.published_at).getTime() <= now,
         trashed: entry.deleted_at !== null,
-        path: publicPath(entry.type, entry.slug),
+        path: publicPath(entry.type, entry.slug, entry.locale),
     };
 }
 
@@ -33,26 +33,31 @@ export function toMenuEntry(entry: EntrySummaryData, now = Date.now()): MenuEntr
  * links are added to the end of the menu, at the top level.
  */
 export function AddLinksPanel({
+    locale,
     canSearchEntries,
     disabled,
     onAdd,
 }: {
+    /** The menu's language: only entries in it are offered. */
+    locale: Locale;
     canSearchEntries: boolean;
     disabled: boolean;
     onAdd: (items: BuilderItem[]) => void;
 }) {
     return (
         <div className="space-y-4">
-            {canSearchEntries && <EntryPicker disabled={disabled} onAdd={onAdd} />}
+            {canSearchEntries && <EntryPicker locale={locale} disabled={disabled} onAdd={onAdd} />}
             <CustomLinkForm disabled={disabled} onAdd={onAdd} />
         </div>
     );
 }
 
 function EntryPicker({
+    locale,
     disabled,
     onAdd,
 }: {
+    locale: Locale;
     disabled: boolean;
     onAdd: (items: BuilderItem[]) => void;
 }) {
@@ -67,8 +72,8 @@ function EntryPicker({
     }, [draft]);
 
     const results = useQuery({
-        queryKey: [...MENUS_KEY, 'entry-search', search],
-        queryFn: () => searchEntries(search),
+        queryKey: [...MENUS_KEY, 'entry-search', locale, search],
+        queryFn: () => searchEntries(search, locale),
         placeholderData: keepPreviousData,
         retry: false,
     });

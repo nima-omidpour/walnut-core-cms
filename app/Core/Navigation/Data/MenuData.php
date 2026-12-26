@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Navigation\Data;
 
+use App\Core\I18n\Locale;
 use App\Core\Navigation\Models\Menu;
 use App\Core\Navigation\Models\MenuItem;
 use Spatie\LaravelData\Data;
@@ -19,6 +20,7 @@ final class MenuData extends Data
     public function __construct(
         public int $id,
         public string $name,
+        public Locale $locale,
         public ?string $location,
         public array $items,
     ) {}
@@ -30,6 +32,7 @@ final class MenuData extends Data
         return new self(
             id: (int) $menu->id,
             name: $menu->name,
+            locale: $menu->locale,
             location: $menu->location,
             items: $menu->items->map(fn (MenuItem $item) => MenuItemData::fromModel($item))->values()->all(),
         );

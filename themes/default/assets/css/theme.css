@@ -133,6 +133,7 @@ a {
 }
 
 .site-nav ul,
+.site-languages ul,
 .site-footer ul {
     display: flex;
     flex-wrap: wrap;
@@ -144,6 +145,11 @@ a {
 
 /* Nested menu links: a drop-down in the header that opens on hover or keyboard focus (no
    JavaScript), and an indented list in the footer. */
+.site-languages [aria-current] {
+    font-weight: 700;
+    text-decoration: none;
+}
+
 .site-nav li {
     position: relative;
 }

@@ -25,6 +25,7 @@ final class EntryData extends Data
      * @param  list<mixed>  $content  blocks, at their current versions (ADR 0007)
      * @param  array<string, mixed>|null  $fields  custom-type fields
      * @param  list<EntryTermData>  $terms
+     * @param  list<EntryTranslationData>  $translations  the entry in the site's other languages
      */
     public function __construct(
         public int $id,
@@ -47,6 +48,7 @@ final class EntryData extends Data
         public ?string $updated_at,
         public ?string $deleted_at,
         public EntryAbilitiesData $abilities,
+        public array $translations = [],
     ) {}
 
     /**
@@ -78,6 +80,7 @@ final class EntryData extends Data
             updated_at: $entry->updated_at?->toIso8601String(),
             deleted_at: $entry->deleted_at?->toIso8601String(),
             abilities: EntryAbilitiesData::for($entry, $viewer),
+            translations: EntryTranslationData::listFor($entry),
         );
     }
 }

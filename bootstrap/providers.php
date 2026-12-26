@@ -8,6 +8,7 @@ use App\Core\Content\ContentServiceProvider;
 use App\Core\Dashboard\DashboardServiceProvider;
 use App\Core\Forms\FormsServiceProvider;
 use App\Core\Hooks\HookServiceProvider;
+use App\Core\I18n\I18nServiceProvider;
 use App\Core\Installer\InstallerServiceProvider;
 use App\Core\Media\MediaServiceProvider;
 use App\Core\Modules\ModuleServiceProvider;
@@ -29,6 +30,8 @@ return [
     AppServiceProvider::class,
     HookServiceProvider::class,
     SettingsServiceProvider::class,
+    // Before the modules, so they can register public routes in every language.
+    I18nServiceProvider::class,
     // Before the modules, so they can declare their forms.
     FormsServiceProvider::class,
     ModuleServiceProvider::class,

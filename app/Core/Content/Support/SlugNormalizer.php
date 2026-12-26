@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Content\Support;
 
 use App\Core\I18n\Digits;
+use App\Core\I18n\Locale;
 
 /**
  * Turns a title (or a slug someone typed) into a URL slug that keeps Persian readable:
@@ -12,6 +13,8 @@ use App\Core\I18n\Digits;
  *
  * - Arabic letter forms become their Persian ones (ي ى → ی, ك → ک, ة → ه, أ إ → ا, ؤ → و, ۀ → ه),
  *   so the same word always gives the same slug whichever keyboard typed it.
+ *   In Arabic content it is the other way round: Arabic letters stay as they are, and a yeh or kaf
+ *   typed on a Persian keyboard becomes the Arabic one.
  * - Persian and Arabic-Indic digits become Latin digits.
  * - Diacritics (harakat) and the tatweel are removed.
  * - The zero-width non-joiner splits words like a space (`می‌خواهم` → `می-خواهم`); other
@@ -52,10 +55,27 @@ final class SlugNormalizer
         'ؤ' => 'و',
     ];
 
-    public function normalize(string $text, int $maxLength = self::MAX_LENGTH): string
+    /** Decomposed letters → the Arabic letter. */
+    private const ARABIC_COMPOSE = [
+        "\u{0627}\u{0653}" => 'آ',
+        "\u{0627}\u{0654}" => 'أ',
+        "\u{0627}\u{0655}" => 'إ',
+        "\u{0648}\u{0654}" => 'ؤ',
+        "\u{064A}\u{0654}" => 'ئ',
+    ];
+
+    /** Persian letter forms → the Arabic letter used in the slugs of Arabic content. */
+    private const ARABIC_LETTERS = [
+        'ی' => 'ي',
+        'ک' => 'ك',
+        'ٱ' => 'ا',
+    ];
+
+    public function normalize(string $text, int $maxLength = self::MAX_LENGTH, ?Locale $locale = null): string
     {
-        $slug = strtr($text, self::COMPOSE);
-        $slug = strtr($slug, self::LETTERS);
+        $arabic = $locale === Locale::Ar;
+        $slug = strtr($text, $arabic ? self::ARABIC_COMPOSE : self::COMPOSE);
+        $slug = strtr($slug, $arabic ? self::ARABIC_LETTERS : self::LETTERS);
         $slug = Digits::toLatin($slug);
 
         // ZWNJ separates parts of a Persian word: keep that boundary as a dash.

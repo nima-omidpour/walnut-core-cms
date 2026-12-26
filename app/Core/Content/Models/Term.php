@@ -81,6 +81,16 @@ final class Term extends Model implements HasSeoMeta
     }
 
     /**
+     * Its name, slug and description in the additional languages (ADR 0020).
+     *
+     * @return HasMany<TermTranslation, $this>
+     */
+    public function translations(): HasMany
+    {
+        return $this->hasMany(TermTranslation::class);
+    }
+
+    /**
      * @return BelongsToMany<Entry, $this>
      */
     public function entries(): BelongsToMany

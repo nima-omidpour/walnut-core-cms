@@ -756,6 +756,7 @@ export const fa = {
             postDescription: 'همه نوشته‌های سایت، پیش‌نویس‌ها و زمان‌بندی‌شده‌ها.',
             pageTitle: 'برگه‌ها',
             pageDescription: 'صفحه‌های ثابت سایت، مانند درباره ما و تماس.',
+            language: 'زبان',
             statusLabel: 'وضعیت',
             search: 'جست‌وجوی عنوان یا نشانی',
             title: 'عنوان',
@@ -866,6 +867,18 @@ export const fa = {
         restored: 'نسخه بازگردانده شد.',
     },
     editor: {
+        language: {
+            title: 'زبان',
+            newHint: 'پس از نخستین ذخیره، زبان دیگر تغییر نمی‌کند.',
+            current: 'همین مورد',
+            trashed: 'در زباله‌دان',
+            edit: 'ویرایش',
+            open: 'باز کردن ترجمهٔ {{language}}',
+            add: 'افزودن ترجمه',
+            addIn: 'افزودن ترجمهٔ {{language}}',
+            missing: 'ترجمه نشده',
+            created: 'ترجمه ساخته شد. متن را به زبان تازه بنویسید و آن را منتشر کنید.',
+        },
         back: 'بازگشت',
         preview: 'پیش‌نمایش',
         previewFailed: 'پیش‌نمایش باز نشد. دوباره تلاش کنید.',
@@ -996,6 +1009,7 @@ export const fa = {
         },
     },
     terms: {
+        translationHint: 'خالی بگذارید تا نام زبان اصلی نشان داده شود.',
         title: 'دسته‌ها و برچسب‌ها',
         pageDescription: 'دسته‌بندی‌ها، برچسب‌ها و رده‌بندی‌های دیگر نوشته‌ها.',
         taxonomies: 'رده‌بندی‌ها',
@@ -1325,6 +1339,8 @@ export const fa = {
         },
     },
     menus: {
+        language: 'زبان منو',
+        locationsIn: 'جایگاه‌های منو: {{language}}',
         title: 'منوها',
         pageDescription: 'پیوندهای منوهای سایت و جایی که هر منو در قالب نشان داده می‌شود.',
         create: 'منوی تازه',
@@ -1396,6 +1412,11 @@ export const fa = {
         save: 'ذخیرهٔ تنظیمات',
         noneChosen: 'هیچ‌کدام',
         sections: {
+            languages: {
+                title: 'زبان‌ها',
+                description:
+                    'زبان‌های دیگر سایت، کنار زبان اصلی. هر زبان نشانی خودش را دارد، مانند ‎/ar.',
+            },
             forms: {
                 title: 'فرم‌ها',
                 description: 'پیام‌های بازدیدکنندگان چه مدت نگه داشته شود.',
@@ -1430,6 +1451,23 @@ export const fa = {
             },
         },
         fields: {
+            languages: {
+                fa_enabled: 'سایت به زبان فارسی هم باشد',
+                fa_site_name: 'نام سایت به فارسی',
+                fa_tagline: 'شعار به فارسی',
+                fa_contact_address: 'نشانی به فارسی',
+                fa_home_description: 'توضیح صفحهٔ اصلی به فارسی',
+                ar_enabled: 'سایت به زبان عربی هم باشد',
+                ar_site_name: 'نام سایت به عربی',
+                ar_tagline: 'شعار به عربی',
+                ar_contact_address: 'نشانی به عربی',
+                ar_home_description: 'توضیح صفحهٔ اصلی به عربی',
+                en_enabled: 'سایت به زبان انگلیسی هم باشد',
+                en_site_name: 'نام سایت به انگلیسی',
+                en_tagline: 'شعار به انگلیسی',
+                en_contact_address: 'نشانی به انگلیسی',
+                en_home_description: 'توضیح صفحهٔ اصلی به انگلیسی',
+            },
             forms: {
                 retention_days: 'نگهداری پیام‌ها (روز)',
             },
@@ -1471,6 +1509,14 @@ export const fa = {
             },
         },
         hints: {
+            languages: {
+                fa_enabled:
+                    'نوشته‌ها و برگه‌هایی که ترجمه نشده‌اند در این زبان نشان داده نمی‌شوند.',
+                ar_enabled:
+                    'نوشته‌ها و برگه‌هایی که ترجمه نشده‌اند در این زبان نشان داده نمی‌شوند.',
+                en_enabled:
+                    'نوشته‌ها و برگه‌هایی که ترجمه نشده‌اند در این زبان نشان داده نمی‌شوند.',
+            },
             forms: {
                 retention_days: 'پیام‌های قدیمی‌تر و فایل‌هایشان هر روز برای همیشه حذف می‌شوند.',
             },

@@ -9,6 +9,7 @@ use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Support\EntryUrl;
 use App\Core\Content\Types\ContentType;
 use App\Core\Content\Types\ContentTypeRegistry;
+use App\Core\I18n\SiteUrl;
 use App\Core\PageCache\PageCacheTags;
 use App\Core\Site\Actions\BuildEntryPage;
 use App\Core\Site\Actions\BuildListPage;
@@ -78,7 +79,7 @@ final class SiteController
 
         $page = $entries->handle(ContentType::PAGE, $slug);
         if (EntryUrl::isFrontPage($page)) {
-            return redirect('/', 301);
+            return redirect(SiteUrl::path('/'), 301);
         }
 
         return $this->entryView($page, $entryPage->handle($page));

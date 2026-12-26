@@ -12,6 +12,6 @@
         <h1>{{ __('Page not found') }}</h1>
         <p>{{ __('This address has no page. It may have moved or been removed. Try searching, or go to the home page.') }}</p>
         @include('theme::partials.search-form', ['formId' => 'not-found'])
-        <p><a href="{{ url('/') }}">{{ __('Go to the home page') }}</a></p>
+        <p><a href="{{ $theme->url('/') }}">{{ __('Go to the home page') }}</a></p>
     </section>
 @endsection

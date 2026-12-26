@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Navigation\Http\Controllers;
 
+use App\Core\I18n\Locale;
 use App\Core\Navigation\Actions\DeleteMenu;
 use App\Core\Navigation\Actions\SaveMenu;
 use App\Core\Navigation\Actions\SaveMenuItems;
@@ -30,10 +31,10 @@ final class MenuController
         ]);
     }
 
-    /** The active theme's locations, each with the menu that fills it. */
+    /** The active theme's locations, each with the menu that fills it in the main language. */
     public function locations(MenuLocationRegistry $registry): JsonResponse
     {
-        $assigned = Menu::query()->whereNotNull('location')->pluck('id', 'location');
+        $assigned = Menu::query()->whereNotNull('location')->where('locale', Locale::default()->value)->pluck('id', 'location');
         $data = [];
         foreach ($registry->all() as $key => $label) {
             $id = $assigned[$key] ?? null;

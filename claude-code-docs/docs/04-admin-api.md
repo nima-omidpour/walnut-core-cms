@@ -38,12 +38,13 @@ Every controller action calls a Policy. Permissions are named `module.action` (`
 ## Entries
 | Endpoint | Permission (EntryPolicy) | Notes |
 | --- | --- | --- |
+| `GET /languages` | `content.view` | The site's languages that are on, the main one first (`LanguageData`: `code`, `label`, `rtl`, `main`). Not paginated |
 | `GET /content-types` | `content.view` | Every registered content type (`ContentTypeData`, task 3.2, ADR 0012): `name`, `label`, `singular_label`, `built_in`, `prefix`, `hierarchical`, `archive`, `dated`, `excerpt`, `featured_image`, `icon`, `fields` (`name`, `type` text/textarea/number/boolean/select/url/date/media, `label`, `required`, `help`, `options`, `min`, `max`, `decimals`), `taxonomies` (keys its entries may use) and `templates` (`{ value, label }`). Labels are translated. Not paginated |
 | `GET /reusable-blocks`, `GET /page-templates` | `content.view` | The content library (task 3.3, ADR 0013): `LibraryItemData` (`id`, `name`, `content` blocks, `author`, dates), by name. Not paginated |
 | `POST /reusable-blocks`, `POST /page-templates` | `content.create` | `name` (≤100) and `content` (blocks, checked like an entry's; errors keyed `content.2.attrs.url`). A reusable block may not contain a `reusable` block (422 on `content.<n>.type`) |
 | `PATCH /reusable-blocks/{id}`, `PATCH /page-templates/{id}` | `content.update_any` | Only the fields sent. Saving a reusable block changes every page that uses it |
 | `DELETE /reusable-blocks/{id}`, `DELETE /page-templates/{id}` | `content.update_any` | A reusable block still used by an entry answers 422 on `reusable_block` with the count |
-| `GET /entries` | `content.view` | Filters: `type` (any registered type), `status`, `author`, `term`, `published_after`, `published_before`, `search` (title, slug, excerpt), `trashed` (`only`, `with`). Sorts: `title`, `published_at`, `created_at`, `updated_at` (default `-updated_at`). Rows have no content blocks |
+| `GET /entries` | `content.view` | Filters: `type` (any registered type), `locale`, `status`, `author`, `term`, `published_after`, `published_before`, `search` (title, slug, excerpt), `trashed` (`only`, `with`). Sorts: `title`, `published_at`, `created_at`, `updated_at` (default `-updated_at`). Rows have no content blocks |
 | `GET /entries/{id}` | `content.view` | Full entry; trashed entries too; `content` blocks upgraded to their current versions |
 | `POST /entries` | `content.create` | Always a draft by the signed-in user; `type` is a registered type; `fields` holds `featured_image` and the type's own fields (keys it does not declare are dropped; a bad value answers 422 on `fields.<name>`); `template` must be one the type lists, when it lists any; `terms` is a list of term ids from the taxonomies the type uses (422 on `terms` otherwise); `seo` as below; `content` is checked against the block types (errors keyed like `content.2.attrs.url`) |
 | `PATCH /entries/{id}` | `content.update` own, or `content.update_any` | Only the fields sent; `updated_at` for 409; type, language and status are not changed here |
@@ -52,6 +53,7 @@ Every controller action calls a Policy. Permissions are named `module.action` (`
 | `POST /entries/{id}/submit` | as update | Draft → pending (for authors who cannot publish) |
 | `POST /entries/{id}/publish`, `/schedule`, `/unpublish` | `content.publish`, on own entries or with `content.update_any` | `schedule` takes `published_at` (future, ISO 8601). Publishing or scheduling an entry whose required fields are empty answers 422 on `fields.<name>`; so does saving one that is already published or scheduled |
 | `POST /entries/bulk` | `content.view`, then each entry's own permission | `{ action: publish\|unpublish\|submit\|trash\|restore, ids: [≤100] }`; answers `{ data: { succeeded: [ids], failed: [{ id, code, message }] } }` with codes `forbidden`, `not_found`, `invalid_transition`, `incomplete` (required fields empty) |
+| `POST /entries/{id}/translations` | `content.view` on the entry and `content.create` | `{ locale }` (ADR 0020): a new draft in that language with a copy of the title, content, fields, terms and template, linked to this entry. 201 with the new entry. 422 on `locale` when the language is off or the entry already exists in it (also in the trash) |
 | `GET /entries/{id}/autosave` | as update | The signed-in user's autosaved copy (`EntryAutosaveData`) or `null` |
 | `PUT /entries/{id}/autosave` | as update | The editor's autosave, every 30 s; same body as `PATCH` (with `updated_at` for 409). Drafts and pending entries are saved directly; published and scheduled entries go to the user's own copy (`entry_autosaves`), never live. Answers `{ data: { target: entry|copy, saved_at, entry } }` |
 | `DELETE /entries/{id}/autosave` | as update | Discards the user's copy (204) |
@@ -70,6 +72,8 @@ Every controller action calls a Policy. Permissions are named `module.action` (`
 | `DELETE /terms/{id}` | `content.terms` | Its children move up to its parent (after its siblings); its entry links and SEO row are removed. 204 |
 
 Term `seo` is `{ title (≤190), description (≤500), canonical (http/https URL, ≤2048), robots (noindex,follow \| index,nofollow \| noindex,nofollow) }`, stored in `seo_meta`. Only the fields sent change; empty values clear them.
+
+`EntryData` has `locale` and `translations` (`id`, `locale`, `title`, `status`, `trashed` of the same entry in other languages). A term's create and update also take `translations: [{ locale, name, slug?, description? }]` for the additional languages: only the languages sent change, and an empty name removes that translation. `TermData` returns them (ADR 0020).
 
 Entries take the same `seo` plus `og_image_id` (a media id for the sharing image) on create, update and autosave (task 1.16), and `EntryData` and `EntryAutosaveData` return it as `SeoMetaData`. An autosaved copy keeps its own `seo` until the copy is saved. The SEO title is the whole `<title>`; without one the page prints `Title | Site name`.
 
@@ -109,7 +113,7 @@ Groups come from the settings registry; a group is listed only when the user may
 | `PATCH /settings/{group}` | `settings.update` | `{ values: { key: value } }`: only the keys sent change; keys outside the group answer 422 on `values`. Values follow each definition's rules. Answers the group |
 | `PATCH /settings/scripts` | `settings.scripts`, password confirmation | The header and footer script group. Same body. Each changed key is logged with before and after values (log name `settings`) |
 
-Groups: `general` (site name, tagline, logo and favicon as media ids, contact details, social links), `reading` (`front_page_id`: an untrashed page or null for the latest posts, offered as a select of pages; `posts_per_page`: 1 to 50, default 10), `seo` (task 1.16: `home_description`, `default_og_image_id` as a media id, `entity_type`: `organization` or `person`, for the home page's structured data; task 1.18: `robots_txt`, up to 5,000 characters, empty for the defaults), `maintenance` (`mode`, `message`), `scripts` (`header_script`, `footer_script`). `settings.view` and `settings.update` cover all but `scripts`. Admin holds all three by default; Editor holds none.
+Groups: `general` (site name, tagline, logo and favicon as media ids, contact details, social links), `reading` (`front_page_id`: an untrashed page or null for the latest posts, offered as a select of pages; `posts_per_page`: 1 to 50, default 10), `seo` (task 1.16: `home_description`, `default_og_image_id` as a media id, `entity_type`: `organization` or `person`, for the home page's structured data; task 1.18: `robots_txt`, up to 5,000 characters, empty for the defaults), `languages` (ADR 0020; for each additional language, with its code as prefix: `ar_enabled`, `ar_site_name`, `ar_tagline`, `ar_contact_address`, `ar_home_description`), `maintenance` (`mode`, `message`), `scripts` (`header_script`, `footer_script`). `settings.view` and `settings.update` cover all but `scripts`. Admin holds all three by default; Editor holds none.
 
 ## Appearance
 
@@ -179,11 +183,11 @@ Every route needs `menus.manage` (Admin and Editor by default).
 
 | Endpoint | Notes |
 | --- | --- |
-| `GET /menus` | Every menu (`MenuSummaryData`: `name`, `location`, `items_count`) |
-| `GET /menus/locations` | The active theme's `menu_locations` (`MenuLocationData`: `key`, `label`, `menu_id` of the menu that fills it or null) |
-| `POST /menus` | `{ name, location? }`. 201 with `MenuData` |
+| `GET /menus` | Every menu (`MenuSummaryData`: `name`, `locale`, `location`, `items_count`) |
+| `GET /menus/locations` | The active theme's `menu_locations` (`MenuLocationData`: `key`, `label`, `menu_id` of the main language's menu that fills it or null) |
+| `POST /menus` | `{ name, locale?, location? }`; the main language without a `locale`. 201 with `MenuData` |
 | `GET /menus/{id}` | `MenuData`: `items` flat, siblings in order (`MenuItemData`: `parent_id`, `position`, `label`, `type` `entry` or `url`, `entry` with `title`, `type`, `status`, `published`, `trashed`, `path`, or `url`, `new_tab`) |
-| `PATCH /menus/{id}` | `name`, `location`; only the fields sent change. A location must be one the theme declares; taking a location another menu fills moves it to this menu |
+| `PATCH /menus/{id}` | `name`, `locale`, `location`; only the fields sent change. A location must be one the theme declares; taking a location another menu of the same language fills moves it to this menu |
 | `PUT /menus/{id}/items` | `{ items: [{ key, parent_key, label, type, entry_id?, url?, new_tab }] }`, every item in tree order (a parent before its children), replacing the saved list. At most 300 items and three levels; URLs pass the scheme allow-list (docs/07); entries must exist, and linking one the menu does not link yet needs `content.view`. Errors are 422 on `items.{index}.{field}`. Answers `MenuData` |
 | `DELETE /menus/{id}` | Deletes the menu and its items. 204 |
 

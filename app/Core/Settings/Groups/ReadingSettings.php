@@ -6,6 +6,7 @@ namespace App\Core\Settings\Groups;
 
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Types\ContentType;
+use App\Core\I18n\Locale;
 use App\Core\Settings\SettingDefinition;
 use App\Core\Settings\SettingsGroup;
 
@@ -45,6 +46,8 @@ final class ReadingSettings extends SettingsGroup
     {
         return Entry::query()
             ->ofType(ContentType::PAGE)
+            // Its translations become the front pages of the other languages (ADR 0020).
+            ->where('locale', Locale::default()->value)
             ->orderBy('title')
             ->limit(self::MAX_PAGE_CHOICES)
             ->get(['id', 'type', 'title', 'status', 'published_at'])

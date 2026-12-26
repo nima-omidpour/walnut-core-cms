@@ -7,6 +7,7 @@ namespace App\Core\Site\Actions;
 use App\Core\Content\Blocks\Media\MediaResolver;
 use App\Core\Content\Models\Entry;
 use App\Core\Content\Support\EntryUrl;
+use App\Core\I18n\SiteUrl;
 use App\Core\Site\Support\PublicFormat;
 use App\Core\Site\View\EntryCard;
 
@@ -49,7 +50,7 @@ final class MakeEntryCards
                 date: $isPost && $entry->published_at !== null ? PublicFormat::date($entry->published_at) : null,
                 datetime: $isPost && $entry->published_at !== null ? PublicFormat::iso($entry->published_at) : null,
                 authorName: $author?->name,
-                authorUrl: $author !== null ? url('/author/'.$author->id) : null,
+                authorUrl: $author !== null ? SiteUrl::to('/author/'.$author->id) : null,
                 image: $imageId !== null ? ($images[$imageId] ?? null) : null,
                 type: $entry->type,
             );

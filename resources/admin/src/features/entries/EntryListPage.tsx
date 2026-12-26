@@ -19,11 +19,12 @@ import {
 import { useServerTable } from '../table/use-server-table';
 import type { EntrySummaryData } from '../../types/generated';
 import { useContentType, type EntryType } from '../content-types/api';
+import { useSiteLanguages } from '../languages/api';
 import { bulkEntries, type BulkEntryAction } from './api';
 import { ConfirmDialog } from './ConfirmDialog';
 import { EntryStatusBadge } from './EntryStatusBadge';
 
-const FILTER_KEYS = ['search', 'status'];
+const FILTER_KEYS = ['search', 'status', 'locale'];
 const STATUSES = ['draft', 'pending', 'scheduled', 'published'] as const;
 const helper = dataColumnHelper<EntrySummaryData>();
 
@@ -43,6 +44,7 @@ export function EntryListPage({ type }: { type: EntryType }) {
     const canDelete = can(user, 'content.delete');
 
     const contentType = useContentType(type);
+    const languages = useSiteLanguages();
     const builtIn = type === 'post' || type === 'page';
     const listKey = type === 'post' ? 'posts' : type === 'page' ? 'pages' : `entries:${type}`;
     const fixedParams = useMemo(() => ({ 'filter[type]': type }), [type]);
@@ -71,8 +73,23 @@ export function EntryListPage({ type }: { type: EntryType }) {
     );
 
     const filters = useMemo<FilterConfig[]>(
-        () => [{ key: 'search', label: t('entries.list.search'), type: 'text' }],
-        [t],
+        () => [
+            { key: 'search', label: t('entries.list.search'), type: 'text' },
+            ...(languages.length > 0
+                ? [
+                      {
+                          key: 'locale',
+                          label: t('entries.list.language'),
+                          type: 'select' as const,
+                          options: languages.map((language) => ({
+                              value: language.code,
+                              label: language.label,
+                          })),
+                      },
+                  ]
+                : []),
+        ],
+        [t, languages],
     );
 
     /** Runs a bulk change, then refreshes every list and any open entry. */
@@ -167,6 +184,16 @@ export function EntryListPage({ type }: { type: EntryType }) {
                         </div>
                     ),
                 }),
+                ...(languages.length > 0
+                    ? [
+                          helper.accessor('locale', {
+                              header: t('entries.list.language'),
+                              cell: ({ row }) =>
+                                  languages.find((item) => item.code === row.original.locale)
+                                      ?.label ?? row.original.locale,
+                          }),
+                      ]
+                    : []),
                 helper.accessor('status', {
                     header: t('entries.list.status'),
                     cell: ({ row }) => <EntryStatusBadge status={row.original.status} />,
@@ -231,7 +258,7 @@ export function EntryListPage({ type }: { type: EntryType }) {
             ]),
         // `run` only uses stable values from the query client and translations.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [t, i18n.language, busy, listKey],
+        [t, i18n.language, busy, listKey, languages],
     );
 
     if (!canView || contentType === undefined) {

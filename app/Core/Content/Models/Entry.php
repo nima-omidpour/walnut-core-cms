@@ -34,6 +34,7 @@ use Laravel\Scout\Searchable;
  * @property string $type
  * @property string|null $search_text normalised text for the site search (IndexEntry) the content type's name: page, post or a registered custom type (task 3.2)
  * @property Locale $locale
+ * @property string|null $translation_key shared by the translations of one entry, one per language (ADR 0020)
  * @property string $title
  * @property string $slug normalised, unique per type and locale (task 1.2)
  * @property EntryStatus $status
@@ -126,6 +127,16 @@ final class Entry extends Model implements HasSeoMeta
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /**
+     * The entry in every language it was translated to, itself included; empty when it never was.
+     *
+     * @return HasMany<Entry, $this>
+     */
+    public function translations(): HasMany
+    {
+        return $this->hasMany(self::class, 'translation_key', 'translation_key');
     }
 
     /**

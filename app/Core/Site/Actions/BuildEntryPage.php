@@ -11,8 +11,11 @@ use App\Core\Content\Models\Entry;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Models\Term;
 use App\Core\Content\Support\EntryUrl;
+use App\Core\Content\Support\LocalizedTerms;
 use App\Core\Content\Types\ContentType;
 use App\Core\Content\Types\ContentTypeRegistry;
+use App\Core\I18n\LanguageLinks;
+use App\Core\I18n\SiteUrl;
 use App\Core\PageCache\PageCache;
 use App\Core\PageCache\PageCacheTags;
 use App\Core\Seo\Actions\BuildSeoPage;
@@ -42,6 +45,7 @@ final class BuildEntryPage
         private readonly PageCacheTags $tags,
         private readonly MakeEntryFieldValues $fields,
         private readonly ContentTypeRegistry $types,
+        private readonly LanguageLinks $languages,
     ) {}
 
     /**
@@ -65,6 +69,7 @@ final class BuildEntryPage
     {
         // The guest page cache keeps this page until the entry, a parent page or a term it shows changes.
         $this->tags->add(PageCache::entry((int) $entry->id));
+        $this->languages->forEntry($entry);
 
         $imageId = MakeEntryCards::featuredImageId($entry);
         $image = $imageId !== null ? ($this->media->images([$imageId])[$imageId] ?? null) : null;
@@ -103,7 +108,7 @@ final class BuildEntryPage
     private function postTrail(Entry $entry): Breadcrumbs
     {
         return Breadcrumbs::start()
-            ->add(__('Blog'), url('/'.EntryUrl::BLOG_PREFIX))
+            ->add(__('Blog'), SiteUrl::to('/'.EntryUrl::BLOG_PREFIX))
             ->add($entry->title);
     }
 
@@ -113,7 +118,7 @@ final class BuildEntryPage
         $trail = Breadcrumbs::start();
         $archive = $type->archivePath();
 
-        return $archive !== null ? $trail->add(__($type->label), url($archive)) : $trail;
+        return $archive !== null ? $trail->add(__($type->label), SiteUrl::to($archive)) : $trail;
     }
 
     /** The start, then the published parent entries from the top down, then the entry. */
@@ -122,7 +127,7 @@ final class BuildEntryPage
         $ancestors = [];
         $parentId = $entry->parent_id;
         for ($depth = 0; $parentId !== null && $depth < self::MAX_ANCESTORS; $depth++) {
-            $parent = Entry::query()->whereKey($parentId)->first(['id', 'type', 'slug', 'title', 'status', 'published_at', 'parent_id']);
+            $parent = Entry::query()->whereKey($parentId)->first(['id', 'type', 'locale', 'slug', 'title', 'status', 'published_at', 'parent_id']);
             if ($parent === null) {
                 break;
             }
@@ -172,7 +177,9 @@ final class BuildEntryPage
             ->join('taxonomies', 'taxonomies.id', '=', 'terms.taxonomy_id')
             ->orderBy('terms.position')
             ->orderBy('terms.name')
-            ->get(['terms.id', 'terms.name', 'taxonomies.key as taxonomy_key', 'taxonomies.name as taxonomy_name']);
+            ->get(['terms.id', 'terms.name', 'terms.slug', 'taxonomies.key as taxonomy_key', 'taxonomies.name as taxonomy_name']);
+
+        LocalizedTerms::apply($terms);
 
         $groups = [];
         foreach ($terms as $term) {
@@ -211,6 +218,8 @@ final class BuildEntryPage
             ->orderBy('terms.name')
             ->get(['terms.id', 'terms.name', 'terms.slug', 'taxonomies.key as taxonomy_key']);
 
+        LocalizedTerms::apply($terms);
+
         $categories = [];
         $tags = [];
         foreach ($terms as $term) {
@@ -229,7 +238,7 @@ final class BuildEntryPage
         return [
             'date' => $entry->published_at !== null ? PublicFormat::date($entry->published_at) : null,
             'datetime' => $entry->published_at !== null ? PublicFormat::iso($entry->published_at) : null,
-            'author' => $author !== null ? ['name' => $author->name, 'url' => url('/author/'.$author->id)] : null,
+            'author' => $author !== null ? ['name' => $author->name, 'url' => SiteUrl::to('/author/'.$author->id)] : null,
             'categories' => $categories,
             'tags' => $tags,
         ];

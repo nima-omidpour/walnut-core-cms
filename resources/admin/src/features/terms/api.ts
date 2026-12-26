@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import { API_BASE, http } from '../../lib/http';
 import type { ApiItem } from '../../types/api';
-import type { TaxonomyData, TermData } from '../../types/generated';
+import type { Locale, TaxonomyData, TermData } from '../../types/generated';
 import type { TermOrderItem } from './tree';
 
 // The list itself is the editor's taxonomiesQuery (features/entries/api), so a change here
@@ -27,6 +27,15 @@ export type TermInput = {
     /** Left out for a flat taxonomy such as tags. */
     parent_id?: number | null;
     seo: SeoInput;
+    /** Texts in the additional languages; an empty name removes the translation. */
+    translations?: TermTranslationInput[];
+};
+
+export type TermTranslationInput = {
+    locale: Locale;
+    name: string | null;
+    slug: string | null;
+    description: string | null;
 };
 
 export type TaxonomyInput = { key: string; name: string; hierarchical: boolean };

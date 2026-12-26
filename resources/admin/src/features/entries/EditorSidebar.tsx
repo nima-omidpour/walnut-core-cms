@@ -23,6 +23,7 @@ import type {
     ContentFieldData,
     ContentTypeData,
     EntryData,
+    Locale,
     TaxonomyData,
     TaxonomyTermData,
 } from '../../types/generated';
@@ -57,6 +58,8 @@ export function EditorSidebar({
     canPublish,
     readOnly,
     media,
+    locale,
+    language,
     onUnpublish,
     onTrash,
 }: {
@@ -66,6 +69,10 @@ export function EditorSidebar({
     canPublish: boolean;
     readOnly: boolean;
     media: MediaSource | null;
+    /** The entry's language, for its address; undefined until known. */
+    locale?: Locale;
+    /** The language and translations section, on a site with several languages. */
+    language?: ReactNode;
     onUnpublish: () => void;
     onTrash: () => void;
 }) {
@@ -92,8 +99,12 @@ export function EditorSidebar({
                     )}
             </Section>
 
+            {language !== undefined && (
+                <Section title={t('editor.language.title')}>{language}</Section>
+            )}
+
             <Section title={t('editor.sidebar.url')}>
-                <SlugField type={type} readOnly={readOnly} />
+                <SlugField type={type} locale={locale} readOnly={readOnly} />
             </Section>
 
             {contentType.fields.length > 0 && (
@@ -138,6 +149,7 @@ export function EditorSidebar({
             <Section title={t('editor.sidebar.search')}>
                 <SeoPanel
                     type={type}
+                    locale={locale}
                     showExcerpt={contentType.excerpt}
                     media={media}
                     readOnly={readOnly}
@@ -247,10 +259,18 @@ function PublishDateField({ editable }: { editable: boolean }) {
     );
 }
 
-function SlugField({ type, readOnly }: { type: EntryType; readOnly: boolean }) {
+function SlugField({
+    type,
+    locale,
+    readOnly,
+}: {
+    type: EntryType;
+    locale: Locale | undefined;
+    readOnly: boolean;
+}) {
     const { t } = useTranslation();
     const slug = useWatch<EntryFormValues, 'slug'>({ name: 'slug' });
-    const address = `${window.location.origin}${publicPath(type, slug.trim() === '' ? '…' : slug.trim())}`;
+    const address = `${window.location.origin}${publicPath(type, slug.trim() === '' ? '…' : slug.trim(), locale)}`;
 
     return (
         <>
@@ -666,11 +686,13 @@ const DESCRIPTION_LIMIT = 160;
  */
 function SeoPanel({
     type,
+    locale,
     showExcerpt,
     media,
     readOnly,
 }: {
     type: EntryType;
+    locale: Locale | undefined;
     /** Whether the content type has a summary (task 3.2). */
     showExcerpt: boolean;
     media: MediaSource | null;
@@ -695,7 +717,7 @@ function SeoPanel({
     const address =
         canonical !== '' && isHttpUrl(canonical)
             ? canonical.replace(/^https?:\/\//i, '')
-            : `${window.location.host}${publicPath(type, slug.trim() === '' ? '…' : slug.trim())}`;
+            : `${window.location.host}${publicPath(type, slug.trim() === '' ? '…' : slug.trim(), locale)}`;
     const noindex = seo.robots.startsWith('noindex');
 
     const counter = (length: number, limit: number) =>

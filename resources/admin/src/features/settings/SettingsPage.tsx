@@ -19,6 +19,7 @@ import { cn } from '../../lib/utils';
 import type { SettingFieldData, SettingsGroupData } from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
 import { useConfirmedRun } from '../auth/password-confirmation';
+import { LANGUAGES_KEY } from '../languages/api';
 import { useMediaPicker } from '../media/MediaPicker';
 import { saveSettingsGroup, SETTINGS_KEY, settingsQuery } from './api';
 
@@ -130,6 +131,9 @@ function SettingsSection({ group }: { group: SettingsGroupData }) {
             queryClient.setQueryData<SettingsGroupData[]>(SETTINGS_KEY, (current) =>
                 current?.map((item) => (item.name === saved.name ? saved : item)),
             );
+            if (saved.name === 'languages') {
+                void queryClient.invalidateQueries({ queryKey: LANGUAGES_KEY });
+            }
             toast.success(t('settings.saved'));
         },
         onError: (error) => {

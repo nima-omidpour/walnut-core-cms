@@ -9,6 +9,7 @@ use App\Core\Content\Events\EntryUpdated;
 use App\Core\Content\Events\TermUpdated;
 use App\Core\Content\Models\Taxonomy;
 use App\Core\Content\Support\EntryUrl;
+use App\Core\I18n\SiteUrl;
 use App\Core\Redirects\Actions\AddSlugRedirect;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -30,7 +31,7 @@ final class RedirectChangedSlugs
         }
 
         // Redirect paths are stored decoded (docs/03).
-        $old = $entry->contentType()->decodedPath($event->previousSlug);
+        $old = SiteUrl::path($entry->contentType()->decodedPath($event->previousSlug), $entry->locale);
 
         $this->redirects->handle($old, EntryUrl::path($entry), $this->mayReplace());
     }

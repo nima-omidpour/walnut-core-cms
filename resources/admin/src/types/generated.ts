@@ -188,6 +188,7 @@ created_at: string | null,
 updated_at: string | null,
 deleted_at: string | null,
 abilities: EntryAbilitiesData,
+translations: EntryTranslationData[],
 };
 export type EntryPreviewLinkData = {
 url: string,
@@ -216,6 +217,13 @@ id: number,
 name: string,
 slug: string,
 taxonomy: string,
+};
+export type EntryTranslationData = {
+id: number,
+locale: Locale,
+title: string,
+status: EntryStatus,
+trashed: boolean,
 };
 export type FormChoiceData = {
 id: number,
@@ -294,6 +302,12 @@ status: unknown,
 count: number | null,
 at: string | null,
 };
+export type LanguageData = {
+code: Locale,
+label: string,
+rtl: boolean,
+main: boolean,
+};
 export type LengthAwarePaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],
 links: {
@@ -324,7 +338,7 @@ author: EntryAuthorData | null,
 created_at: string | null,
 updated_at: string | null,
 };
-export type Locale = 'fa' | 'en';
+export type Locale = 'fa' | 'ar' | 'en';
 export type LogData = {
 file: string | null,
 files: string[],
@@ -384,6 +398,7 @@ name: string,
 export type MenuData = {
 id: number,
 name: string,
+locale: Locale,
 location: string | null,
 items: MenuItemData[],
 };
@@ -415,6 +430,7 @@ menu_id: number | null,
 export type MenuSummaryData = {
 id: number,
 name: string,
+locale: Locale,
 location: string | null,
 items_count: number,
 };
@@ -554,6 +570,13 @@ slug: string,
 description: string | null,
 position: number,
 seo: SeoMetaData,
+translations: TermTranslationData[],
+};
+export type TermTranslationData = {
+locale: Locale,
+name: string,
+slug: string,
+description: string | null,
 };
 export type ThemeData = {
 slug: string,

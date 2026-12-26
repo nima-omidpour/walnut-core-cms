@@ -6,6 +6,7 @@ namespace App\Core\Forms\Support;
 
 use App\Core\Forms\Data\FormFieldData;
 use App\Core\Forms\Models\Form;
+use App\Core\I18n\SiteRoutes;
 use Illuminate\Support\HtmlString;
 
 /**
@@ -51,7 +52,7 @@ final class PublicForm
 
     public function action(): string
     {
-        return route('forms.submit', ['form' => $this->form->id], false);
+        return route(SiteRoutes::name('forms.submit'), ['form' => $this->form->id], false);
     }
 
     /** The anti-spam fields every post must carry. */

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Site\Support;
 
+use App\Core\I18n\SiteUrl;
+
 /**
  * The visible "you are here" trail of a public page, starting at the home page. The last item is
  * the page itself and has no link. Structured data for it (BreadcrumbList) comes with the SEO
@@ -16,7 +18,7 @@ final class Breadcrumbs
 
     public static function start(): self
     {
-        return (new self)->add(__('Home'), url('/'));
+        return (new self)->add(__('Home'), SiteUrl::to('/'));
     }
 
     public function add(string $label, ?string $url = null): self

@@ -7,6 +7,7 @@ namespace App\Core\Content\Http\Requests;
 use App\Core\Content\Types\ContentType;
 use App\Core\Content\Types\ContentTypeRegistry;
 use App\Core\I18n\Locale;
+use App\Core\I18n\SiteLanguages;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -24,7 +25,7 @@ final class StoreEntryRequest extends FormRequest
         return [
             // A registered content type (task 3.2): page, post or one a module declares.
             'type' => ['required', 'string', Rule::in(app(ContentTypeRegistry::class)->names())],
-            'locale' => ['sometimes', Rule::enum(Locale::class)],
+            'locale' => ['sometimes', Rule::in(array_column(app(SiteLanguages::class)->enabled(), 'value'))],
             'title' => ['required', 'string', 'max:255'],
             ...array_map(fn (array $rules): array => ['sometimes', ...$rules], EntryRules::fields($this->all())),
         ];

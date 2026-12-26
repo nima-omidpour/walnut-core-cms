@@ -12,7 +12,8 @@ import {
     DialogTitle,
 } from '../../components/ui/dialog';
 import { isHttpUrl } from '../../lib/safe-url';
-import type { TaxonomyData, TermData } from '../../types/generated';
+import type { LanguageData, TaxonomyData, TermData } from '../../types/generated';
+import { languagesQuery } from '../languages/api';
 import { createTerm, ROBOTS, TAXONOMIES_KEY, termQuery, updateTerm, type TermInput } from './api';
 import { subtreeIds, type FlatTerm } from './tree';
 
@@ -37,6 +38,16 @@ export const termSchema = z.object({
             ),
         robots: z.string(),
     }),
+    translations: z
+        .array(
+            z.object({
+                locale: z.enum(['fa', 'ar', 'en']),
+                name: z.string().trim().max(190, 'نام بیش از ۱۹۰ نویسه است.'),
+                slug: z.string().trim().max(190, 'نامک بیش از ۱۹۰ نویسه است.'),
+                description: z.string().trim().max(2000, 'توضیح بیش از ۲۰۰۰ نویسه است.'),
+            }),
+        )
+        .optional(),
 });
 
 type FormValues = z.output<typeof termSchema>;
@@ -55,6 +66,14 @@ export function termInput(values: FormValues, hierarchical: boolean): TermInput 
             robots: values.seo.robots === DEFAULT_ROBOTS ? null : values.seo.robots,
         },
     };
+    if (values.translations !== undefined && values.translations.length > 0) {
+        input.translations = values.translations.map((item) => ({
+            locale: item.locale,
+            name: orNull(item.name),
+            slug: orNull(item.slug),
+            description: orNull(item.description),
+        }));
+    }
     if (hierarchical) {
         input.parent_id = values.parent_id === NO_PARENT ? null : Number(values.parent_id);
     }
@@ -79,6 +98,9 @@ export function TermFormDialog({
     termId,
 }: TermFormDialogProps) {
     const { t } = useTranslation();
+    // The form's fields depend on the languages, so it waits for them (or for the failure).
+    const languages = useQuery({ ...languagesQuery, enabled: open, retry: false });
+    const others = (languages.data ?? []).filter((language) => !language.main);
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-h-[90vh] w-full max-w-xl overflow-y-auto">
@@ -89,10 +111,12 @@ export function TermFormDialog({
                     <DialogDescription>{taxonomy.name}</DialogDescription>
                 </DialogHeader>
                 {open &&
+                    !languages.isPending &&
                     (termId === undefined ? (
                         <TermFormBody
                             taxonomy={taxonomy}
                             nodes={nodes}
+                            languages={others}
                             onDone={() => onOpenChange(false)}
                         />
                     ) : (
@@ -100,6 +124,7 @@ export function TermFormDialog({
                             termId={termId}
                             taxonomy={taxonomy}
                             nodes={nodes}
+                            languages={others}
                             onDone={() => onOpenChange(false)}
                         />
                     ))}
@@ -115,6 +140,7 @@ function LoadedTermForm({
     termId: number;
     taxonomy: TaxonomyData;
     nodes: FlatTerm[];
+    languages: LanguageData[];
     onDone: () => void;
 }) {
     const { t } = useTranslation();
@@ -139,11 +165,14 @@ function LoadedTermForm({
 function TermFormBody({
     taxonomy,
     nodes,
+    languages,
     term,
     onDone,
 }: {
     taxonomy: TaxonomyData;
     nodes: FlatTerm[];
+    /** The additional languages, each with its own texts. */
+    languages: LanguageData[];
     term?: TermData;
     onDone: () => void;
 }) {
@@ -162,6 +191,15 @@ function TermFormBody({
                 canonical: term?.seo.canonical ?? '',
                 robots: term?.seo.robots ?? DEFAULT_ROBOTS,
             },
+            translations: languages.map((language) => {
+                const own = term?.translations.find((item) => item.locale === language.code);
+                return {
+                    locale: language.code,
+                    name: own?.name ?? '',
+                    slug: own?.slug ?? '',
+                    description: own?.description ?? '',
+                };
+            }),
         },
     });
 
@@ -215,6 +253,28 @@ function TermFormBody({
             {taxonomy.hierarchical && (
                 <SelectField name="parent_id" label={t('terms.parent')} options={parentOptions} />
             )}
+            {languages.map((language, index) => (
+                <fieldset key={language.code} className="space-y-4 rounded-md border p-4">
+                    <legend className="px-1 text-sm font-medium">{language.label}</legend>
+                    <InputField
+                        name={`translations.${index}.name`}
+                        label={t('terms.name')}
+                        description={t('terms.translationHint')}
+                        dir={language.rtl ? 'rtl' : 'ltr'}
+                    />
+                    <InputField
+                        name={`translations.${index}.slug`}
+                        label={t('terms.slug')}
+                        description={t('terms.slugHint')}
+                        dir="ltr"
+                    />
+                    <InputField
+                        name={`translations.${index}.description`}
+                        label={t('terms.description')}
+                        dir={language.rtl ? 'rtl' : 'ltr'}
+                    />
+                </fieldset>
+            ))}
             <fieldset className="space-y-4 rounded-md border p-4">
                 <legend className="px-1 text-sm font-medium">{t('terms.seo.title')}</legend>
                 <InputField name="seo.title" label={t('terms.seo.metaTitle')} />

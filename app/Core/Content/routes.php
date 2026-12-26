@@ -81,6 +81,10 @@ AdminApi::routes(function (): void {
     Route::post('entries/{entry}/unpublish', [EntryController::class, 'unpublish'])
         ->middleware('can:publish,entry')->withTrashed()->name('entries.unpublish');
 
+    // A draft in another language, linked to this entry (ADR 0020). Creating needs content.create.
+    Route::post('entries/{entry}/translations', [EntryController::class, 'translate'])
+        ->middleware(['can:view,entry', 'can:create,'.Entry::class])->withTrashed()->name('entries.translations.store');
+
     // The editor (task 1.8): autosave, and a signed preview link for the signed-in user.
     Route::get('entries/{entry}/autosave', [EntryAutosaveController::class, 'show'])
         ->middleware('can:update,entry')->withTrashed()->name('entries.autosave.show');

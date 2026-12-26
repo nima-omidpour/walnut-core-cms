@@ -11,6 +11,9 @@ use App\Core\Content\Models\Term;
 use App\Core\Content\Support\EntryUrl;
 use App\Core\Hooks\CoreHooks;
 use App\Core\Hooks\HookManager;
+use App\Core\I18n\Locale;
+use App\Core\I18n\SiteLanguages;
+use App\Core\I18n\SiteUrl;
 use App\Core\Seo\Models\SeoMeta;
 use App\Core\Seo\SeoPage;
 use App\Core\Seo\Support\StructuredData;
@@ -50,6 +53,7 @@ final class BuildSeoPage
         private readonly SiteDetails $site,
         private readonly MediaResolver $media,
         private readonly HookManager $hooks,
+        private readonly SiteLanguages $languages,
     ) {}
 
     /**
@@ -86,7 +90,7 @@ final class BuildSeoPage
                 published: $entry->published_at !== null ? PublicFormat::iso($entry->published_at) : null,
                 modified: $entry->updated_at !== null ? PublicFormat::iso($entry->updated_at) : null,
                 language: $this->language(),
-                author: $author !== null ? ['name' => $author->name, 'url' => url('/author/'.$author->id)] : null,
+                author: $author !== null ? ['name' => $author->name, 'url' => SiteUrl::to('/author/'.$author->id)] : null,
                 publisherId: $this->publisherId(),
             );
         }
@@ -179,9 +183,16 @@ final class BuildSeoPage
         return $this->site->get()['name'];
     }
 
+    /** The home page in the language of the page. */
     private function homeUrl(): string
     {
-        return url('/');
+        return SiteUrl::to('/');
+    }
+
+    /** The main language's home page: it names the publisher, who is the same in every language. */
+    private function mainHomeUrl(): string
+    {
+        return SiteUrl::to('/', Locale::default());
     }
 
     private function language(): string
@@ -191,7 +202,11 @@ final class BuildSeoPage
 
     private function homeDescription(): ?string
     {
-        return self::clean($this->string(SeoSettings::name(), 'home_description')) ?? $this->site->get()['tagline'];
+        $description = SiteLanguages::current()->isDefault()
+            ? $this->string(SeoSettings::name(), 'home_description')
+            : $this->languages->text('home_description');
+
+        return self::clean($description) ?? $this->site->get()['tagline'];
     }
 
     private function entityType(): string
@@ -201,7 +216,7 @@ final class BuildSeoPage
 
     private function publisherId(): string
     {
-        return StructuredData::publisherId($this->entityType(), $this->homeUrl());
+        return StructuredData::publisherId($this->entityType(), $this->mainHomeUrl());
     }
 
     /**
@@ -223,12 +238,12 @@ final class BuildSeoPage
         return [
             StructuredData::publisher($this->entityType(), [
                 'name' => $this->siteName(),
-                'url' => $this->homeUrl(),
+                'url' => $this->mainHomeUrl(),
                 'logo' => $this->site->get()['logo'],
                 'description' => $description,
                 'email' => $this->string($general, 'contact_email'),
                 'telephone' => $this->string($general, 'contact_phone'),
-                'address' => $this->string($general, 'contact_address'),
+                'address' => $this->languages->text('contact_address') ?? $this->string($general, 'contact_address'),
                 'same_as' => $sameAs,
             ]),
             StructuredData::website($this->siteName(), $this->homeUrl(), $this->language(), $description, $this->publisherId()),

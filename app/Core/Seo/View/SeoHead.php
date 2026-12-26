@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Seo\View;
 
 use App\Core\Content\Support\JsonLd;
+use App\Core\I18n\LanguageLinks;
 use App\Core\Seo\Actions\BuildSeoPage;
 use App\Core\Seo\SeoPage;
 use App\Core\Seo\Support\AbsoluteUrl;
@@ -46,6 +47,7 @@ final class SeoHead extends Component
             'title' => $page->title,
             'siteName' => $site['name'],
             'locale' => self::ogLocale(app()->getLocale()),
+            'hreflang' => app(LanguageLinks::class)->hreflang($page->canonical),
             'imageUrl' => $page->image !== null ? AbsoluteUrl::of($page->image->url) : null,
             'jsonLd' => $page->schema === [] ? null : JsonLd::script(StructuredData::graph($page->schema)),
         ]);
@@ -62,6 +64,7 @@ final class SeoHead extends Component
         return match ($locale) {
             'fa' => 'fa_IR',
             'en' => 'en_US',
+            'ar' => 'ar_AR',
             default => $locale,
         };
     }

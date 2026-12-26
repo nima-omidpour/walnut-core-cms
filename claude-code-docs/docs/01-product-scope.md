@@ -10,7 +10,7 @@ A Persian-first, WordPress-like CMS on Laravel that installs on cheap shared hos
 
 ## Product principles
 1. Runs on PHP shared hosting with no Node.js on the server; scales to a VPS without code changes.
-2. Persian and RTL are first-class (Jalali dates in the UI, Persian digits, Arabic/Persian character normalisation) while staying multilingual-ready.
+2. Persian and RTL are first-class (Jalali dates in the UI, Persian digits, Arabic/Persian character normalisation) and a site can add Arabic and English next to its main language (ADR 0020).
 3. SEO is built in, not a plugin.
 4. No runtime dependency on foreign services (fonts, CDNs, captcha, analytics are self-hosted or domestic).
 5. Everything an editor does goes through a versioned admin API, so the admin can be replaced and the API reused.
@@ -20,7 +20,7 @@ A Persian-first, WordPress-like CMS on Laravel that installs on cheap shared hos
 Pages with a block editor, blog (posts, categories, tags), media library with image processing, menus, forms, users/roles/permissions, SEO toolkit, redirects, sitemaps, settings, themes, installer, backups, activity log, Persian/RTL.
 
 ## Out of scope for v1.0 (planned later)
-Multisite, multilingual content, headless public API, plugin marketplace, drag-and-drop page builder, SaaS multi-tenancy, mobile app, and any online-store features. The core must stay ready for a store module (see `06-extensibility.md`).
+Multisite, headless public API, plugin marketplace, drag-and-drop page builder, SaaS multi-tenancy, mobile app, and any online-store features. The core must stay ready for a store module (see `06-extensibility.md`).
 
 ## Core features and priority
 MVP = minimum to replace WordPress for a company site and blog. P1 completes v1.0. P2 is after v1.
@@ -47,7 +47,7 @@ MVP = minimum to replace WordPress for a company site and blog. P1 completes v1.
 | System | Activity log, backups (database + media), cache clear, system health | P1 |
 | System | One-click updater with migrations | P1 |
 | Localisation | Persian/RTL admin and site, Jalali dates, Persian digits, character normalisation | MVP |
-| Localisation | Multilingual content (per-locale translations) | P2 |
+| Localisation | Multilingual content (per-locale translations, ADR 0020) | P1 |
 | Search | Site search (MySQL FULLTEXT through Laravel Scout database driver) | P1 |
 | Extensibility | Modules/plugins with hooks, admin menu entries, settings pages | P1 |
 | API | Public headless content API (read-only, versioned) | P2 |

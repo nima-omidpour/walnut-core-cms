@@ -84,6 +84,8 @@ final class PermissionMatrix
             'admin.api.entries.revisions.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/entries/{entry}/revisions', 'permission' => 'content.update', 'body' => []],
             'admin.api.entries.revisions.show' => ['method' => 'GET', 'uri' => '/api/admin/v1/entries/{entry}/revisions/{revision}', 'permission' => 'content.update', 'body' => []],
             'admin.api.entries.revisions.restore' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/revisions/{revision}/restore', 'permission' => 'content.update', 'body' => []],
+            'admin.api.languages.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/languages', 'permission' => 'content.view', 'body' => []],
+            'admin.api.entries.translations.store' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/translations', 'permission' => 'content.create', 'body' => ['locale' => 'en']],
             'admin.api.entries.preview' => ['method' => 'POST', 'uri' => '/api/admin/v1/entries/{entry}/preview', 'permission' => 'content.view', 'body' => []],
             'admin.api.taxonomies.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/taxonomies', 'permission' => 'content.view', 'body' => []],
             'admin.api.taxonomies.store' => ['method' => 'POST', 'uri' => '/api/admin/v1/taxonomies', 'permission' => 'content.terms', 'body' => []],

@@ -40,6 +40,12 @@ final class InvalidatePageCache
         }
 
         $tags = [PageCache::entry((int) $entry->id), PageCache::LISTS];
+        // Its translations link to it (language switcher, hreflang), also when it is new to them.
+        if ($entry->translation_key !== null) {
+            foreach ($entry->translations()->whereKeyNot($entry->id)->pluck('id') as $id) {
+                $tags[] = PageCache::entry((int) $id);
+            }
+        }
         $addressChanged = ! $event instanceof EntryUpdated || in_array('slug', $event->changed, true);
         if ($addressChanged && $this->inMenu($entry)) {
             $tags[] = PageCache::SITE;

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Core\Site\Support;
 
 use App\Core\Content\Models\Term;
+use App\Core\Content\Support\LocalizedTerms;
+use App\Core\I18n\SiteUrl;
 
 /**
  * Public addresses of category and tag archives (`/category/{slug}`, `/tag/{slug}`, where the
@@ -16,9 +18,10 @@ final class TermTrail
     /** Stops the walk up the term tree if the data is broken. */
     private const MAX_ANCESTORS = 10;
 
+    /** In the language of the page, for a term already localized ({@see LocalizedTerms}). */
     public static function url(Term $term, string $taxonomyKey): string
     {
-        return url('/'.$taxonomyKey.'/'.rawurlencode($term->slug));
+        return SiteUrl::to('/'.$taxonomyKey.'/'.rawurlencode($term->slug));
     }
 
     /**
@@ -38,6 +41,8 @@ final class TermTrail
             $ancestors[] = $parent;
             $parentId = $parent->parent_id;
         }
+
+        LocalizedTerms::apply($ancestors);
 
         return array_reverse($ancestors);
     }

@@ -35,8 +35,8 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 | [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 17/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 20/21 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 7/10 |
-| [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 14 | 1 / 8 / 5 | 10/14 |
-| [M4 Platform](#m4-platform-months-6-12-after-v10) | months 6-12, after v1.0 | 5 | 1 / 1 / 3 | 0/5 |
+| [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 15 | 1 / 8 / 6 | 11/15 |
+| [M4 Platform](#m4-platform-months-6-12-after-v10) | months 6-12, after v1.0 | 4 | 1 / 1 / 2 | 0/4 |
 
 ---
 
@@ -422,15 +422,15 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - Security review against docs/07 (Opus 5.5, external pentest if budget allows) with all findings fixed or recorded
   - Full regression test by the owner, changelog, tag, signed release zip, upgrade test from the beta version
 
----
-
-## M4 Platform (months 6-12, after v1.0)
-
-- [ ] **4.1 Multilingual content** · 🟣 _Opus 5.5_ · Effort **H**
+- [x] **4.1 Multilingual content** · 🟣 _Opus 5.5_ · Effort **H** (moved from M4 into v1 on 2026-12-26, ADR 0020)
   - Per-locale translations of entries, terms and menus
   - Language switcher
   - Hreflang tags
   - Translated slugs
+
+---
+
+## M4 Platform (months 6-12, after v1.0)
 
 - [ ] **4.2 Public headless API v1** · 🔵 _Sonnet 5.5_ · Effort **M**
   - Read-only, versioned content API with hashed, scoped, expiring API tokens, caching and rate limits, for apps and other frontends

@@ -14,10 +14,17 @@ import {
 } from '../../components/ui/select';
 import { toast } from '../../components/ui/toaster';
 import { displayDigits } from '../../lib/digits';
-import type { MenuData, MenuLocationData, MenuSummaryData } from '../../types/generated';
+import type {
+    LanguageData,
+    Locale,
+    MenuData,
+    MenuLocationData,
+    MenuSummaryData,
+} from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
 import { ConfirmDialog } from '../entries/ConfirmDialog';
 import { UnsavedChangesGuard } from '../entries/UnsavedChangesGuard';
+import { useSiteLanguages } from '../languages/api';
 import { AddLinksPanel } from './AddLinksPanel';
 import {
     deleteMenu,
@@ -55,6 +62,12 @@ export default function MenusPage() {
     const [switchTo, setSwitchTo] = useState<number | null>(null);
 
     const list = menus.data ?? [];
+    const languages = useSiteLanguages();
+    /** " (العربية)" after a menu's name, on a site with several languages. */
+    const languageNote = (locale: Locale) => {
+        const language = languages.find((item) => item.code === locale);
+        return language === undefined ? '' : ` (${language.label})`;
+    };
     const current = list.find((menu) => menu.id === chosenId) ?? list[0];
 
     const refresh = () => queryClient.invalidateQueries({ queryKey: MENUS_KEY });
@@ -110,11 +123,23 @@ export default function MenusPage() {
                 </p>
             ) : (
                 <div className="space-y-6">
-                    <LocationsCard
-                        locations={locations.data}
-                        menus={list}
-                        onAssigned={() => void refresh()}
-                    />
+                    {languages.length === 0 ? (
+                        <LocationsCard
+                            locations={locations.data}
+                            menus={list}
+                            onAssigned={() => void refresh()}
+                        />
+                    ) : (
+                        languages.map((language) => (
+                            <LocationsCard
+                                key={language.code}
+                                language={language}
+                                locations={locations.data}
+                                menus={list.filter((menu) => menu.locale === language.code)}
+                                onAssigned={() => void refresh()}
+                            />
+                        ))
+                    )}
 
                     {current === undefined ? (
                         <div className="rounded-lg border border-dashed p-10 text-center">
@@ -145,6 +170,7 @@ export default function MenusPage() {
                                             {list.map((menu) => (
                                                 <SelectItem key={menu.id} value={String(menu.id)}>
                                                     {menu.name}
+                                                    {languageNote(menu.locale)}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
@@ -220,15 +246,22 @@ export default function MenusPage() {
 
 /** Which menu each theme location shows; changing it moves the location to that menu. */
 function LocationsCard({
+    language,
     locations,
     menus,
     onAssigned,
 }: {
+    /** On a site with several languages: the one whose pages this is about. */
+    language?: LanguageData;
     locations: MenuLocationData[];
+    /** The menus of that language. */
     menus: MenuSummaryData[];
     onAssigned: () => void;
 }) {
     const { t } = useTranslation();
+    const headingId = `menu-locations-${language?.code ?? 'all'}`;
+    const holder = (location: MenuLocationData) =>
+        menus.find((menu) => menu.location === location.key)?.id ?? null;
     const assign = useMutation({
         mutationFn: async ({
             location,
@@ -239,8 +272,11 @@ function LocationsCard({
         }) => {
             if (menuId !== null) {
                 await updateMenu(menuId, { location: location.key });
-            } else if (location.menu_id !== null) {
-                await updateMenu(location.menu_id, { location: null });
+                return;
+            }
+            const current = holder(location);
+            if (current !== null) {
+                await updateMenu(current, { location: null });
             }
         },
         onSuccess: () => {
@@ -251,9 +287,11 @@ function LocationsCard({
     });
 
     return (
-        <section aria-labelledby="menu-locations" className="rounded-lg border bg-card p-4">
-            <h2 id="menu-locations" className="text-base font-semibold">
-                {t('menus.locations')}
+        <section aria-labelledby={headingId} className="rounded-lg border bg-card p-4">
+            <h2 id={headingId} className="text-base font-semibold">
+                {language === undefined
+                    ? t('menus.locations')
+                    : t('menus.locationsIn', { language: language.label })}
             </h2>
             <p className="mb-3 text-sm text-muted-foreground">{t('menus.locationsDescription')}</p>
             {locations.length === 0 ? (
@@ -263,13 +301,13 @@ function LocationsCard({
                     {locations.map((location) => (
                         <div key={location.key} className="space-y-1.5">
                             <label
-                                id={`location-${location.key}`}
+                                id={`${headingId}-${location.key}`}
                                 className="block text-sm font-medium"
                             >
                                 {location.label}
                             </label>
                             <Select
-                                value={location.menu_id === null ? NONE : String(location.menu_id)}
+                                value={String(holder(location) ?? NONE)}
                                 disabled={assign.isPending}
                                 onValueChange={(value) =>
                                     assign.mutate({
@@ -278,7 +316,7 @@ function LocationsCard({
                                     })
                                 }
                             >
-                                <SelectTrigger aria-labelledby={`location-${location.key}`}>
+                                <SelectTrigger aria-labelledby={`${headingId}-${location.key}`}>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -378,6 +416,7 @@ function MenuEditor({
     return (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
             <AddLinksPanel
+                locale={menu.locale}
                 canSearchEntries={canSearchEntries}
                 disabled={save.isPending}
                 onAdd={(added) => change([...items, ...added])}

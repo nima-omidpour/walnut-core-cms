@@ -7,6 +7,7 @@ import type {
     EntryAutosaveData,
     EntryData,
     EntryPreviewLinkData,
+    Locale,
     RevisionData,
     RevisionDetailData,
     SeoMetaData,
@@ -68,11 +69,16 @@ export const taxonomiesQuery = queryOptions({
     staleTime: 5 * 60_000,
 });
 
-export async function createEntry(type: EntryType, input: EntryInput): Promise<EntryData> {
+/** Without a `locale` the entry is in the site's main language. */
+export async function createEntry(
+    type: EntryType,
+    input: EntryInput,
+    locale?: Locale,
+): Promise<EntryData> {
     // A new entry has no updated_at to check.
     const body: EntryInput = { ...input };
     delete body.updated_at;
-    return (await http.post<ApiItem<EntryData>>(entries, { type, ...body })).data.data;
+    return (await http.post<ApiItem<EntryData>>(entries, { type, locale, ...body })).data.data;
 }
 
 export async function updateEntry(id: number, input: EntryInput): Promise<EntryData> {
@@ -86,6 +92,12 @@ export async function autosaveEntry(id: number, input: EntryInput): Promise<Auto
 
 export async function discardAutosave(id: number): Promise<void> {
     await http.delete(`${entries}/${id}/autosave`);
+}
+
+/** Starts a translation: a draft copy in another language, linked to the entry (ADR 0020). */
+export async function createTranslation(id: number, locale: Locale): Promise<EntryData> {
+    return (await http.post<ApiItem<EntryData>>(`${entries}/${id}/translations`, { locale })).data
+        .data;
 }
 
 export type EntryAction = 'publish' | 'unpublish' | 'submit' | 'restore';

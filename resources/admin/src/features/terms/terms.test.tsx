@@ -145,6 +145,7 @@ describe('Categories and tags screen', () => {
             slug: 'sport',
             description: null,
             position: 1,
+            translations: [],
             seo: {
                 title: null,
                 description: null,

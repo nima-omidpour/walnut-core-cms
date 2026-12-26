@@ -16,6 +16,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Main language (ADR 0020)
+    |--------------------------------------------------------------------------
+    |
+    | The language whose pages have no URL prefix. A copy of app.locale's
+    | value, which changes while a page in another language is shown. The
+    | additional languages are switched on in the admin's settings.
+    |
+    */
+
+    'main_locale' => env('APP_LOCALE', 'en'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Modules
     |--------------------------------------------------------------------------
     |

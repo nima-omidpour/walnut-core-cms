@@ -10,10 +10,13 @@ use App\Core\Content\Models\Term;
 use App\Core\Content\Support\EntryUrl;
 use App\Core\Content\Types\ContentType;
 use App\Core\Content\Types\ContentTypeRegistry;
+use App\Core\I18n\SiteLanguages;
+use App\Core\I18n\SiteUrl;
 use App\Core\Site\Actions\ListPublishedPosts;
 use App\Core\Site\Support\TermTrail;
 use Generator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Carbon;
 use RuntimeException;
 
@@ -25,10 +28,13 @@ use RuntimeException;
  *
  * Listed: the home page, the blog, the archives of custom content types, published entries of
  * every registered type, and categories and tags that have a published post. Left out: anything whose SEO robots setting says `noindex`, drafts,
- * scheduled and trashed entries, and entries in another language than the site's.
+ * scheduled and trashed entries, and languages that are switched off. Each language that is on has
+ * its own home page, lists and entries (ADR 0020).
  */
 final class BuildSitemaps
 {
+    public function __construct(private readonly SiteLanguages $languages) {}
+
     public const MAX_URLS = 50000;
 
     public const INDEX = 'sitemap.xml';
@@ -44,7 +50,7 @@ final class BuildSitemaps
         $latest = null;
 
         try {
-            foreach ($this->urls() as $url) {
+            foreach ($this->allUrls() as $url) {
                 if ($handle === null || $count >= $maxUrls) {
                     $this->close($handle);
                     $chunk++;
@@ -82,29 +88,50 @@ final class BuildSitemaps
     /**
      * @return Generator<int, array{loc: string, lastmod: Carbon|null}>
      */
+    private function allUrls(): Generator
+    {
+        $before = app()->getLocale();
+        try {
+            foreach ($this->languages->enabled() as $locale) {
+                // The public queries and addresses follow the application's language.
+                app()->setLocale($locale->value);
+                foreach ($this->urls() as $url) {
+                    yield $url;
+                }
+            }
+        } finally {
+            app()->setLocale($before);
+        }
+    }
+
+    /**
+     * The addresses in the current language.
+     *
+     * @return Generator<int, array{loc: string, lastmod: Carbon|null}>
+     */
     private function urls(): Generator
     {
-        yield ['loc' => url('/'), 'lastmod' => null];
+        yield ['loc' => SiteUrl::to('/'), 'lastmod' => null];
 
         $hasPosts = ListPublishedPosts::visible()->ofType(ContentType::POST)->where($this->indexable(...))->exists();
         if ($hasPosts) {
-            yield ['loc' => url('/'.EntryUrl::BLOG_PREFIX), 'lastmod' => null];
+            yield ['loc' => SiteUrl::to('/'.EntryUrl::BLOG_PREFIX), 'lastmod' => null];
         }
 
         // The archive of each custom content type that has one and an indexable entry (task 3.2).
         foreach (app(ContentTypeRegistry::class)->all() as $type) {
             $archive = $type->isBuiltIn() ? null : $type->archivePath();
             if ($archive !== null && ListPublishedPosts::visible()->ofType($type)->where($this->indexable(...))->exists()) {
-                yield ['loc' => url($archive), 'lastmod' => null];
+                yield ['loc' => SiteUrl::to($archive), 'lastmod' => null];
             }
         }
 
         $entries = ListPublishedPosts::visible()
             ->where($this->indexable(...))
-            ->select(['id', 'type', 'slug', 'updated_at']);
+            ->select(['id', 'type', 'locale', 'slug', 'updated_at']);
         foreach ($entries->lazyById(1000) as $entry) {
             $path = EntryUrl::path($entry);
-            if ($path === '/') {
+            if ($path === SiteUrl::path('/')) {
                 continue; // The front page is the home page, already listed.
             }
             yield ['loc' => url($path), 'lastmod' => $entry->updated_at];
@@ -116,8 +143,11 @@ final class BuildSitemaps
                 ->published()->where('locale', app()->getLocale())->where($this->indexable(...)))
             ->where(fn (Builder $query) => $this->termIndexable($query))
             ->with('taxonomy:id,key')
+            // The slugs in this language, loaded with each batch.
+            ->with(['translations' => fn (Relation $query) => $query->where('locale', app()->getLocale())])
             ->select(['id', 'taxonomy_id', 'slug']);
         foreach ($terms->lazyById(1000) as $term) {
+            $term->slug = $term->translations->first()->slug ?? $term->slug;
             yield ['loc' => TermTrail::url($term, $term->taxonomy->key), 'lastmod' => null];
         }
     }

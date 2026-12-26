@@ -8,6 +8,9 @@
 @if ($page->canonical !== null)
 <link rel="canonical" href="{{ $page->canonical }}">
 @endif
+@foreach ($hreflang as $code => $url)
+<link rel="alternate" hreflang="{{ $code }}" href="{{ $url }}">
+@endforeach
 @if ($page->robotsContent() !== null)
 <meta name="robots" content="{{ $page->robotsContent() }}">
 @endif

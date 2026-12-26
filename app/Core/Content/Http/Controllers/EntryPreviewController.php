@@ -37,6 +37,9 @@ final class EntryPreviewController
         );
         Gate::forUser($viewer)->authorize('view', $entry);
 
+        // As its public page: direction, digits, dates and theme texts of its language.
+        app()->setLocale($entry->locale->value);
+
         return response()->view('theme::entry', [...$preview->handle($entry, $viewer), 'preview' => true], 200, self::HEADERS);
     }
 }

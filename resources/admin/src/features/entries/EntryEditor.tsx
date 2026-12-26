@@ -50,6 +50,7 @@ import type {
     ContentTypeData,
     EntryData,
     LibraryItemData,
+    Locale,
     TaxonomyData,
 } from '../../types/generated';
 import { can } from '../auth/current-user';
@@ -64,6 +65,7 @@ import type { BlockNode } from '../blocks/types';
 import {
     autosaveEntry,
     createEntry,
+    createTranslation,
     createPreviewLink,
     discardAutosave,
     entryKeys,
@@ -77,7 +79,9 @@ import {
 import { DetailsSheet } from '../media/DetailsSheet';
 import { useMediaQuery } from '../../lib/use-media-query';
 import { EditorSidebar } from './EditorSidebar';
+import { useSiteLanguages } from '../languages/api';
 import { EntryStatusBadge } from './EntryStatusBadge';
+import { LanguageSection } from './LanguageSection';
 import {
     emptyEntryFormFor,
     entryFormSchema,
@@ -170,6 +174,12 @@ export function EntryEditor({
     const [busy, setBusy] = useState(false);
     const saving = useRef<Promise<EntryData> | null>(null);
 
+    // On a site with several languages (ADR 0020); empty otherwise.
+    const languages = useSiteLanguages();
+    const [newLocale, setNewLocale] = useState<Locale | null>(null);
+    const locale = entry?.locale ?? newLocale ?? languages.find((language) => language.main)?.code;
+    const written = languages.find((language) => language.code === locale);
+
     const form = useZodForm(entryFormSchema, {
         defaultValues:
             loadedEntry === null
@@ -251,7 +261,7 @@ export function EntryEditor({
             setStatus({ kind: 'saving' });
             try {
                 if (current === null) {
-                    const created = await createEntry(type, input);
+                    const created = await createEntry(type, input, newLocale ?? undefined);
                     setEntry(created);
                     markSaved(sent, created.slug);
                     onCreated?.(created);
@@ -286,6 +296,10 @@ export function EntryEditor({
                 }
                 const saved = await updateEntry(current.id, input);
                 setEntry(saved);
+                // Its translations show this entry's status: load them again when opened.
+                for (const translation of saved.translations) {
+                    queryClient.removeQueries({ queryKey: entryKeys.entry(translation.id) });
+                }
                 markSaved(sent, saved.slug);
                 // A real save replaces the user's autosaved copy (the server deletes it).
                 setCopy(null);
@@ -369,6 +383,30 @@ export function EntryEditor({
                 { keepValues: false },
             );
             toast.success(t('editor.unpublish.done'));
+        });
+    }
+
+    /** Saves what is unsaved, starts the translation from it, and opens it. */
+    async function translate(target: Locale) {
+        if (isDirty && !readOnly && !(await form.trigger())) {
+            return;
+        }
+        await withBusy(async () => {
+            const current = isDirty && !readOnly ? await persist('autosave') : entryRef.current;
+            if (current === null) {
+                return;
+            }
+            const translation = await createTranslation(current.id, target);
+            toast.success(t('editor.language.created'));
+            await navigate({
+                to: '/entries/$entryId',
+                params: { entryId: String(translation.id) },
+                ignoreBlocker: true,
+            });
+            // This entry and its other translations now have one more.
+            for (const id of [current.id, ...current.translations.map((item) => item.id)]) {
+                queryClient.removeQueries({ queryKey: entryKeys.entry(id) });
+            }
         });
     }
 
@@ -472,6 +510,19 @@ export function EntryEditor({
         }
         return '';
     })();
+
+    const languageSection =
+        languages.length > 0 && locale !== undefined ? (
+            <LanguageSection
+                entry={entry}
+                languages={languages}
+                locale={locale}
+                canTranslate={can(user, 'content.create') && !trashed}
+                busy={busy || conflict}
+                onLocaleChange={setNewLocale}
+                onTranslate={(target) => void translate(target)}
+            />
+        ) : undefined;
 
     const SidebarIcon = sidebarOpen ? PanelLeftClose : PanelLeftOpen;
     // "Update" saves a published entry; it is useful while there are changes or a copy.
@@ -610,6 +661,9 @@ export function EntryEditor({
                         <h1 className="sr-only">{screenTitle}</h1>
                         <fieldset
                             disabled={readOnly}
+                            // The writing column follows the entry's language, not the admin's.
+                            lang={written?.code}
+                            dir={written === undefined ? undefined : written.rtl ? 'rtl' : 'ltr'}
                             className="mx-auto w-full max-w-[720px] space-y-6"
                         >
                             <legend className="sr-only">{t('editor.content')}</legend>
@@ -668,6 +722,8 @@ export function EntryEditor({
                                 canPublish={canPublish}
                                 readOnly={readOnly}
                                 media={media}
+                                locale={locale}
+                                language={languageSection}
                                 onUnpublish={() => void unpublish()}
                                 onTrash={() => setTrashOpen(true)}
                             />
@@ -751,6 +807,8 @@ export function EntryEditor({
                         canPublish={canPublish}
                         readOnly={readOnly}
                         media={media}
+                        locale={locale}
+                        language={languageSection}
                         onUnpublish={() => {
                             setSheetOpen(false);
                             void unpublish();

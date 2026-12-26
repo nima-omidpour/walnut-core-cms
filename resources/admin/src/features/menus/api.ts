@@ -3,6 +3,7 @@ import { API_BASE, http } from '../../lib/http';
 import type { ApiItem, ApiPage } from '../../types/api';
 import type {
     EntrySummaryData,
+    Locale,
     MenuData,
     MenuLocationData,
     MenuSummaryData,
@@ -35,6 +36,7 @@ export const menuQuery = (id: number) =>
 
 export async function createMenu(input: {
     name: string;
+    locale?: Locale;
     location?: string | null;
 }): Promise<MenuData> {
     return (await http.post<ApiItem<MenuData>>(menus, input)).data.data;
@@ -42,7 +44,7 @@ export async function createMenu(input: {
 
 export async function updateMenu(
     id: number,
-    input: { name?: string; location?: string | null },
+    input: { name?: string; locale?: Locale; location?: string | null },
 ): Promise<MenuData> {
     return (await http.patch<ApiItem<MenuData>>(`${menus}/${id}`, input)).data.data;
 }
@@ -55,9 +57,12 @@ export async function deleteMenu(id: number): Promise<void> {
     await http.delete(`${menus}/${id}`);
 }
 
-/** Pages and posts for the "add links" panel: newest first, trashed ones left out. */
-export async function searchEntries(search: string): Promise<EntrySummaryData[]> {
+/** Pages and posts for the "add links" panel: newest first, trashed ones left out; of one language when given. */
+export async function searchEntries(search: string, locale?: Locale): Promise<EntrySummaryData[]> {
     const params: Record<string, string | number> = { 'page[size]': 20, sort: '-updated_at' };
+    if (locale !== undefined) {
+        params['filter[locale]'] = locale;
+    }
     if (search.trim() !== '') {
         params['filter[search]'] = search.trim();
     }

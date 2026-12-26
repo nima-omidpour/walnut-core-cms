@@ -380,5 +380,8 @@
     "The media library is full. Delete files you no longer need, or ask the site manager to raise its limit.": "کتابخانهٔ رسانه پر است. فایل‌هایی را که لازم ندارید پاک کنید یا از مدیر سایت بخواهید سقف آن را بالا ببرد.",
     "You have reached the upload limit for one day. Please try again tomorrow.": "به سقف بارگذاری یک روز رسیده‌اید. فردا دوباره امتحان کنید.",
     "The server has almost no free space left, so files cannot be uploaded.": "فضای خالی سرور تقریباً تمام شده است، برای همین نمی‌توان فایل بارگذاری کرد.",
-    "This form cannot take files right now. Please contact us another way.": "این فرم فعلاً فایل نمی‌پذیرد. لطفاً از راه دیگری با ما تماس بگیرید."
+    "This form cannot take files right now. Please contact us another way.": "این فرم فعلاً فایل نمی‌پذیرد. لطفاً از راه دیگری با ما تماس بگیرید.",
+    "This language is not switched on.": "این زبان فعال نیست.",
+    "This entry already exists in that language. Look in the trash too.": "این مورد در آن زبان وجود دارد. زباله‌دان را هم ببینید.",
+    "Languages": "زبان‌ها"
 }
