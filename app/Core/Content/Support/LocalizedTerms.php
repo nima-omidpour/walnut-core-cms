@@ -32,7 +32,8 @@ final class LocalizedTerms
 
         $byId = [];
         foreach ($terms as $term) {
-            $byId[(int) $term->id] = $term;
+            // A term loaded with several entries is a model of its own for each.
+            $byId[(int) $term->id][] = $term;
         }
         if ($byId === []) {
             return;
@@ -43,7 +44,9 @@ final class LocalizedTerms
             ->whereIn('term_id', array_keys($byId))
             ->get();
         foreach ($translations as $translation) {
-            self::put($byId[(int) $translation->term_id], $translation);
+            foreach ($byId[(int) $translation->term_id] as $term) {
+                self::put($term, $translation);
+            }
         }
     }
 
