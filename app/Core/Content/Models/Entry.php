@@ -11,6 +11,7 @@ use App\Core\I18n\Locale;
 use App\Core\Seo\Actions\SaveSeoMeta;
 use App\Core\Seo\HasSeoMeta;
 use App\Core\Seo\Models\SeoMeta;
+use App\Core\Translation\Models\TranslationState;
 use App\Models\User;
 use Database\Factories\EntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
@@ -137,6 +139,16 @@ final class Entry extends Model implements HasSeoMeta
     public function translations(): HasMany
     {
         return $this->hasMany(self::class, 'translation_key', 'translation_key');
+    }
+
+    /**
+     * For a translation: how it stands against the main language (ADR 0021).
+     *
+     * @return HasOne<TranslationState, $this>
+     */
+    public function translationState(): HasOne
+    {
+        return $this->hasOne(TranslationState::class);
     }
 
     /**

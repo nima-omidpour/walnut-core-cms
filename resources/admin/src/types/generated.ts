@@ -211,6 +211,7 @@ created_at: string | null,
 updated_at: string | null,
 deleted_at: string | null,
 abilities: EntryAbilitiesData,
+translation_outdated: boolean,
 };
 export type EntryTermData = {
 id: number,
@@ -599,6 +600,21 @@ default: string | boolean,
 value: string | boolean,
 options: ThemeOptionData[],
 };
+export type TranslationError = 'setup' | 'key' | 'credit' | 'model' | 'limit' | 'unavailable' | 'answer' | 'copy' | 'save';
+export type TranslationOverviewData = {
+automatic: boolean,
+source_id: number | null,
+translations: TranslationStateData[],
+};
+export type TranslationStateData = {
+entry_id: number,
+locale: Locale,
+outdated: boolean,
+translated: boolean,
+status: TranslationStatus | null,
+error: string | null,
+};
+export type TranslationStatus = 'queued' | 'running' | 'failed' | 'ready';
 export type TwoFactorSetupData = {
 secret: string,
 qr_code: string,

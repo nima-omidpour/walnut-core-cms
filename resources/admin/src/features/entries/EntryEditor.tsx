@@ -52,6 +52,7 @@ import type {
     LibraryItemData,
     Locale,
     TaxonomyData,
+    TranslationStateData,
 } from '../../types/generated';
 import { can } from '../auth/current-user';
 import { editorType, type EntryType } from '../content-types/api';
@@ -71,8 +72,11 @@ import {
     entryKeys,
     entryQuery,
     isEditConflict,
+    markTranslationCurrent,
     runEntryAction,
     scheduleEntry,
+    translateAutomatically,
+    autosaveQuery,
     trashEntry,
     updateEntry,
 } from './api';
@@ -95,6 +99,7 @@ import { RevisionsDialog } from './RevisionsDialog';
 import { readingMinutes, wordCount } from './text-stats';
 import { UnsavedChangesGuard } from './UnsavedChangesGuard';
 import { useAutosave } from './use-autosave';
+import { useTranslations } from './use-translations';
 
 type SaveStatus =
     | { kind: 'idle' }
@@ -278,6 +283,11 @@ export function EntryEditor({
                     const result = await autosaveEntry(current.id, input);
                     setEntry(result.entry);
                     const toCopy = result.target === 'copy';
+                    if (!toCopy) {
+                        void queryClient.invalidateQueries({
+                            queryKey: entryKeys.translations(current.id),
+                        });
+                    }
                     markSaved(sent, toCopy ? sent.slug : result.entry.slug);
                     if (toCopy) {
                         setCopy({
@@ -296,6 +306,7 @@ export function EntryEditor({
                 }
                 const saved = await updateEntry(current.id, input);
                 setEntry(saved);
+                void queryClient.invalidateQueries({ queryKey: entryKeys.translations(saved.id) });
                 // Its translations show this entry's status: load them again when opened.
                 for (const translation of saved.translations) {
                     queryClient.removeQueries({ queryKey: entryKeys.entry(translation.id) });
@@ -410,6 +421,77 @@ export function EntryEditor({
         });
     }
 
+    // Automatic translation (ADR 0021): the server works in the background and never publishes.
+    const overview = useTranslations(entry?.id, languages.length > 0, (state) => {
+        void showTranslated(state);
+    });
+
+    /** The open entry was just translated: show the new text, or offer it for a published entry. */
+    async function showTranslated(state: TranslationStateData) {
+        if (state.status === 'failed') {
+            return;
+        }
+        if (state.status === 'ready') {
+            const waiting = await queryClient.fetchQuery({
+                ...autosaveQuery(state.entry_id),
+                staleTime: 0,
+            });
+            setCopy(waiting);
+            setCopyOffered(waiting !== null);
+        } else if (!isDirty) {
+            await reloadAfterConflict();
+        }
+        // With typing in between, the next save says that the entry changed.
+        toast.success(t('editor.translation.done'));
+    }
+
+    async function translateInto(targets: Locale[]) {
+        if (isDirty && !readOnly) {
+            if (!(await form.trigger())) {
+                return;
+            }
+            // Only saved text is translated, and a published entry is saved by its own button.
+            if (entry?.status === 'published' || entry?.status === 'scheduled') {
+                toast.error(t('editor.translation.saveFirst'));
+                return;
+            }
+        }
+        await withBusy(async () => {
+            const current = isDirty && !readOnly ? await persist('autosave') : entryRef.current;
+            if (current === null) {
+                return;
+            }
+            const next = await translateAutomatically(current.id, targets);
+            queryClient.setQueryData(entryKeys.translations(current.id), next);
+            const known = current.translations.map((item) => item.id);
+            if (next.translations.some((item) => ![current.id, ...known].includes(item.entry_id))) {
+                // A draft was made for a new language: show it, and let the others load it.
+                const fresh = await queryClient.fetchQuery({
+                    ...entryQuery(current.id),
+                    staleTime: 0,
+                });
+                setEntry({ ...(entryRef.current ?? current), translations: fresh.translations });
+                for (const id of known) {
+                    queryClient.removeQueries({ queryKey: entryKeys.entry(id) });
+                }
+            }
+            toast.success(t('editor.translation.started'));
+        });
+    }
+
+    async function markCurrent() {
+        const current = entryRef.current;
+        if (current === null) {
+            return;
+        }
+        await withBusy(async () => {
+            queryClient.setQueryData(
+                entryKeys.translations(current.id),
+                await markTranslationCurrent(current.id),
+            );
+        });
+    }
+
     async function trash() {
         const current = entryRef.current;
         if (current === null) {
@@ -521,6 +603,10 @@ export function EntryEditor({
                 busy={busy || conflict}
                 onLocaleChange={setNewLocale}
                 onTranslate={(target) => void translate(target)}
+                overview={overview}
+                canSetUp={can(user, 'settings.update')}
+                onAutomatic={(targets) => void translateInto(targets)}
+                onMarkCurrent={() => void markCurrent()}
             />
         ) : undefined;
 

@@ -48,6 +48,7 @@ MVP = minimum to replace WordPress for a company site and blog. P1 completes v1.
 | System | One-click updater with migrations | P1 |
 | Localisation | Persian/RTL admin and site, Jalali dates, Persian digits, character normalisation | MVP |
 | Localisation | Multilingual content (per-locale translations, ADR 0020) | P1 |
+| Localisation | Optional automatic translation by an AI service the owner chooses (ADR 0021) | P2 |
 | Search | Site search (MySQL FULLTEXT through Laravel Scout database driver) | P1 |
 | Extensibility | Modules/plugins with hooks, admin menu entries, settings pages | P1 |
 | API | Public headless content API (read-only, versioned) | P2 |

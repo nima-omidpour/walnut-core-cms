@@ -13,6 +13,7 @@ use App\Core\Settings\Groups\ReadingSettings;
 use App\Core\Settings\Groups\ScriptsSettings;
 use App\Core\Settings\Groups\SecuritySettings;
 use App\Core\Settings\Groups\SeoSettings;
+use App\Core\Settings\Groups\TranslationSettings;
 use App\Core\Settings\Policies\SettingsPolicy;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
@@ -31,6 +32,7 @@ final class SettingsServiceProvider extends ServiceProvider
             $registry->register(AppearanceSettings::class);
             $registry->register(GeneralSettings::class);
             $registry->register(LanguageSettings::class);
+            $registry->register(TranslationSettings::class);
             $registry->register(ReadingSettings::class);
             $registry->register(SeoSettings::class);
             $registry->register(MaintenanceSettings::class);

@@ -36,6 +36,7 @@ function row(overrides: Partial<EntrySummaryData>): EntrySummaryData {
         updated_at: '2025-06-01T08:00:00+00:00',
         deleted_at: null,
         abilities: { update: true, publish: true, delete: true },
+        translation_outdated: false,
         ...overrides,
     };
 }

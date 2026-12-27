@@ -23,6 +23,7 @@ import { useSiteLanguages } from '../languages/api';
 import { bulkEntries, type BulkEntryAction } from './api';
 import { ConfirmDialog } from './ConfirmDialog';
 import { EntryStatusBadge } from './EntryStatusBadge';
+import { OutdatedBadge } from './TranslationStatus';
 
 const FILTER_KEYS = ['search', 'status', 'locale'];
 const STATUSES = ['draft', 'pending', 'scheduled', 'published'] as const;
@@ -196,7 +197,12 @@ export function EntryListPage({ type }: { type: EntryType }) {
                     : []),
                 helper.accessor('status', {
                     header: t('entries.list.status'),
-                    cell: ({ row }) => <EntryStatusBadge status={row.original.status} />,
+                    cell: ({ row }) => (
+                        <span className="flex flex-wrap items-center gap-1">
+                            <EntryStatusBadge status={row.original.status} />
+                            {row.original.translation_outdated && <OutdatedBadge />}
+                        </span>
+                    ),
                 }),
                 helper.accessor((row) => row.author?.name ?? '', {
                     id: 'author',

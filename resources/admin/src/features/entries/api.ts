@@ -12,6 +12,7 @@ import type {
     RevisionDetailData,
     SeoMetaData,
     TaxonomyData,
+    TranslationOverviewData,
 } from '../../types/generated';
 import type { EntryType } from '../content-types/api';
 
@@ -35,6 +36,7 @@ const entries = `${API_BASE}/entries`;
 
 export const entryKeys = {
     entry: (id: number) => ['entries', id] as const,
+    translations: (id: number) => ['entries', id, 'translations'] as const,
     autosave: (id: number) => ['entries', id, 'autosave'] as const,
     revisions: (id: number) => ['entries', id, 'revisions'] as const,
     revision: (id: number, revisionId: number) => ['entries', id, 'revisions', revisionId] as const,
@@ -98,6 +100,35 @@ export async function discardAutosave(id: number): Promise<void> {
 export async function createTranslation(id: number, locale: Locale): Promise<EntryData> {
     return (await http.post<ApiItem<EntryData>>(`${entries}/${id}/translations`, { locale })).data
         .data;
+}
+
+/** How the entry's translations stand against the main language (ADR 0021). */
+export const translationsQuery = (id: number) =>
+    queryOptions({
+        queryKey: entryKeys.translations(id),
+        queryFn: async (): Promise<TranslationOverviewData> =>
+            (await http.get<ApiItem<TranslationOverviewData>>(`${entries}/${id}/translations`)).data
+                .data,
+    });
+
+/** Queues the automatic translation from the main language into these languages. */
+export async function translateAutomatically(
+    id: number,
+    locales: Locale[],
+): Promise<TranslationOverviewData> {
+    return (
+        await http.post<ApiItem<TranslationOverviewData>>(
+            `${entries}/${id}/translations/automatic`,
+            { locales },
+        )
+    ).data.data;
+}
+
+/** Says that this translation matches the main language as it is now. */
+export async function markTranslationCurrent(id: number): Promise<TranslationOverviewData> {
+    return (
+        await http.post<ApiItem<TranslationOverviewData>>(`${entries}/${id}/translations/current`)
+    ).data.data;
 }
 
 export type EntryAction = 'publish' | 'unpublish' | 'submit' | 'restore';

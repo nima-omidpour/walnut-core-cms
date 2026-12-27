@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Content\Actions;
 
+use App\Core\Content\Events\TranslationCreated;
 use App\Core\Content\Exceptions\InvalidEntryTransition;
 use App\Core\Content\Models\Entry;
 use App\Core\I18n\Locale;
@@ -65,6 +66,7 @@ final class CreateTranslation
                 'terms' => array_values(array_map('intval', $source->terms()->pluck('terms.id')->all())),
             ]);
             $this->link($copy, $key);
+            TranslationCreated::dispatch($copy, $source);
 
             return $copy;
         });

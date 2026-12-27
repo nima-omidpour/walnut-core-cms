@@ -8,8 +8,8 @@ use App\Core\Security\Exceptions\UnsafeFetch;
 
 /**
  * The one way the app fetches a URL that a user, a plugin or a remote server chose: oEmbed,
- * "import image from URL", the updater, plugin and theme downloads (docs/07 "Server-side
- * fetching", task 2.5). It stops server-side request forgery, where a fetch is pointed at the
+ * "import image from URL", the updater, plugin and theme downloads, the translation service
+ * (docs/07 "Server-side fetching", task 2.5). It stops server-side request forgery, where a fetch is pointed at the
  * server's own network (`https://127.0.0.1`, `169.254.169.254`, a router on 192.168.x.x):
  *
  * - HTTPS on port 443 only, no user name or password in the URL;
@@ -18,7 +18,7 @@ use App\Core\Security\Exceptions\UnsafeFetch;
  *   addresses hidden in IPv6 included); curl then connects to that checked address only
  *   (CURLOPT_RESOLVE), so a second DNS answer cannot swap it ("DNS rebinding");
  * - redirects are followed by hand, at most three, each one checked the same way;
- * - 10-second timeout, a size cap enforced while the body arrives (also after decompression),
+ * - 10-second timeout (a POST may ask for longer), a size cap enforced while the body arrives (also after decompression),
  *   no proxy from the environment, certificates verified.
  *
  * Never fetch the site's own address through this class: loopback is refused on purpose. The
@@ -62,6 +62,21 @@ final class SafeFetcher
 
             $url = $this->follow($url, $location);
         }
+    }
+
+    /**
+     * Sends JSON with POST, checked like get(). A redirect is never followed: the body and the
+     * headers (which may carry a key) go to the address that was asked for and nowhere else.
+     *
+     * @param  array<string, string>  $headers  extra request headers
+     *
+     * @throws UnsafeFetch when the URL is not allowed, the request fails or the answer is too large
+     */
+    public function postJson(string $url, string $json, array $headers = [], int $maxBytes = self::MAX_BYTES, int $timeout = self::TIMEOUT_SECONDS): FetchedResponse
+    {
+        $target = $this->check($url);
+
+        return $this->request($url, $target['host'], $target['ip'], $maxBytes, ['Content-Type' => 'application/json', ...$headers], $json, $timeout);
     }
 
     /**
@@ -175,7 +190,7 @@ final class SafeFetcher
      *
      * @throws UnsafeFetch
      */
-    private function request(string $url, string $host, string $ip, int $maxBytes, array $headers): FetchedResponse
+    private function request(string $url, string $host, string $ip, int $maxBytes, #[\SensitiveParameter] array $headers, ?string $post = null, int $timeout = self::TIMEOUT_SECONDS): FetchedResponse
     {
         if (! function_exists('curl_init')) {
             throw UnsafeFetch::failed($url, 'the PHP curl extension is missing');
@@ -204,7 +219,7 @@ final class SafeFetcher
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_CONNECTTIMEOUT => self::CONNECT_TIMEOUT_SECONDS,
-            CURLOPT_TIMEOUT => self::TIMEOUT_SECONDS,
+            CURLOPT_TIMEOUT => $timeout,
             CURLOPT_ENCODING => '',
             CURLOPT_USERAGENT => 'WalnutCMS/'.config('walnut.version', '1'),
             CURLOPT_HTTPHEADER => $requestHeaders,
@@ -230,6 +245,11 @@ final class SafeFetcher
                 return strlen($chunk);
             },
         ]);
+
+        if ($post !== null) {
+            curl_setopt($handle, CURLOPT_POST, true);
+            curl_setopt($handle, CURLOPT_POSTFIELDS, $post);
+        }
 
         // Pin the checked address. An IP literal needs no lookup (and a colon-separated IPv6
         // host would not fit the "host:port:address" format).

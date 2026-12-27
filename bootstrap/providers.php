@@ -20,6 +20,7 @@ use App\Core\Seo\SeoServiceProvider;
 use App\Core\Settings\SettingsServiceProvider;
 use App\Core\System\SystemServiceProvider;
 use App\Core\Themes\ThemeServiceProvider;
+use App\Core\Translation\TranslationServiceProvider;
 use App\Core\Users\UsersServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\TypeScriptTransformerServiceProvider;
@@ -40,6 +41,7 @@ return [
     AuthServiceProvider::class,
     UsersServiceProvider::class,
     ContentServiceProvider::class,
+    TranslationServiceProvider::class,
     MediaServiceProvider::class,
     NavigationServiceProvider::class,
     PageCacheServiceProvider::class,

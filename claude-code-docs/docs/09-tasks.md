@@ -1,6 +1,6 @@
 # 09 Task list
 
-67 tasks in 5 milestones. Work through them in order within each milestone (**task 0.17 comes before 0.11**). Tick a task in the same commit that completes it.
+68 tasks in 5 milestones. Work through them in order within each milestone (**task 0.17 comes before 0.11**). Tick a task in the same commit that completes it.
 
 ## How to use this list
 1. Pick the next unchecked task.
@@ -35,7 +35,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 | [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 17/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 20/21 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 7/10 |
-| [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 15 | 1 / 8 / 6 | 11/15 |
+| [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 16 | 1 / 8 / 7 | 12/16 |
 | [M4 Platform](#m4-platform-months-6-12-after-v10) | months 6-12, after v1.0 | 4 | 1 / 1 / 2 | 0/4 |
 
 ---
@@ -427,6 +427,11 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - Language switcher
   - Hreflang tags
   - Translated slugs
+
+- [x] **4.6 Automatic translation** · 🟣 _Opus 5.5_ · Effort **H** (asked for by the owner on 2026-12-26, ADR 0021)
+  - Settings for a service that speaks the OpenAI chat format (address, key, model, word lists), off by default, with a connection test
+  - "Needs update" mark on translations whose main-language text changed; numbers, pictures and choices follow by themselves
+  - Translate button for one or all languages: only changed texts, in the queue, never published without a person
 
 ---
 

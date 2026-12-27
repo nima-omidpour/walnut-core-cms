@@ -43,7 +43,7 @@ final class EntryController
 {
     public function index(ListEntriesRequest $request): AnonymousResourceCollection
     {
-        $query = QueryBuilder::for(Entry::query()->with(['author', 'terms.taxonomy']), $request)
+        $query = QueryBuilder::for(Entry::query()->with(['author', 'terms.taxonomy', 'translationState:id,entry_id,outdated']), $request)
             ->allowedFilters(
                 AllowedFilter::callback('search', function (Builder $query, mixed $value): void {
                     // The query builder splits values on commas; a search is one string.

@@ -15,6 +15,13 @@ export const settingsQuery = queryOptions({
         (await http.get<ApiItem<SettingsGroupData[]>>(settings)).data.data,
 });
 
+/** Translates one sentence with the saved settings (ADR 0021). */
+export async function testTranslation(): Promise<{ ok: boolean; message: string }> {
+    return (
+        await http.post<ApiItem<{ ok: boolean; message: string }>>(`${settings}/translation/test`)
+    ).data.data;
+}
+
 /** Saves some values of one group. The scripts group has its own route (password confirmation). */
 export async function saveSettingsGroup(
     group: string,

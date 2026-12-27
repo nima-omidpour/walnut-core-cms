@@ -383,5 +383,20 @@
     "This form cannot take files right now. Please contact us another way.": "این فرم فعلاً فایل نمی‌پذیرد. لطفاً از راه دیگری با ما تماس بگیرید.",
     "This language is not switched on.": "این زبان فعال نیست.",
     "This entry already exists in that language. Look in the trash too.": "این مورد در آن زبان وجود دارد. زباله‌دان را هم ببینید.",
-    "Languages": "زبان‌ها"
+    "Languages": "زبان‌ها",
+    "Automatic translation is not set up. Fill in its settings first.": "ترجمهٔ خودکار تنظیم نشده است. اول تنظیمات آن را کامل کنید.",
+    "The translation service did not accept the key.": "سرویس ترجمه کلید را نپذیرفت.",
+    "The account at the translation service has no credit left.": "اعتبار حساب شما در سرویس ترجمه تمام شده است.",
+    "The translation service does not know this address or model name.": "سرویس ترجمه این آدرس یا نام مدل را نمی‌شناسد.",
+    "The translation service is busy or its limit is reached. Try again later.": "سرویس ترجمه شلوغ است یا سقف استفاده پر شده است. بعداً دوباره امتحان کنید.",
+    "The translation service did not answer. Try again later.": "سرویس ترجمه پاسخ نداد. بعداً دوباره امتحان کنید.",
+    "The translation service gave an answer that could not be used. Try again, or choose another model.": "پاسخ سرویس ترجمه قابل استفاده نبود. دوباره امتحان کنید یا مدل دیگری انتخاب کنید.",
+    "You have unsaved changes of this translation. Open it, save or discard them, then try again.": "تغییر ذخیره‌نشده‌ای در این ترجمه دارید. بازش کنید، آن را ذخیره یا رد کنید و دوباره امتحان کنید.",
+    "The translated text could not be saved. Open the translation and check it.": "متن ترجمه‌شده ذخیره نشد. ترجمه را باز و بررسی کنید.",
+    "Enter the full address of the service, starting with https://.": "آدرس کامل سرویس را وارد کنید که با https:// شروع شود.",
+    "This entry is not a translation.": "این مورد ترجمه نیست.",
+    "This entry is being translated right now.": "این مورد همین حالا در حال ترجمه است.",
+    "Automatic translation starts from the main language, and this entry has no text in it.": "ترجمهٔ خودکار از روی زبان اصلی است و این مورد متنی به زبان اصلی ندارد.",
+    "Automatic translation starts from the main language.": "ترجمهٔ خودکار از روی زبان اصلی است.",
+    "The translation is in the trash. Restore it first.": "ترجمه در زباله‌دان است. اول آن را بازگردانید."
 }

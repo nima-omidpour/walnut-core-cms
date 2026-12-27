@@ -22,6 +22,7 @@ import { useConfirmedRun } from '../auth/password-confirmation';
 import { LANGUAGES_KEY } from '../languages/api';
 import { useMediaPicker } from '../media/MediaPicker';
 import { saveSettingsGroup, SETTINGS_KEY, settingsQuery } from './api';
+import { TranslationTest } from './TranslationTest';
 
 type Draft = Record<string, unknown>;
 
@@ -242,6 +243,8 @@ function SettingsSection({ group }: { group: SettingsGroupData }) {
                 )}
             </form>
 
+            {group.name === 'translation' && <TranslationTest disabled={dirty} />}
+
             {picker.dialog}
         </section>
     );
@@ -411,14 +414,16 @@ function FieldRow({
             />
         );
     } else {
-        // Secret values are never sent back: an empty box keeps the stored value.
+        // Secret values are never sent back: an empty box keeps the stored value, and what is
+        // typed is shown as dots.
         const dir = ['email', 'tel', 'url'].includes(field.widget) ? 'ltr' : undefined;
         control = (
             <Input
                 id={id}
                 type={field.secret ? 'password' : field.widget}
                 dir={dir}
-                value={field.secret ? '' : text}
+                value={field.secret && text === '••••' ? '' : text}
+                autoComplete={field.secret ? 'new-password' : undefined}
                 placeholder={field.secret && value === '••••' ? '••••' : undefined}
                 disabled={disabled}
                 aria-invalid={error !== undefined}

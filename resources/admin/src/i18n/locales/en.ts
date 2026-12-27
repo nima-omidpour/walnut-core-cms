@@ -859,6 +859,22 @@ export const en = {
         restored: 'Revision restored.',
     },
     editor: {
+        translation: {
+            outdated: 'Needs update',
+            running: 'Being translated. This can take a few minutes; you can leave this page.',
+            ready: 'The new translation waits as unsaved changes. Open it, check it and save.',
+            translate: 'Translate automatically',
+            translateIn: 'Translate into {{language}} automatically',
+            translateAll: 'Translate all languages',
+            update: 'Update the translation',
+            markCurrent: 'It is up to date',
+            started: 'The translation has started.',
+            done: 'The translation is ready. Check it before you publish it.',
+            saveFirst: 'Save your changes first. Only saved text is translated.',
+            hint: 'Made from the main language. Nothing is published before you check it.',
+            notSetUp: 'Automatic translation is not set up.',
+            setUp: 'Settings',
+        },
         language: {
             title: 'Language',
             newHint: 'The language cannot change after the first save.',
@@ -1404,7 +1420,19 @@ export const en = {
         discard: 'Discard changes',
         save: 'Save settings',
         noneChosen: 'None',
+        translation: {
+            test: 'Test the connection',
+            testing: 'Testing…',
+            testHint: 'Translates one short sentence with the saved settings.',
+            saveFirst: 'Save the changes first.',
+            works: 'It works:',
+        },
         sections: {
+            translation: {
+                title: 'Automatic translation',
+                description:
+                    'Drafts of translations made by an AI service. Texts of the entry you translate are sent to it.',
+            },
             languages: {
                 title: 'Languages',
                 description:
@@ -1443,6 +1471,16 @@ export const en = {
             },
         },
         fields: {
+            translation: {
+                enabled: 'Use automatic translation',
+                base_url: 'Address of the service',
+                api_key: 'Key',
+                model: 'Model',
+                instructions: 'About the site and its tone',
+                glossary_fa: 'Word list for Persian',
+                glossary_ar: 'Word list for Arabic',
+                glossary_en: 'Word list for English',
+            },
             languages: {
                 fa_enabled: 'Offer the site in Persian too',
                 fa_site_name: 'Site name in Persian',
@@ -1501,6 +1539,20 @@ export const en = {
             },
         },
         hints: {
+            translation: {
+                base_url:
+                    'From the service, for example https://openrouter.ai/api/v1. It must work with the OpenAI format. After changing it, enter the key again.',
+                api_key:
+                    'Stored encrypted and never shown again. Leave empty to keep the stored key.',
+                model: 'The exact name the service gives to the model.',
+                instructions: 'For example: a construction company; formal and clear.',
+                glossary_fa:
+                    'One word or name per line: word = translation. They are always translated this way.',
+                glossary_ar:
+                    'One word or name per line: word = translation. They are always translated this way.',
+                glossary_en:
+                    'One word or name per line: word = translation. They are always translated this way.',
+            },
             languages: {
                 fa_enabled: 'Pages and posts without a translation are not shown in this language.',
                 ar_enabled: 'Pages and posts without a translation are not shown in this language.',

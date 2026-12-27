@@ -40,10 +40,12 @@ final class EntrySummaryData extends Data
         /** Set when the entry is in the trash. */
         public ?string $deleted_at,
         public EntryAbilitiesData $abilities,
+        /** A translation whose main-language entry changed since (ADR 0021). */
+        public bool $translation_outdated = false,
     ) {}
 
     /**
-     * Needs `author` and `terms.taxonomy` loaded.
+     * Needs `author`, `terms.taxonomy` and `translationState` loaded.
      */
     public static function fromModel(Entry $entry, ?User $viewer): self
     {
@@ -65,6 +67,7 @@ final class EntrySummaryData extends Data
             updated_at: $entry->updated_at?->toIso8601String(),
             deleted_at: $entry->deleted_at?->toIso8601String(),
             abilities: EntryAbilitiesData::for($entry, $viewer),
+            translation_outdated: $entry->translationState->outdated ?? false,
         );
     }
 }
