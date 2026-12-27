@@ -401,6 +401,9 @@ export const en = {
         empty: 'No roles found.',
     },
     auth: {
+        backToSite: 'Back to the site',
+        welcome: 'Welcome',
+        showPassword: 'Show the password',
         title: 'Sign in to the admin',
         identifier: 'Email or mobile number',
         password: 'Password',
@@ -1428,6 +1431,11 @@ export const en = {
             works: 'It works:',
         },
         sections: {
+            login: {
+                title: 'Sign-in page',
+                description:
+                    "The look of the admin's sign-in and forgotten-password pages. To see it, open the sign-in page in a private window.",
+            },
             translation: {
                 title: 'Automatic translation',
                 description:
@@ -1471,6 +1479,15 @@ export const en = {
             },
         },
         fields: {
+            login: {
+                logo_media_id: 'Logo',
+                background_media_id: 'Picture beside the form',
+                title: 'Title',
+                text: 'Welcome text',
+                accent_color: 'Main colour',
+                corners: 'Corners',
+                always_dark: 'Always dark',
+            },
             translation: {
                 enabled: 'Use automatic translation',
                 base_url: 'Address of the service',
@@ -1539,6 +1556,17 @@ export const en = {
             },
         },
         hints: {
+            login: {
+                logo_media_id:
+                    'When empty, the logo of the general settings, or else the site name.',
+                background_media_id:
+                    'A large picture, at least 1200 pixels wide. When empty, the main colour shows.',
+                title: 'Shown on the picture. When empty, the site name.',
+                text: "When empty, the site's tagline.",
+                accent_color:
+                    'The colour of the button and the marks. The text on the button adapts to it.',
+                always_dark: 'When off, each user chooses light or dark.',
+            },
             translation: {
                 base_url:
                     'From the service, for example https://openrouter.ai/api/v1. It must work with the OpenAI format. After changing it, enter the key again.',

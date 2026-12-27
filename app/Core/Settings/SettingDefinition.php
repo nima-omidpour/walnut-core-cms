@@ -22,7 +22,7 @@ final readonly class SettingDefinition
         public mixed $default = null,
         public array $rules = [],
         public bool $secret = false,
-        /** How the admin draws the field (text, textarea, email, tel, url, code, media, number, select, switch); null means text or switch by type. */
+        /** How the admin draws the field (text, textarea, email, tel, url, code, color, media, number, select, switch); null means text or switch by type. */
         public ?string $widget = null,
         /** For a `select` widget: returns the choices, read when the admin asks for the group. */
         public ?\Closure $options = null,

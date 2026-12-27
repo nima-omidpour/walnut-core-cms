@@ -6,7 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui/button';
 import { Checkbox } from '../components/ui/checkbox';
 import { Input } from '../components/ui/input';
+import { AuthLayout } from '../features/auth/AuthLayout';
 import { login, passTwoFactorChallenge } from '../features/auth/api';
+import { authLinkClass } from '../features/auth/auth-link';
+import { PasswordInput } from '../features/auth/PasswordInput';
 import { toLatinDigits } from '../lib/digits';
 import type { ApiError } from '../types/api';
 import { useDocumentTitle } from '../lib/use-document-title';
@@ -78,16 +81,13 @@ export default function LoginPage() {
         setError(null);
     }
 
-    useDocumentTitle(challenge ? t('twoFactor.challengeTitle') : t('auth.title'));
-
-    const formClass =
-        'w-full max-w-sm space-y-4 rounded-lg border bg-card p-6 text-card-foreground';
+    const title = challenge ? t('twoFactor.challengeTitle') : t('auth.title');
+    useDocumentTitle(title);
 
     return (
-        <main className="flex min-h-screen items-center justify-center p-6">
+        <AuthLayout title={title}>
             {challenge ? (
-                <form key="code" onSubmit={(event) => void submitCode(event)} className={formClass}>
-                    <h1 className="text-xl font-bold">{t('twoFactor.challengeTitle')}</h1>
+                <form key="code" onSubmit={(event) => void submitCode(event)} className="space-y-5">
                     <p className="text-sm text-muted-foreground">
                         {useRecovery
                             ? t('twoFactor.challengeRecovery')
@@ -122,7 +122,7 @@ export default function LoginPage() {
                             {error}
                         </p>
                     )}
-                    <Button type="submit" disabled={pending} className="w-full">
+                    <Button type="submit" size="lg" disabled={pending} className="w-full">
                         {t('twoFactor.verify')}
                     </Button>
                     <div className="flex flex-wrap justify-between gap-2">
@@ -142,13 +142,13 @@ export default function LoginPage() {
                     </div>
                 </form>
             ) : (
-                <form key="password" onSubmit={(event) => void submit(event)} className={formClass}>
-                    <h1 className="text-xl font-bold">{t('auth.title')}</h1>
+                <form key="password" onSubmit={(event) => void submit(event)} className="space-y-5">
                     <label className="block space-y-1 text-sm">
                         <span>{t('auth.identifier')}</span>
                         <Input
                             name="login"
                             autoComplete="username"
+                            autoFocus
                             required
                             dir="ltr"
                             className="text-start"
@@ -156,31 +156,23 @@ export default function LoginPage() {
                     </label>
                     <label className="block space-y-1 text-sm">
                         <span>{t('auth.password')}</span>
-                        <Input
-                            name="password"
-                            type="password"
-                            autoComplete="current-password"
-                            required
-                            dir="ltr"
-                            className="text-start"
-                        />
+                        <PasswordInput name="password" autoComplete="current-password" required />
                     </label>
                     {error !== null && (
                         <p role="alert" className="text-sm text-destructive">
                             {error}
                         </p>
                     )}
-                    <Button type="submit" disabled={pending} className="w-full">
+                    <Button type="submit" size="lg" disabled={pending} className="w-full">
                         {t('auth.submit')}
                     </Button>
-                    <Link
-                        to="/forgot-password"
-                        className="block text-center text-sm text-primary underline"
-                    >
-                        {t('auth.forgotLink')}
-                    </Link>
+                    <p className="pt-1 text-center">
+                        <Link to="/forgot-password" className={authLinkClass}>
+                            {t('auth.forgotLink')}
+                        </Link>
+                    </p>
                 </form>
             )}
-        </main>
+        </AuthLayout>
     );
 }

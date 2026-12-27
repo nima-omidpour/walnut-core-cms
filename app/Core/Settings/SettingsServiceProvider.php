@@ -8,6 +8,7 @@ use App\Core\Modules\PermissionRegistry;
 use App\Core\Settings\Groups\AppearanceSettings;
 use App\Core\Settings\Groups\GeneralSettings;
 use App\Core\Settings\Groups\LanguageSettings;
+use App\Core\Settings\Groups\LoginSettings;
 use App\Core\Settings\Groups\MaintenanceSettings;
 use App\Core\Settings\Groups\ReadingSettings;
 use App\Core\Settings\Groups\ScriptsSettings;
@@ -35,6 +36,7 @@ final class SettingsServiceProvider extends ServiceProvider
             $registry->register(TranslationSettings::class);
             $registry->register(ReadingSettings::class);
             $registry->register(SeoSettings::class);
+            $registry->register(LoginSettings::class);
             $registry->register(MaintenanceSettings::class);
             $registry->register(SecuritySettings::class);
             $registry->register(ScriptsSettings::class);

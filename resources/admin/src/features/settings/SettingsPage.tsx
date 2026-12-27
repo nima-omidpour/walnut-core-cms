@@ -401,6 +401,31 @@ function FieldRow({
                 </SelectContent>
             </Select>
         );
+    } else if (field.widget === 'color') {
+        control = (
+            <div className="flex flex-wrap items-center gap-2">
+                <input
+                    type="color"
+                    aria-label={label}
+                    value={/^#[0-9a-f]{6}$/i.test(text) ? text : '#0f766e'}
+                    disabled={disabled}
+                    onChange={(event) => onChange(event.target.value)}
+                    className="size-11 cursor-pointer rounded-md border border-input bg-card p-1"
+                />
+                <Input
+                    id={id}
+                    value={text}
+                    dir="ltr"
+                    maxLength={7}
+                    placeholder="#"
+                    disabled={disabled}
+                    className="w-32 font-mono"
+                    aria-invalid={error !== undefined}
+                    aria-describedby={error !== undefined ? errorId : undefined}
+                    onChange={(event) => onChange(event.target.value)}
+                />
+            </div>
+        );
     } else if (field.widget === 'number') {
         control = (
             <NumberInput

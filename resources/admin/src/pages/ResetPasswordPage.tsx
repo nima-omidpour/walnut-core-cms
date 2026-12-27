@@ -2,8 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
+import { AuthLayout } from '../features/auth/AuthLayout';
+import { authLinkClass } from '../features/auth/auth-link';
 import { authErrorMessage, resetPassword } from '../features/auth/api';
+import { PasswordInput } from '../features/auth/PasswordInput';
 import { displayDigits } from '../lib/digits';
 import { useDocumentTitle } from '../lib/use-document-title';
 
@@ -58,21 +60,14 @@ export default function ResetPasswordPage({ token, email }: Props) {
     }
 
     return (
-        <main className="flex min-h-screen items-center justify-center p-6">
-            <form
-                onSubmit={(event) => void submit(event)}
-                className="w-full max-w-sm space-y-4 rounded-lg border bg-card p-6 text-card-foreground"
-            >
-                <h1 className="text-xl font-bold">{t('auth.resetTitle')}</h1>
+        <AuthLayout title={t('auth.resetTitle')}>
+            <form onSubmit={(event) => void submit(event)} className="space-y-5">
                 {linkIsBroken ? (
                     <>
                         <p role="alert" className="text-sm text-destructive">
                             {t('auth.resetBrokenLink')}
                         </p>
-                        <Link
-                            to="/forgot-password"
-                            className="block text-center text-sm text-primary underline"
-                        >
+                        <Link to="/forgot-password" className={authLinkClass}>
                             {t('auth.forgotTitle')}
                         </Link>
                     </>
@@ -87,14 +82,11 @@ export default function ResetPasswordPage({ token, email }: Props) {
                         </p>
                         <label className="block space-y-1 text-sm">
                             <span>{t('auth.resetNewPassword')}</span>
-                            <Input
+                            <PasswordInput
                                 name="password"
-                                type="password"
                                 autoComplete="new-password"
                                 autoFocus
                                 required
-                                dir="ltr"
-                                className="text-start"
                             />
                             <span className="block text-xs text-muted-foreground">
                                 {t('users.passwordHint')}
@@ -102,13 +94,10 @@ export default function ResetPasswordPage({ token, email }: Props) {
                         </label>
                         <label className="block space-y-1 text-sm">
                             <span>{t('auth.resetConfirmPassword')}</span>
-                            <Input
+                            <PasswordInput
                                 name="password_confirmation"
-                                type="password"
                                 autoComplete="new-password"
                                 required
-                                dir="ltr"
-                                className="text-start"
                             />
                         </label>
                         {error !== null && (
@@ -116,15 +105,17 @@ export default function ResetPasswordPage({ token, email }: Props) {
                                 {displayDigits(error, i18n.language)}
                             </p>
                         )}
-                        <Button type="submit" disabled={pending} className="w-full">
+                        <Button type="submit" size="lg" disabled={pending} className="w-full">
                             {t('auth.resetSubmit')}
                         </Button>
                     </>
                 )}
-                <Link to="/login" className="block text-center text-sm text-primary underline">
-                    {t('auth.backToLogin')}
-                </Link>
+                <p className="pt-1 text-center">
+                    <Link to="/login" className={authLinkClass}>
+                        {t('auth.backToLogin')}
+                    </Link>
+                </p>
             </form>
-        </main>
+        </AuthLayout>
     );
 }

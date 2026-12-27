@@ -402,6 +402,9 @@ export const fa = {
         empty: 'نقشی پیدا نشد.',
     },
     auth: {
+        backToSite: 'بازگشت به سایت',
+        welcome: 'خوش‌آمد',
+        showPassword: 'نمایش گذرواژه',
         title: 'ورود به پنل مدیریت',
         identifier: 'ایمیل یا شماره موبایل',
         password: 'گذرواژه',
@@ -1435,6 +1438,11 @@ export const fa = {
             works: 'کار می‌کند:',
         },
         sections: {
+            login: {
+                title: 'صفحهٔ ورود',
+                description:
+                    'ظاهر صفحه‌های ورود و بازیابی گذرواژهٔ پنل. برای دیدن نتیجه، صفحهٔ ورود را در یک پنجرهٔ خصوصی باز کنید.',
+            },
             translation: {
                 title: 'ترجمهٔ خودکار',
                 description:
@@ -1479,6 +1487,15 @@ export const fa = {
             },
         },
         fields: {
+            login: {
+                logo_media_id: 'لوگو',
+                background_media_id: 'عکس کنار فرم',
+                title: 'عنوان',
+                text: 'متن خوش‌آمد',
+                accent_color: 'رنگ اصلی',
+                corners: 'گوشه‌ها',
+                always_dark: 'همیشه تیره',
+            },
             translation: {
                 enabled: 'استفاده از ترجمهٔ خودکار',
                 base_url: 'آدرس سرویس',
@@ -1547,6 +1564,16 @@ export const fa = {
             },
         },
         hints: {
+            login: {
+                logo_media_id:
+                    'خالی باشد، لوگوی بخش عمومی و اگر آن هم نبود نام سایت نشان داده می‌شود.',
+                background_media_id:
+                    'عکس بزرگ، با عرض دست‌کم ۱۲۰۰ پیکسل. خالی باشد، رنگ اصلی دیده می‌شود.',
+                title: 'روی عکس دیده می‌شود. خالی باشد، نام سایت می‌آید.',
+                text: 'خالی باشد، شعار سایت می‌آید.',
+                accent_color: 'رنگ دکمه و نشانه‌ها. رنگ نوشتهٔ دکمه خودش تنظیم می‌شود.',
+                always_dark: 'خاموش باشد، هر کاربر روشن یا تیره را خودش انتخاب می‌کند.',
+            },
             translation: {
                 base_url:
                     'از خود سرویس بگیرید، مانند https://openrouter.ai/api/v1. باید با قالب OpenAI کار کند. اگر آدرس را عوض کنید، کلید را دوباره وارد کنید.',

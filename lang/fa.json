@@ -398,5 +398,7 @@
     "This entry is being translated right now.": "این مورد همین حالا در حال ترجمه است.",
     "Automatic translation starts from the main language, and this entry has no text in it.": "ترجمهٔ خودکار از روی زبان اصلی است و این مورد متنی به زبان اصلی ندارد.",
     "Automatic translation starts from the main language.": "ترجمهٔ خودکار از روی زبان اصلی است.",
-    "The translation is in the trash. Restore it first.": "ترجمه در زباله‌دان است. اول آن را بازگردانید."
+    "The translation is in the trash. Restore it first.": "ترجمه در زباله‌دان است. اول آن را بازگردانید.",
+    "Rounded": "گرد",
+    "Sharp": "تیز"
 }
