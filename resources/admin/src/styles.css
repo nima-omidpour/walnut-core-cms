@@ -247,3 +247,22 @@
 [data-sileo-viewport] [data-sileo-description] {
     text-align: start;
 }
+
+/* Contrast. Sileo draws the message at 50% opacity and uses light state colours made for its dark pill.
+   In the dark theme the pill is light (#f2f2f2), so the message goes near-black and the state colours
+   (title, icon, button) get darker shades that keep at least 4.5:1. In the light theme the pill is dark
+   (#1a1a1a) and only the message needs more opacity. */
+[data-sileo-viewport][data-theme='dark'] {
+    --sileo-state-success: oklch(0.45 0.14 150);
+    --sileo-state-error: oklch(0.5 0.2 27);
+    --sileo-state-warning: oklch(0.48 0.12 75);
+    --sileo-state-info: oklch(0.48 0.13 240);
+    --sileo-state-action: oklch(0.47 0.2 262);
+    --sileo-state-loading: oklch(0.4 0 0);
+}
+:root [data-sileo-viewport][data-theme='dark'] [data-sileo-description] {
+    color: rgb(0 0 0 / 0.82);
+}
+:root [data-sileo-viewport][data-theme='light'] [data-sileo-description] {
+    color: rgb(255 255 255 / 0.85);
+}
