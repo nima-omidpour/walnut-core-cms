@@ -27,6 +27,9 @@ final class EntryRules
             'content' => ['nullable', 'list', 'max:2000'],
             ...ItemRules::upTo($input['content'] ?? null, 2000, ['content.*' => ['array']]),
             'fields' => ['nullable', 'array', 'max:200'],
+            // The type's own fields, checked by PrepareEntryFields. Without a rule for them Laravel
+            // keeps only the key named below and drops the others without a word.
+            ...ItemRules::upTo($input['fields'] ?? null, 200, ['fields.*' => ['nullable']]),
             // The featured image: a media id, picked in the editor (the media library, task 1.11).
             'fields.featured_image' => ['nullable', 'integer', 'min:1'],
             'excerpt' => ['nullable', 'string', 'max:1000'],
