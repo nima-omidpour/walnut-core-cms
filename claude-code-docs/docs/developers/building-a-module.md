@@ -117,6 +117,18 @@ ContentField::list('seats', 'Seats', [
 - `numbering` adds an "Add many" button: rows 2 to 8 with 4 seats each become 201 to 804.
 - A list holds 50 rows unless `max` says otherwise, 1000 at most.
 
+A type with many fields should put them in **groups** (ADR 0023). Each group is a section in the middle of the editor, above the text; without groups every field is in the narrow side panel:
+
+```php
+groups: [
+    new ContentFieldGroup('Event', ['starts_on', 'state']),
+    new ContentFieldGroup('Place', ['venue', 'address']),
+],
+```
+
+- Groups and their fields are shown in the order you give. A field can be in one group only; one in no group stays in the side panel.
+- Groups only change the editor. Values are stored, checked and sent as before.
+
 ### A block
 
 See [Build a block](building-a-block.md).

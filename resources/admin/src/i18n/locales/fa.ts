@@ -914,6 +914,8 @@ export const fa = {
         showPanel: 'نمایش پنل کناری',
         panel: 'تنظیمات نوشته',
         content: 'محتوا',
+        text: 'متن صفحه',
+        textHint: 'معرفی و بخش‌های دیگر صفحه، مانند گالری تصاویر، را اینجا با بلوک‌ها بسازید.',
         title: 'عنوان',
         titlePlaceholder: 'عنوان را بنویسید',
         stats: '{{words}} واژه · {{minutes}} دقیقه خواندن',

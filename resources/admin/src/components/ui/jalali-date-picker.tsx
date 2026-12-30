@@ -93,7 +93,7 @@ export function JalaliDatePicker({
                 aria-label={ariaLabel}
                 disabled={disabled}
                 dir="ltr"
-                className="text-start"
+                className="min-w-0 text-start"
                 placeholder={displayDigits('1404/01/01', lang)}
                 inputMode="numeric"
                 value={draft ?? shown(current)}
@@ -119,6 +119,7 @@ export function JalaliDatePicker({
                     <Button
                         variant="outline"
                         size="icon"
+                        className="shrink-0"
                         disabled={disabled}
                         aria-label={t('datePicker.open')}
                     >

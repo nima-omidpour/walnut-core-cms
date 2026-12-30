@@ -1,0 +1,346 @@
+import { FileText, ImageIcon, X } from 'lucide-react';
+import { Controller, useFormContext } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { FormField } from '../../components/form/FormField';
+import { Button } from '../../components/ui/button';
+import { Checkbox } from '../../components/ui/checkbox';
+import { Input } from '../../components/ui/input';
+import { JalaliDatePicker } from '../../components/ui/jalali-date-picker';
+import { NumberInput } from '../../components/ui/number-input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '../../components/ui/select';
+import { displayDigits } from '../../lib/digits';
+import type { ContentFieldData } from '../../types/generated';
+import type { MediaSource } from '../blocks/context';
+import { dayToInstant, instantToDay } from './day';
+import { NONE, textareaClass } from './field-control';
+import type { EntryFormValues } from './form';
+import { useRowOptions } from './use-row-options';
+
+/**
+ * One field the content type declares (task 3.2), bound to `fields.<name>`. The server checks
+ * every value and requires the required ones when the entry is published or scheduled.
+ */
+export function CustomField({
+    field,
+    fields,
+    media,
+    readOnly,
+}: {
+    field: ContentFieldData;
+    /** Every field of the content type, for the lists that references choose from. */
+    fields: readonly ContentFieldData[];
+    media: MediaSource | null;
+    readOnly: boolean;
+}) {
+    const { t } = useTranslation();
+    const name = `fields.${field.name}` as const;
+    const common = {
+        name,
+        label: field.label,
+        required: field.required,
+        description: field.help ?? undefined,
+    };
+
+    switch (field.type) {
+        case 'textarea':
+            return (
+                <FormField {...common}>
+                    {({ value, ...rest }) => (
+                        <textarea
+                            {...rest}
+                            rows={4}
+                            dir="auto"
+                            maxLength={field.max ?? undefined}
+                            disabled={readOnly}
+                            className={textareaClass}
+                            value={typeof value === 'string' ? value : ''}
+                        />
+                    )}
+                </FormField>
+            );
+        case 'number':
+            return (
+                <FormField {...common}>
+                    {({ value, onChange, onBlur, id, ...aria }) => (
+                        <NumberInput
+                            id={id}
+                            onBlur={onBlur}
+                            allowDecimal={field.decimals}
+                            disabled={readOnly}
+                            value={
+                                typeof value === 'number'
+                                    ? String(value)
+                                    : typeof value === 'string'
+                                      ? value
+                                      : ''
+                            }
+                            onValueChange={onChange}
+                            aria-invalid={aria['aria-invalid']}
+                            aria-describedby={aria['aria-describedby']}
+                        />
+                    )}
+                </FormField>
+            );
+        case 'boolean':
+            return (
+                <FormField {...common}>
+                    {({ value, onChange, onBlur, name: inputName, id, ...aria }) => (
+                        <Checkbox
+                            id={id}
+                            name={inputName}
+                            onBlur={onBlur}
+                            disabled={readOnly}
+                            checked={value === true}
+                            onChange={(event) => onChange(event.target.checked)}
+                            aria-invalid={aria['aria-invalid']}
+                            aria-describedby={aria['aria-describedby']}
+                        />
+                    )}
+                </FormField>
+            );
+        case 'select':
+            return (
+                <FormField {...common}>
+                    {({ value, onChange, onBlur, name: inputName, id, ...aria }) => (
+                        <Select
+                            name={inputName}
+                            disabled={readOnly}
+                            value={typeof value === 'string' && value !== '' ? value : NONE}
+                            onValueChange={(next) => onChange(next === NONE ? null : next)}
+                        >
+                            <SelectTrigger
+                                id={id}
+                                onBlur={onBlur}
+                                aria-invalid={aria['aria-invalid']}
+                                aria-describedby={aria['aria-describedby']}
+                            >
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value={NONE}>{t('editor.sidebar.noValue')}</SelectItem>
+                                {(field.options ?? []).map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    )}
+                </FormField>
+            );
+        case 'reference':
+            return <ReferenceField field={field} fields={fields} readOnly={readOnly} />;
+        case 'date':
+            return (
+                <FormField {...common}>
+                    {({ value, onChange, id }) => (
+                        <JalaliDatePicker
+                            id={id}
+                            aria-label={field.label}
+                            value={dayToInstant(value)}
+                            onChange={(next) => onChange(instantToDay(next))}
+                        />
+                    )}
+                </FormField>
+            );
+        case 'media':
+            return (
+                <div className="space-y-2">
+                    <span className="block text-sm font-medium">
+                        {field.label}
+                        {field.required && (
+                            <span aria-hidden="true" className="ms-1 text-destructive">
+                                *
+                            </span>
+                        )}
+                    </span>
+                    <ImageIdField
+                        name={name}
+                        media={media}
+                        readOnly={readOnly}
+                        anyFile
+                        chooseLabel={t('media.upload.choose')}
+                        removeLabel={t('editor.rows.removeMedia', { field: field.label })}
+                    />
+                    {field.help !== null && (
+                        <p className="text-xs text-muted-foreground">{field.help}</p>
+                    )}
+                </div>
+            );
+        default:
+            // text and url
+            return (
+                <FormField {...common}>
+                    {({ value, ...rest }) => (
+                        <Input
+                            {...rest}
+                            dir={field.type === 'url' ? 'ltr' : 'auto'}
+                            inputMode={field.type === 'url' ? 'url' : undefined}
+                            placeholder={field.type === 'url' ? 'https://' : undefined}
+                            maxLength={field.max ?? undefined}
+                            disabled={readOnly}
+                            value={typeof value === 'string' ? value : ''}
+                        />
+                    )}
+                </FormField>
+            );
+    }
+}
+
+/** A choice among the rows of one of the entry's lists (ADR 0022). */
+function ReferenceField({
+    field,
+    fields,
+    readOnly,
+}: {
+    field: ContentFieldData;
+    fields: readonly ContentFieldData[];
+    readOnly: boolean;
+}) {
+    const { t } = useTranslation();
+    const choices = useRowOptions([field], fields)[field.of ?? ''] ?? [];
+
+    return (
+        <FormField
+            name={`fields.${field.name}`}
+            label={field.label}
+            required={field.required}
+            description={field.help ?? undefined}
+        >
+            {({ value, onChange, onBlur, name, id, ...aria }) => (
+                <Select
+                    name={name}
+                    disabled={readOnly}
+                    value={choices.some((choice) => choice.value === value) ? String(value) : NONE}
+                    onValueChange={(next) => onChange(next === NONE ? null : next)}
+                >
+                    <SelectTrigger
+                        id={id}
+                        onBlur={onBlur}
+                        aria-invalid={aria['aria-invalid']}
+                        aria-describedby={aria['aria-describedby']}
+                    >
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value={NONE}>{t('editor.sidebar.noValue')}</SelectItem>
+                        {choices.map((choice) => (
+                            <SelectItem key={choice.value} value={choice.value}>
+                                {choice.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            )}
+        </FormField>
+    );
+}
+
+/**
+ * An image kept as a media id: the featured image (`fields.featured_image`), an image field of
+ * the content type (`fields.<name>`) or the social sharing image (`seo.og_image_id`). Choosing one needs the media library; without access to it
+ * the button says it is not available.
+ */
+export function ImageIdField({
+    name,
+    media,
+    readOnly,
+    anyFile = false,
+    chooseLabel,
+    removeLabel,
+}: {
+    name: 'featured_image' | 'seo.og_image_id' | `fields.${string}`;
+    media: MediaSource | null;
+    readOnly: boolean;
+    /** Not only pictures: the field may hold a PDF, for example. */
+    anyFile?: boolean;
+    chooseLabel: string;
+    removeLabel: string;
+}) {
+    const { t, i18n } = useTranslation();
+    const { control } = useFormContext<EntryFormValues>();
+
+    return (
+        <Controller
+            control={control}
+            name={name}
+            render={({ field }) => {
+                const raw: unknown = field.value;
+                const id = typeof raw === 'number' && Number.isInteger(raw) && raw > 0 ? raw : null;
+                const thumbnail = id === null ? null : (media?.thumbnail?.(id) ?? null);
+                const fileName = id === null ? null : (media?.fileName?.(id) ?? null);
+                const choose = async () => {
+                    if (media === null) {
+                        return;
+                    }
+                    const [item] = await media.pick({ multiple: false, anyFile });
+                    if (item !== undefined) {
+                        field.onChange(item.id);
+                    }
+                };
+
+                if (id !== null) {
+                    return (
+                        <div className="flex items-center gap-3">
+                            {thumbnail !== null ? (
+                                <img
+                                    src={thumbnail}
+                                    alt=""
+                                    className="size-16 rounded-md border object-cover"
+                                />
+                            ) : (
+                                <span className="flex size-16 items-center justify-center rounded-md border bg-muted text-xs text-muted-foreground">
+                                    {fileName === null ? (
+                                        displayDigits(`#${id}`, i18n.language)
+                                    ) : (
+                                        <FileText className="size-5" aria-hidden="true" />
+                                    )}
+                                </span>
+                            )}
+                            {thumbnail === null && fileName !== null && (
+                                <span className="min-w-0 flex-1 truncate text-sm" dir="ltr">
+                                    {fileName}
+                                </span>
+                            )}
+                            {!readOnly && (
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={removeLabel}
+                                    onClick={() => field.onChange(null)}
+                                >
+                                    <X className="size-4" aria-hidden="true" />
+                                </Button>
+                            )}
+                        </div>
+                    );
+                }
+
+                return (
+                    <div className="space-y-2">
+                        <Button
+                            variant="outline"
+                            className="w-full"
+                            disabled={media === null || readOnly}
+                            onClick={() => void choose()}
+                        >
+                            <ImageIcon className="size-4" aria-hidden="true" />
+                            {chooseLabel}
+                        </Button>
+                        {media === null && (
+                            <p className="text-xs text-muted-foreground">
+                                {t('blocks.media.unavailable')}
+                            </p>
+                        )}
+                    </div>
+                );
+            }}
+        />
+    );
+}

@@ -907,6 +907,9 @@ export const en = {
         showPanel: 'Show side panel',
         panel: 'Entry settings',
         content: 'Content',
+        text: 'Page text',
+        textHint:
+            'Write the introduction and the other parts of the page, such as a gallery, with blocks.',
         title: 'Title',
         titlePlaceholder: 'Add a title',
         stats: '{{words}} words · {{minutes}} min read',

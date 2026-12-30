@@ -94,6 +94,7 @@ import {
     toEntryInput,
     type EntryFormValues,
 } from './form';
+import { FieldGroups } from './FieldGroups';
 import { PublishDialog, publishPlan } from './PublishDialog';
 import { RevisionsDialog } from './RevisionsDialog';
 import { readingMinutes, wordCount } from './text-stats';
@@ -364,23 +365,31 @@ export function EntryEditor({
      * shows its own message; `otherwise` is said when no field on the screen does.
      */
     function showFirstError(otherwise: string) {
-        if (wide) {
-            setSidebarOpen(true);
-        } else if (form.getValues('title').trim() !== '') {
-            setSheetOpen(true);
-        }
-        // Once the dialog is closed, the panel is open and the messages are drawn.
-        window.setTimeout(() => {
+        const goToFirst = () => {
             const field = document.querySelector<HTMLElement>(
                 '[aria-invalid="true"], [data-invalid="true"]',
             );
-            if (field === null) {
-                setSheetOpen(false);
-                toast.error(otherwise);
+            field?.scrollIntoView({ block: 'center' });
+            field?.focus({ preventScroll: true });
+            return field !== null;
+        };
+        // Once the dialog is closed and the messages are drawn.
+        window.setTimeout(() => {
+            if (goToFirst()) {
                 return;
             }
-            field.scrollIntoView({ block: 'center' });
-            field.focus({ preventScroll: true });
+            // Nothing in the middle of the screen, so the problem is in the panel.
+            if (wide) {
+                setSidebarOpen(true);
+            } else {
+                setSheetOpen(true);
+            }
+            window.setTimeout(() => {
+                if (!goToFirst()) {
+                    setSheetOpen(false);
+                    toast.error(otherwise);
+                }
+            }, 200);
         }, 200);
     }
 
@@ -797,6 +806,23 @@ export function EntryEditor({
                         >
                             <legend className="sr-only">{t('editor.content')}</legend>
                             <TitleField />
+                            {contentType.groups.length > 0 && (
+                                <>
+                                    <FieldGroups
+                                        contentType={contentType}
+                                        media={media}
+                                        readOnly={readOnly}
+                                    />
+                                    <div lang={lang} dir={i18n.dir()} className="pt-2">
+                                        <h2 className="text-base font-semibold">
+                                            {t('editor.text')}
+                                        </h2>
+                                        <p className="text-sm text-muted-foreground">
+                                            {t('editor.textHint')}
+                                        </p>
+                                    </div>
+                                </>
+                            )}
                             {entry === null &&
                                 (content as BlockNode[]).length === 0 &&
                                 (templates.data?.length ?? 0) > 0 && (

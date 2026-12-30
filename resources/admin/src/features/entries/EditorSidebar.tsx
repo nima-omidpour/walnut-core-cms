@@ -1,4 +1,4 @@
-import { FileText, ImageIcon, Trash2, X } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -15,12 +15,10 @@ import {
     SelectValue,
 } from '../../components/ui/select';
 import { displayDigits, formatNumber } from '../../lib/digits';
-import { NumberInput } from '../../components/ui/number-input';
 import { atTimeOfDay, formatDate, timeOfDay } from '../../lib/jalali';
 import { isHttpUrl } from '../../lib/safe-url';
 import { siteName } from '../../lib/site';
 import type {
-    ContentFieldData,
     ContentTypeData,
     EntryData,
     Locale,
@@ -29,15 +27,12 @@ import type {
 } from '../../types/generated';
 import type { MediaSource } from '../blocks/context';
 import { allowsTaxonomy, type EntryType } from '../content-types/api';
-import { dayToInstant, instantToDay } from './day';
+import { CustomField, ImageIdField } from './CustomField';
 import { EntryStatusBadge } from './EntryStatusBadge';
+import { NONE, textareaClass } from './field-control';
 import { DEFAULT_ROBOTS, ROBOTS, type EntryFormValues } from './form';
 import { ListField } from './ListField';
-import { useRowOptions } from './use-row-options';
 import { publicPath } from './public-path';
-
-const textareaClass =
-    'w-full rounded-lg border border-input bg-card px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
@@ -50,8 +45,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 /**
  * The editor's side panel (docs/05): publish (status and the Jalali date and time in Tehran),
- * URL slug with the full address, the content type's own fields and template (task 3.2), the
- * taxonomies the type uses, featured image, search engines and sharing (Google preview and SEO
+ * URL slug with the full address, the content type's own fields that are in no group (ADR 0023)
+ * and its template (task 3.2), the taxonomies the type uses, featured image, search engines and sharing (Google preview and SEO
  * fields), and "move to trash". Every field is bound to the editor form.
  */
 export function EditorSidebar({
@@ -83,8 +78,10 @@ export function EditorSidebar({
     const status = entry?.status ?? 'new';
     const dateEditable = canPublish && !readOnly && status !== 'published';
     const type = contentType.name;
-    const lists = contentType.fields.filter((field) => field.type === 'list');
-    const details = contentType.fields.filter((field) => field.type !== 'list');
+    const grouped = new Set(contentType.groups.flatMap((group) => group.fields));
+    const own = contentType.fields.filter((field) => !grouped.has(field.name));
+    const lists = own.filter((field) => field.type === 'list');
+    const details = own.filter((field) => field.type !== 'list');
 
     return (
         <div className="divide-y-0">
@@ -375,229 +372,6 @@ function TermPicker({ taxonomy, readOnly }: { taxonomy: TaxonomyData; readOnly: 
     );
 }
 
-/** The select's value for "none"; Radix selects cannot hold an empty string. */
-const NONE = '__none';
-
-/**
- * One field the content type declares (task 3.2), bound to `fields.<name>`. The server checks
- * every value and requires the required ones when the entry is published or scheduled.
- */
-function CustomField({
-    field,
-    fields,
-    media,
-    readOnly,
-}: {
-    field: ContentFieldData;
-    /** Every field of the content type, for the lists that references choose from. */
-    fields: readonly ContentFieldData[];
-    media: MediaSource | null;
-    readOnly: boolean;
-}) {
-    const { t } = useTranslation();
-    const name = `fields.${field.name}` as const;
-    const common = {
-        name,
-        label: field.label,
-        required: field.required,
-        description: field.help ?? undefined,
-    };
-
-    switch (field.type) {
-        case 'textarea':
-            return (
-                <FormField {...common}>
-                    {({ value, ...rest }) => (
-                        <textarea
-                            {...rest}
-                            rows={4}
-                            dir="auto"
-                            maxLength={field.max ?? undefined}
-                            disabled={readOnly}
-                            className={textareaClass}
-                            value={typeof value === 'string' ? value : ''}
-                        />
-                    )}
-                </FormField>
-            );
-        case 'number':
-            return (
-                <FormField {...common}>
-                    {({ value, onChange, onBlur, id, ...aria }) => (
-                        <NumberInput
-                            id={id}
-                            onBlur={onBlur}
-                            allowDecimal={field.decimals}
-                            disabled={readOnly}
-                            value={
-                                typeof value === 'number'
-                                    ? String(value)
-                                    : typeof value === 'string'
-                                      ? value
-                                      : ''
-                            }
-                            onValueChange={onChange}
-                            aria-invalid={aria['aria-invalid']}
-                            aria-describedby={aria['aria-describedby']}
-                        />
-                    )}
-                </FormField>
-            );
-        case 'boolean':
-            return (
-                <FormField {...common}>
-                    {({ value, onChange, onBlur, name: inputName, id, ...aria }) => (
-                        <Checkbox
-                            id={id}
-                            name={inputName}
-                            onBlur={onBlur}
-                            disabled={readOnly}
-                            checked={value === true}
-                            onChange={(event) => onChange(event.target.checked)}
-                            aria-invalid={aria['aria-invalid']}
-                            aria-describedby={aria['aria-describedby']}
-                        />
-                    )}
-                </FormField>
-            );
-        case 'select':
-            return (
-                <FormField {...common}>
-                    {({ value, onChange, onBlur, name: inputName, id, ...aria }) => (
-                        <Select
-                            name={inputName}
-                            disabled={readOnly}
-                            value={typeof value === 'string' && value !== '' ? value : NONE}
-                            onValueChange={(next) => onChange(next === NONE ? null : next)}
-                        >
-                            <SelectTrigger
-                                id={id}
-                                onBlur={onBlur}
-                                aria-invalid={aria['aria-invalid']}
-                                aria-describedby={aria['aria-describedby']}
-                            >
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value={NONE}>{t('editor.sidebar.noValue')}</SelectItem>
-                                {(field.options ?? []).map((option) => (
-                                    <SelectItem key={option.value} value={option.value}>
-                                        {option.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    )}
-                </FormField>
-            );
-        case 'reference':
-            return <ReferenceField field={field} fields={fields} readOnly={readOnly} />;
-        case 'date':
-            return (
-                <FormField {...common}>
-                    {({ value, onChange, id }) => (
-                        <JalaliDatePicker
-                            id={id}
-                            aria-label={field.label}
-                            value={dayToInstant(value)}
-                            onChange={(next) => onChange(instantToDay(next))}
-                        />
-                    )}
-                </FormField>
-            );
-        case 'media':
-            return (
-                <div className="space-y-2">
-                    <span className="block text-sm font-medium">
-                        {field.label}
-                        {field.required && (
-                            <span aria-hidden="true" className="ms-1 text-destructive">
-                                *
-                            </span>
-                        )}
-                    </span>
-                    <ImageIdField
-                        name={name}
-                        media={media}
-                        readOnly={readOnly}
-                        anyFile
-                        chooseLabel={t('media.upload.choose')}
-                        removeLabel={t('editor.rows.removeMedia', { field: field.label })}
-                    />
-                    {field.help !== null && (
-                        <p className="text-xs text-muted-foreground">{field.help}</p>
-                    )}
-                </div>
-            );
-        default:
-            // text and url
-            return (
-                <FormField {...common}>
-                    {({ value, ...rest }) => (
-                        <Input
-                            {...rest}
-                            dir={field.type === 'url' ? 'ltr' : 'auto'}
-                            inputMode={field.type === 'url' ? 'url' : undefined}
-                            placeholder={field.type === 'url' ? 'https://' : undefined}
-                            maxLength={field.max ?? undefined}
-                            disabled={readOnly}
-                            value={typeof value === 'string' ? value : ''}
-                        />
-                    )}
-                </FormField>
-            );
-    }
-}
-
-/** A choice among the rows of one of the entry's lists (ADR 0022). */
-function ReferenceField({
-    field,
-    fields,
-    readOnly,
-}: {
-    field: ContentFieldData;
-    fields: readonly ContentFieldData[];
-    readOnly: boolean;
-}) {
-    const { t } = useTranslation();
-    const choices = useRowOptions([field], fields)[field.of ?? ''] ?? [];
-
-    return (
-        <FormField
-            name={`fields.${field.name}`}
-            label={field.label}
-            required={field.required}
-            description={field.help ?? undefined}
-        >
-            {({ value, onChange, onBlur, name, id, ...aria }) => (
-                <Select
-                    name={name}
-                    disabled={readOnly}
-                    value={choices.some((choice) => choice.value === value) ? String(value) : NONE}
-                    onValueChange={(next) => onChange(next === NONE ? null : next)}
-                >
-                    <SelectTrigger
-                        id={id}
-                        onBlur={onBlur}
-                        aria-invalid={aria['aria-invalid']}
-                        aria-describedby={aria['aria-describedby']}
-                    >
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value={NONE}>{t('editor.sidebar.noValue')}</SelectItem>
-                        {choices.map((choice) => (
-                            <SelectItem key={choice.value} value={choice.value}>
-                                {choice.label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            )}
-        </FormField>
-    );
-}
-
 /** The theme template, from the ones the content type offers; "default" stores none. */
 function TemplateField({
     templates,
@@ -635,109 +409,6 @@ function TemplateField({
                 </Select>
             )}
         </FormField>
-    );
-}
-
-/**
- * An image kept as a media id: the featured image (`fields.featured_image`), an image field of
- * the content type (`fields.<name>`) or the social sharing image (`seo.og_image_id`). Choosing one needs the media library; without access to it
- * the button says it is not available.
- */
-function ImageIdField({
-    name,
-    media,
-    readOnly,
-    anyFile = false,
-    chooseLabel,
-    removeLabel,
-}: {
-    name: 'featured_image' | 'seo.og_image_id' | `fields.${string}`;
-    media: MediaSource | null;
-    readOnly: boolean;
-    /** Not only pictures: the field may hold a PDF, for example. */
-    anyFile?: boolean;
-    chooseLabel: string;
-    removeLabel: string;
-}) {
-    const { t, i18n } = useTranslation();
-    const { control } = useFormContext<EntryFormValues>();
-
-    return (
-        <Controller
-            control={control}
-            name={name}
-            render={({ field }) => {
-                const raw: unknown = field.value;
-                const id = typeof raw === 'number' && Number.isInteger(raw) && raw > 0 ? raw : null;
-                const thumbnail = id === null ? null : (media?.thumbnail?.(id) ?? null);
-                const fileName = id === null ? null : (media?.fileName?.(id) ?? null);
-                const choose = async () => {
-                    if (media === null) {
-                        return;
-                    }
-                    const [item] = await media.pick({ multiple: false, anyFile });
-                    if (item !== undefined) {
-                        field.onChange(item.id);
-                    }
-                };
-
-                if (id !== null) {
-                    return (
-                        <div className="flex items-center gap-3">
-                            {thumbnail !== null ? (
-                                <img
-                                    src={thumbnail}
-                                    alt=""
-                                    className="size-16 rounded-md border object-cover"
-                                />
-                            ) : (
-                                <span className="flex size-16 items-center justify-center rounded-md border bg-muted text-xs text-muted-foreground">
-                                    {fileName === null ? (
-                                        displayDigits(`#${id}`, i18n.language)
-                                    ) : (
-                                        <FileText className="size-5" aria-hidden="true" />
-                                    )}
-                                </span>
-                            )}
-                            {thumbnail === null && fileName !== null && (
-                                <span className="min-w-0 flex-1 truncate text-sm" dir="ltr">
-                                    {fileName}
-                                </span>
-                            )}
-                            {!readOnly && (
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    aria-label={removeLabel}
-                                    onClick={() => field.onChange(null)}
-                                >
-                                    <X className="size-4" aria-hidden="true" />
-                                </Button>
-                            )}
-                        </div>
-                    );
-                }
-
-                return (
-                    <div className="space-y-2">
-                        <Button
-                            variant="outline"
-                            className="w-full"
-                            disabled={media === null || readOnly}
-                            onClick={() => void choose()}
-                        >
-                            <ImageIcon className="size-4" aria-hidden="true" />
-                            {chooseLabel}
-                        </Button>
-                        {media === null && (
-                            <p className="text-xs text-muted-foreground">
-                                {t('blocks.media.unavailable')}
-                            </p>
-                        )}
-                    </div>
-                );
-            }}
-        />
     );
 }
 

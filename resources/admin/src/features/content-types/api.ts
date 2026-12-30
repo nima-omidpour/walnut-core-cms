@@ -56,6 +56,7 @@ export const BUILT_IN_TYPES: Record<'page' | 'post', ContentTypeData> = {
         fields: [],
         taxonomies: [ANY_TAXONOMY],
         templates: [],
+        groups: [],
     },
     post: {
         name: 'post',
@@ -72,6 +73,7 @@ export const BUILT_IN_TYPES: Record<'page' | 'post', ContentTypeData> = {
         fields: [],
         taxonomies: [ANY_TAXONOMY],
         templates: [],
+        groups: [],
     },
 };
 

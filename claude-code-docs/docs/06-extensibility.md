@@ -34,6 +34,7 @@ $this->app->make(ContentTypeRegistry::class)->register(new ContentType(
 - Entries live at `/{prefix}/{slug}`, the archive at `/{prefix}` (`archive: false` turns it off). The prefix may not be a reserved word or another type's prefix; a page cannot take it as its slug.
 - Field types (`ContentField::text`, `textarea`, `number`, `boolean`, `select`, `url`, `date`, `media`, `list`, `reference`). Values are stored in `entries.fields`, checked by `PrepareEntryFields`; required fields only block publishing and scheduling.
 - **Lists (ADR 0022):** `ContentField::list()` holds rows with fields of their own, edited as a table; `ContentField::reference()` chooses a row by its `id`. They are not in the view's `$fields`: read them from `$entry->fields`. See [Build a module](developers/building-a-module.md).
+- **Groups (ADR 0023):** `groups: [new ContentFieldGroup('Place', ['venue', 'address'])]` shows those fields as a section in the middle of the editor; fields in no group stay in its side panel.
 - Taxonomies are rows: create them in a module migration (`insertOrIgnore` on `taxonomies` by `key`). A taxonomy a custom type lists is only offered to that type; pages and posts use the rest.
 - Labels are source strings passed through `__()`; ship a `lang/fa.json` and call `loadJsonTranslationsFrom()` in `boot()`.
 - Icons: a lucide name from the admin's list (`features/content-types/api.ts`); others show a generic icon.

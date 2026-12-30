@@ -83,6 +83,10 @@ fields: ContentFieldData[] | null,
 of: string | null,
 numbering: ListNumberingData | null,
 };
+export type ContentFieldGroupData = {
+label: string,
+fields: string[],
+};
 export type ContentFieldType = 'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'url' | 'date' | 'media' | 'list' | 'reference';
 export type ContentOptionData = {
 value: string,
@@ -103,6 +107,7 @@ icon: string,
 fields: ContentFieldData[],
 taxonomies: string[],
 templates: ContentOptionData[],
+groups: ContentFieldGroupData[],
 };
 export type CurrentUserData = {
 id: number,

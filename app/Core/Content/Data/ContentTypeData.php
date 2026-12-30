@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Content\Data;
 
 use App\Core\Content\Types\ContentField;
+use App\Core\Content\Types\ContentFieldGroup;
 use App\Core\Content\Types\ContentType;
 use App\Core\Content\Types\ContentTypeRegistry;
 use Spatie\LaravelData\Data;
@@ -21,6 +22,7 @@ final class ContentTypeData extends Data
      * @param  list<ContentFieldData>  $fields
      * @param  list<string>  $taxonomies  keys of the taxonomies its entries may use
      * @param  list<ContentOptionData>  $templates  theme templates the editor offers; empty: none to choose
+     * @param  list<ContentFieldGroupData>  $groups  fields shown in the middle of the editor; the rest are in its side panel
      */
     public function __construct(
         public string $name,
@@ -39,6 +41,7 @@ final class ContentTypeData extends Data
         public array $fields,
         public array $taxonomies,
         public array $templates,
+        public array $groups,
     ) {}
 
     /**
@@ -66,6 +69,7 @@ final class ContentTypeData extends Data
             fields: array_map(fn (ContentField $field): ContentFieldData => ContentFieldData::fromField($field), $type->fields),
             taxonomies: array_values(array_filter($taxonomyKeys, fn (string $key): bool => $types->allowsTaxonomy($type, $key))),
             templates: $templates,
+            groups: array_map(fn (ContentFieldGroup $group): ContentFieldGroupData => new ContentFieldGroupData(__($group->label), $group->fields), $type->groups),
         );
     }
 }

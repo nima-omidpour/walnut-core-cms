@@ -40,6 +40,7 @@ final readonly class ContentType
      * @param  list<ContentField>  $fields
      * @param  list<string>|null  $taxonomies  taxonomy keys its entries may use; null: every taxonomy no custom type declares (category, tag and those made in the admin)
      * @param  array<string, string>  $templates  theme templates the editor offers (`templates/<name>.blade.php`) => label
+     * @param  list<ContentFieldGroup>  $groups  fields shown in the middle of the editor; the rest stay in its side panel
      */
     public function __construct(
         public string $name,
@@ -64,6 +65,7 @@ final readonly class ContentType
         public bool $searchable = true,
         /** A lucide icon name for the admin menu (`Briefcase`, `FileText`...). */
         public string $icon = 'FileText',
+        public array $groups = [],
     ) {
         if (preg_match(self::NAME_PATTERN, $name) !== 1) {
             throw new InvalidArgumentException("Invalid content type name \"{$name}\": use lower-case letters, digits and _, starting with a letter.");
@@ -84,6 +86,15 @@ final readonly class ContentType
                 if ($candidate->of !== null && $this->field($candidate->of)?->type !== ContentFieldType::List) {
                     throw new InvalidArgumentException("The field \"{$candidate->name}\" of the content type \"{$name}\" chooses from \"{$candidate->of}\", which is not a list of that type.");
                 }
+            }
+        }
+        $grouped = [];
+        foreach ($groups as $group) {
+            foreach ($group->fields as $field) {
+                if (! isset($names[$field]) || isset($grouped[$field])) {
+                    throw new InvalidArgumentException("The group \"{$group->label}\" of the content type \"{$name}\" has the field \"{$field}\", which the type does not declare or which is in a group already.");
+                }
+                $grouped[$field] = true;
             }
         }
         foreach (array_keys($templates) as $template) {
