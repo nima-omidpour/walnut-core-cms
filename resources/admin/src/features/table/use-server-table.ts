@@ -3,7 +3,15 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useCallback, useMemo } from 'react';
 import { http } from '../../lib/http';
 import type { ApiPage } from '../../types/api';
-import { nextSort, parseTableState, toQueryParams, toSearch, type TableState } from './table-state';
+import {
+    isFiltered,
+    nextSort,
+    parseTableState,
+    toQueryParams,
+    toSearch,
+    type DefaultFilters,
+    type TableState,
+} from './table-state';
 
 export type TableActions = {
     setPage: (page: number) => void;
@@ -12,7 +20,7 @@ export type TableActions = {
     /** Sets the sort expression directly (`name`, `-size`); null is the default order. */
     setSort: (sort: string | null) => void;
     setFilter: (key: string, value: string) => void;
-    /** Removes every filter except those named in `keep`. */
+    /** Puts every filter except those named in `keep` back to its default, usually none. */
     clearFilters: (keep?: readonly string[]) => void;
 };
 
@@ -24,18 +32,23 @@ export function keepFilters(
     return Object.fromEntries(Object.entries(filters).filter(([key]) => keep.includes(key)));
 }
 
+const NO_DEFAULTS: DefaultFilters = {};
+
 /** Reads and writes the table state in the URL (page, size, sort, filter.*). */
-export function useUrlTableState(filterKeys: readonly string[]): {
+export function useUrlTableState(
+    filterKeys: readonly string[],
+    defaultFilters: DefaultFilters = NO_DEFAULTS,
+): {
     state: TableState;
     actions: TableActions;
 } {
     const search = useSearch({ strict: false }) as Record<string, unknown>;
     const navigate = useNavigate();
-    const keysSignature = filterKeys.join('|');
+    const keysSignature = `${filterKeys.join('|')} ${JSON.stringify(defaultFilters)}`;
 
     const state = useMemo(
-        () => parseTableState(search, filterKeys),
-        // filterKeys is a constant list; its content is the real dependency.
+        () => parseTableState(search, filterKeys, defaultFilters),
+        // The content of the keys and defaults is the real dependency, not their identity.
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [search, keysSignature],
     );
@@ -45,7 +58,7 @@ export function useUrlTableState(filterKeys: readonly string[]): {
             void navigate({
                 search: ((previous: Record<string, unknown>) => ({
                     ...previous,
-                    ...toSearch(next, filterKeys),
+                    ...toSearch(next, filterKeys, defaultFilters),
                 })) as never,
                 replace,
             });
@@ -71,9 +84,20 @@ export function useUrlTableState(filterKeys: readonly string[]): {
                 update({ ...state, filters, page: 1 }, true);
             },
             clearFilters: (keep) =>
-                update({ ...state, filters: keepFilters(state.filters, keep), page: 1 }, true),
+                update(
+                    {
+                        ...state,
+                        filters: {
+                            ...defaultFilters,
+                            ...keepFilters(state.filters, keep),
+                        },
+                        page: 1,
+                    },
+                    true,
+                ),
         }),
-        [state, update],
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [state, update, keysSignature],
     );
 
     return { state, actions };
@@ -90,6 +114,7 @@ export function useServerTable<T>({
     filterKeys,
     enabled = true,
     fixedParams,
+    defaultFilters = NO_DEFAULTS,
 }: {
     queryKey: string;
     endpoint: string;
@@ -98,8 +123,10 @@ export function useServerTable<T>({
     enabled?: boolean;
     /** Filters that always apply and are not in the URL, such as the entry type of a list. */
     fixedParams?: Record<string, string>;
+    /** Filters set to a value until the person chooses otherwise, such as the main language. */
+    defaultFilters?: DefaultFilters;
 }) {
-    const { state, actions } = useUrlTableState(filterKeys);
+    const { state, actions } = useUrlTableState(filterKeys, defaultFilters);
     const fixedKey = JSON.stringify(fixedParams ?? {});
     const params = useMemo(
         () => ({ ...toQueryParams(state), ...fixedParams }),
@@ -116,7 +143,14 @@ export function useServerTable<T>({
         enabled,
     });
 
-    return { state, actions, params, query, queryKey };
+    return {
+        state,
+        actions,
+        params,
+        query,
+        queryKey,
+        filtered: isFiltered(state, defaultFilters),
+    };
 }
 
 export type ServerTable<T> = ReturnType<typeof useServerTable<T>>;

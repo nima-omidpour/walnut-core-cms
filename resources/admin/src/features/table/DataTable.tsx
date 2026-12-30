@@ -99,7 +99,7 @@ export function DataTable<T extends RowData>({
     emptyMessage,
 }: DataTableProps<T>) {
     const { t, i18n } = useTranslation();
-    const { state, actions, query, params } = server;
+    const { state, actions, query, params, filtered: hasFilters } = server;
     const rows = query.data?.data ?? (NO_ROWS as T[]);
     const meta = query.data?.meta;
     const selectable = bulkActions.length > 0;
@@ -133,7 +133,6 @@ export function DataTable<T extends RowData>({
     const pageIds = useMemo(() => rows.map((row) => getRowId(row)), [rows, getRowId]);
     const selectedOnPage = pageIds.filter((id) => selected.has(id));
     const allSelected = pageIds.length > 0 && selectedOnPage.length === pageIds.length;
-    const hasFilters = Object.keys(state.filters).length > 0;
 
     function toggleRow(id: string) {
         setSelected((current) => {

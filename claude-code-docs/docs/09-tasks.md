@@ -446,6 +446,10 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - A content type can put its fields in titled groups, shown in the middle of the editor above the text
   - Fields in no group, and types without groups, stay in the side panel
 
+- [x] **4.10 Main language first in entry lists** · Effort **S** (asked for by the owner on 2026-12-30)
+  - Lists of posts, pages and custom content types open on the main language; the language select shows another one or all
+  - Dashboard links to drafts and pending entries show all languages
+
 ---
 
 ## M4 Platform (months 6-12, after v1.0)

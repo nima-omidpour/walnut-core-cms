@@ -5,6 +5,15 @@ export const PAGE_SIZES = [10, 25, 50, 100] as const;
 export const DEFAULT_PAGE_SIZE = 25;
 
 const FILTER_PREFIX = 'filter.';
+
+/** In the URL: a filter with a default was set to "all" on purpose, as in `?filter.locale=all`. */
+export const ALL_VALUES = 'all';
+
+/**
+ * What filters are set to while the URL says nothing about them; an empty string means "all".
+ * Only filters named here understand ALL_VALUES in the URL.
+ */
+export type DefaultFilters = Readonly<Record<string, string>>;
 const SORT_PATTERN = /^-?[A-Za-z0-9_.]+$/;
 
 export type TableState = {
@@ -19,6 +28,7 @@ export type TableState = {
 export function parseTableState(
     search: Record<string, unknown>,
     filterKeys: readonly string[],
+    defaults: DefaultFilters = {},
 ): TableState {
     const page = Number(search.page);
     const size = Number(search.size);
@@ -28,9 +38,19 @@ export function parseTableState(
     const filters: Record<string, string> = {};
     for (const key of filterKeys) {
         // The router parses `?filter.q=123` as a number; filters are always strings here.
-        const value = search[FILTER_PREFIX + key];
-        if (value !== undefined && value !== null && String(value) !== '') {
-            filters[key] = String(value);
+        const raw = search[FILTER_PREFIX + key];
+        const given = raw === undefined || raw === null ? '' : String(raw);
+        const fallback = defaults[key];
+        const value =
+            fallback === undefined
+                ? given
+                : given === ALL_VALUES
+                  ? ''
+                  : given === ''
+                    ? fallback
+                    : given;
+        if (value !== '') {
+            filters[key] = value;
         }
     }
 
@@ -49,6 +69,7 @@ export function parseTableState(
 export function toSearch(
     state: TableState,
     filterKeys: readonly string[],
+    defaults: DefaultFilters = {},
 ): Record<string, unknown> {
     const search: Record<string, unknown> = {
         page: state.page === 1 ? undefined : state.page,
@@ -56,10 +77,16 @@ export function toSearch(
         sort: state.sort ?? undefined,
     };
     for (const key of filterKeys) {
+        const value = state.filters[key] ?? '';
         search[FILTER_PREFIX + key] =
-            state.filters[key] === undefined ? undefined : state.filters[key];
+            value === (defaults[key] ?? '') ? undefined : value === '' ? ALL_VALUES : value;
     }
     return search;
+}
+
+/** Whether a filter narrows the list further than its default does. */
+export function isFiltered(state: TableState, defaults: DefaultFilters = {}): boolean {
+    return Object.entries(state.filters).some(([key, value]) => value !== defaults[key]);
 }
 
 /** The query parameters for the admin API (docs/04): page[number], page[size], sort, filter[x]. */

@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -19,7 +19,7 @@ import {
 import { useServerTable } from '../table/use-server-table';
 import type { EntrySummaryData } from '../../types/generated';
 import { useContentType, type EntryType } from '../content-types/api';
-import { useSiteLanguages } from '../languages/api';
+import { languagesQuery, useSiteLanguages } from '../languages/api';
 import { bulkEntries, type BulkEntryAction } from './api';
 import { ConfirmDialog } from './ConfirmDialog';
 import { EntryStatusBadge } from './EntryStatusBadge';
@@ -33,7 +33,9 @@ const helper = dataColumnHelper<EntrySummaryData>();
  * The list of pages, posts or the entries of a module's content type (docs/05, the shared list
  * layout; task 3.2): status tabs, a search box, a
  * table with bulk publish and trash, and quick actions per row. What a user may do follows
- * the entry's `abilities`; the server still checks every change.
+ * the entry's `abilities`; the server still checks every change. On a site with several languages
+ * the list starts with the main one, so an entry is not repeated once per translation; the
+ * language filter shows another language or all of them.
  */
 export function EntryListPage({ type }: { type: EntryType }) {
     const { t, i18n } = useTranslation();
@@ -46,6 +48,10 @@ export function EntryListPage({ type }: { type: EntryType }) {
 
     const contentType = useContentType(type);
     const languages = useSiteLanguages();
+    // The list waits for the languages: its first request already needs the main one.
+    const { isPending: languagesPending } = useQuery(languagesQuery);
+    const mainLanguage = languages.find((language) => language.main)?.code ?? '';
+    const defaultFilters = useMemo(() => ({ locale: mainLanguage }), [mainLanguage]);
     const builtIn = type === 'post' || type === 'page';
     const listKey = type === 'post' ? 'posts' : type === 'page' ? 'pages' : `entries:${type}`;
     const fixedParams = useMemo(() => ({ 'filter[type]': type }), [type]);
@@ -53,9 +59,12 @@ export function EntryListPage({ type }: { type: EntryType }) {
         queryKey: listKey,
         endpoint: `${API_BASE}/entries`,
         filterKeys: FILTER_KEYS,
-        enabled: canView,
+        enabled: canView && !languagesPending,
         fixedParams,
+        defaultFilters,
     });
+    // One language at a time needs no column that says the same in every row.
+    const showLanguage = languages.length > 0 && table.state.filters.locale === undefined;
 
     const [busy, setBusy] = useState(false);
     // The ids waiting for confirmation before they go to the trash.
@@ -185,7 +194,7 @@ export function EntryListPage({ type }: { type: EntryType }) {
                         </div>
                     ),
                 }),
-                ...(languages.length > 0
+                ...(showLanguage
                     ? [
                           helper.accessor('locale', {
                               header: t('entries.list.language'),
@@ -264,7 +273,7 @@ export function EntryListPage({ type }: { type: EntryType }) {
             ]),
         // `run` only uses stable values from the query client and translations.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [t, i18n.language, busy, listKey, languages],
+        [t, i18n.language, busy, listKey, languages, showLanguage],
     );
 
     if (!canView || contentType === undefined) {

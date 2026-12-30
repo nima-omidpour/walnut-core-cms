@@ -5,6 +5,9 @@ import type { NeedsActionCardData, NeedsActionItemData } from '../../../types/ge
 import type { DashboardWidgetProps } from '../registry';
 import { CardEmpty, CardList, DashboardCard } from './DashboardCard';
 
+// The counts are over every language, so the list must show every language too.
+const PENDING = { 'filter.status': 'pending', 'filter.locale': 'all' };
+
 /** Where each kind of waiting work is dealt with. Unknown kinds (a module's) are not drawn. */
 function target(
     item: NeedsActionItemData,
@@ -17,12 +20,12 @@ function target(
                 : {
                       to: '/content/$type',
                       params: { type: item.type },
-                      search: { 'filter.status': 'pending' },
+                      search: PENDING,
                   };
         case 'pending_post':
-            return { to: '/posts', search: { 'filter.status': 'pending' } };
+            return { to: '/posts', search: PENDING };
         case 'pending_page':
-            return { to: '/pages', search: { 'filter.status': 'pending' } };
+            return { to: '/pages', search: PENDING };
         case 'not_found':
             return { to: '/redirects/not-found' };
         default:

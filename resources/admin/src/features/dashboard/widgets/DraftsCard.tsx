@@ -18,7 +18,7 @@ export function DraftsCard({ data }: DashboardWidgetProps<DraftsCardData>) {
                 data.total > 0 ? (
                     <Link
                         to="/posts"
-                        search={{ 'filter.status': 'draft' } as never}
+                        search={{ 'filter.status': 'draft', 'filter.locale': 'all' } as never}
                         className="text-sm text-primary underline underline-offset-4"
                     >
                         {t('dashboard.drafts.all', {
