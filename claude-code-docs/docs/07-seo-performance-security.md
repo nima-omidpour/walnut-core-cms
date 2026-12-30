@@ -138,6 +138,7 @@ Every point below is an acceptance criterion. A task that touches one of these a
 
 ### Shared-hosting hardening
 - **Document root must point to `public/`.** Many cPanel hosts serve `public_html` and do not let you change this. The supported layout for them puts the app above `public_html` and only the contents of `public/` inside it. A root `.htaccess` that denies everything is a fallback for wrong uploads.
+- **Compression and browser caching:** `public/.htaccess` compresses text responses and lets browsers keep static files (their addresses change with their content). Pages get no lifetime there. Nginx ignores it: on a VPS the same rules go in the server config.
 - **Installer self-test:** the installer requests `/.env`, `/storage/logs/laravel.log` and `/composer.json` over HTTP and **refuses to finish** if any of them is readable.
 - **File permissions:** 0644 for files, 0755 for folders, `.env` at 0640 or stricter. Never use 0777, even if a host's guide suggests it.
 
