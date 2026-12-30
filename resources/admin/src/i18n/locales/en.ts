@@ -882,6 +882,13 @@ export const en = {
             translateAll: 'Translate all languages',
             update: 'Update the translation',
             markCurrent: 'It is up to date',
+            ask: {
+                title: 'Is this translation up to date now?',
+                description:
+                    'The {{language}} text has changed. If this translation matches it, the "Needs update" mark is removed.',
+                yes: 'Yes, it is up to date',
+                no: 'No, not yet',
+            },
             started: 'The translation has started.',
             done: 'The translation is ready. Check it before you publish it.',
             saveFirst: 'Save your changes first. Only saved text is translated.',

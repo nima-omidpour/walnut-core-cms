@@ -10,6 +10,18 @@ export function isTranslating(state: TranslationStateData | undefined): boolean 
 }
 
 /**
+ * Whether this translation is marked as outdated and a person can say it no longer is: not while
+ * it is being translated, nor while a new automatic text waits to be checked.
+ */
+export function mayBeUpToDate(
+    translations: TranslationStateData[] | undefined,
+    entryId: number | undefined,
+): boolean {
+    const state = translations?.find((item) => item.entry_id === entryId);
+    return state?.outdated === true && !isTranslating(state) && state.status !== 'ready';
+}
+
+/**
  * How the entry's translations stand (ADR 0021), asked again every few seconds while one is being
  * translated. `onFinished` runs when the open entry itself was the one translated.
  */

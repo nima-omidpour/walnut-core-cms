@@ -77,6 +77,7 @@ import {
     scheduleEntry,
     translateAutomatically,
     autosaveQuery,
+    translationsQuery,
     trashEntry,
     updateEntry,
 } from './api';
@@ -99,8 +100,9 @@ import { PublishDialog, publishPlan } from './PublishDialog';
 import { RevisionsDialog } from './RevisionsDialog';
 import { readingMinutes, wordCount } from './text-stats';
 import { UnsavedChangesGuard } from './UnsavedChangesGuard';
+import { UpToDateQuestion } from './UpToDateQuestion';
 import { useAutosave } from './use-autosave';
-import { useTranslations } from './use-translations';
+import { mayBeUpToDate, useTranslations } from './use-translations';
 
 type SaveStatus =
     | { kind: 'idle' }
@@ -185,6 +187,11 @@ export function EntryEditor({
     const [newLocale, setNewLocale] = useState<Locale | null>(null);
     const locale = entry?.locale ?? newLocale ?? languages.find((language) => language.main)?.code;
     const written = languages.find((language) => language.code === locale);
+    const isTranslation = written !== undefined && !written.main;
+    // Saving an outdated translation asks whether it is up to date now. A draft saves itself while
+    // the person types, so there the question waits until they leave.
+    const [askUpToDate, setAskUpToDate] = useState(false);
+    const [draftSaved, setDraftSaved] = useState(false);
 
     const form = useZodForm(entryFormSchema, {
         defaultValues:
@@ -285,6 +292,7 @@ export function EntryEditor({
                     setEntry(result.entry);
                     const toCopy = result.target === 'copy';
                     if (!toCopy) {
+                        setDraftSaved(true);
                         void queryClient.invalidateQueries({
                             queryKey: entryKeys.translations(current.id),
                         });
@@ -430,6 +438,14 @@ export function EntryEditor({
             );
             setPublishOpen(false);
             toast.success(t(`editor.publish.${plan}.done`));
+            setDraftSaved(false);
+            if (isTranslation && result.abilities.update) {
+                // Asked anew: the save itself may have brought the translation up to date.
+                const fresh = await queryClient
+                    .fetchQuery({ ...translationsQuery(result.id), staleTime: 0 })
+                    .catch(() => null);
+                setAskUpToDate(mayBeUpToDate(fresh?.translations, result.id));
+            }
         });
     }
 
@@ -531,17 +547,20 @@ export function EntryEditor({
         });
     }
 
-    async function markCurrent() {
+    /** Whether it worked; a failure is told in a message. */
+    async function markCurrent(): Promise<boolean> {
         const current = entryRef.current;
-        if (current === null) {
-            return;
+        let done = false;
+        if (current !== null) {
+            await withBusy(async () => {
+                queryClient.setQueryData(
+                    entryKeys.translations(current.id),
+                    await markTranslationCurrent(current.id),
+                );
+                done = true;
+            });
         }
-        await withBusy(async () => {
-            queryClient.setQueryData(
-                entryKeys.translations(current.id),
-                await markTranslationCurrent(current.id),
-            );
-        });
+        return done;
     }
 
     async function trash() {
@@ -976,6 +995,23 @@ export function EntryEditor({
                 </DetailsSheet>
             )}
             <UnsavedChangesGuard when={isDirty && !readOnly} inEditor />
+            <UpToDateQuestion
+                ask={askUpToDate}
+                askOnLeave={
+                    draftSaved &&
+                    !isDirty &&
+                    !readOnly &&
+                    isTranslation &&
+                    mayBeUpToDate(overview?.translations, entry?.id)
+                }
+                mainLanguage={languages.find((language) => language.main)?.label ?? ''}
+                busy={busy}
+                onConfirm={markCurrent}
+                onAnswered={() => {
+                    setAskUpToDate(false);
+                    setDraftSaved(false);
+                }}
+            />
         </FormProvider>
     );
 }

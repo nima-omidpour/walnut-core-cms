@@ -453,6 +453,10 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 - [x] **4.11 Outdated translations on the main-language row** · Effort **S** (asked for by the owner on 2026-12-30)
   - In entry lists, a main-language entry shows which of its translations need an update
 
+- [x] **4.12 Ask whether a saved translation is up to date** · Effort **S** (asked for by the owner on 2026-12-31)
+  - After saving or publishing an outdated translation the editor asks whether it is up to date now
+  - A draft, which saves itself, is asked about on leaving the editor
+
 ---
 
 ## M4 Platform (months 6-12, after v1.0)
