@@ -39,6 +39,10 @@ final class ContentFieldData extends Data
         public ?string $of,
         /** list: how to add many rows at once; null when it cannot. */
         public ?ListNumberingData $numbering,
+        /** text: what a value usually looks like (a regular expression without anchors, tested with Latin digits). */
+        public ?string $pattern,
+        /** text: said beside a value unlike the pattern, which is saved all the same. */
+        public ?string $warning,
     ) {}
 
     public static function fromField(ContentField $field): self
@@ -66,6 +70,8 @@ final class ContentFieldData extends Data
                 : null,
             of: $field->of,
             numbering: $field->numbering === null ? null : new ListNumberingData($field->numbering->group, $field->numbering->number),
+            pattern: $field->pattern,
+            warning: $field->warning !== null ? __($field->warning) : null,
         );
     }
 }

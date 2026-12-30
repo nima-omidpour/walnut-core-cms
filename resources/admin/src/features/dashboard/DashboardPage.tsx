@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/button';
 import { displayDigits, formatNumber } from '../../lib/digits';
 import { jalaliParts } from '../../lib/jalali';
 import { can, useCurrentUser } from '../auth/current-user';
+import { typeIcon, useCustomContentTypes } from '../content-types/api';
 import { dashboardQuery } from './api';
 import { dashboardWidget } from './registry';
 import type { DashboardWidgetData } from '../../types/generated';
@@ -21,6 +22,10 @@ export default function DashboardPage() {
     const { t, i18n } = useTranslation();
     const user = useCurrentUser();
     const dashboard = useQuery(dashboardQuery);
+    // The modules' types that ask for a button here, such as a builder's projects.
+    const quickTypes = useCustomContentTypes(can(user, 'content.view')).filter(
+        (type) => type.quick_create,
+    );
     const months = t('datePicker.months', { returnObjects: true }) as string[];
     const today = jalaliParts(new Date());
     const date = `${displayDigits(today.day, i18n.language)} ${months[today.month - 1] ?? ''} ${displayDigits(today.year, i18n.language)}`;
@@ -59,6 +64,23 @@ export default function DashboardPage() {
                                         {t('entries.new.page')}
                                     </Link>
                                 </Button>
+                                {quickTypes.map((type) => {
+                                    const Icon = typeIcon(type.icon);
+                                    return (
+                                        <Button key={type.name} asChild variant="outline">
+                                            <Link
+                                                to="/entries/$entryId"
+                                                params={{ entryId: 'new' }}
+                                                search={{ type: type.name }}
+                                            >
+                                                <Icon className="size-[18px]" aria-hidden="true" />
+                                                {t('entries.new.typed', {
+                                                    label: type.singular_label,
+                                                })}
+                                            </Link>
+                                        </Button>
+                                    );
+                                })}
                             </>
                         )}
                         {can(user, 'media.upload') && (

@@ -66,6 +66,8 @@ final readonly class ContentType
         /** A lucide icon name for the admin menu (`Briefcase`, `FileText`...). */
         public string $icon = 'FileText',
         public array $groups = [],
+        /** A "New ..." button on the dashboard, for the type editors add to most. */
+        public bool $quickCreate = false,
     ) {
         if (preg_match(self::NAME_PATTERN, $name) !== 1) {
             throw new InvalidArgumentException("Invalid content type name \"{$name}\": use lower-case letters, digits and _, starting with a letter.");

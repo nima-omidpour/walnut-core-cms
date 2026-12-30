@@ -1015,6 +1015,8 @@ export const fa = {
             moveUp: 'بالا بردن ردیف {{row}}',
             moveDown: 'پایین بردن ردیف {{row}}',
             remove: 'حذف ردیف {{row}}',
+            removed: 'ردیف {{row}} حذف شد.',
+            undo: 'بازگرداندن',
             chooseMedia: 'انتخاب فایل برای {{field}}',
             removeMedia: 'برداشتن فایل {{field}}',
             many: {

@@ -42,6 +42,8 @@ final class ContentTypeData extends Data
         public array $taxonomies,
         public array $templates,
         public array $groups,
+        /** Whether the dashboard has a button to add one. */
+        public bool $quick_create,
     ) {}
 
     /**
@@ -70,6 +72,7 @@ final class ContentTypeData extends Data
             taxonomies: array_values(array_filter($taxonomyKeys, fn (string $key): bool => $types->allowsTaxonomy($type, $key))),
             templates: $templates,
             groups: array_map(fn (ContentFieldGroup $group): ContentFieldGroupData => new ContentFieldGroupData(__($group->label), $group->fields), $type->groups),
+            quick_create: $type->quickCreate,
         );
     }
 }

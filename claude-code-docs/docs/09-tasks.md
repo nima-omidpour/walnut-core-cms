@@ -457,6 +457,11 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - After saving or publishing an outdated translation the editor asks whether it is up to date now
   - A draft, which saves itself, is asked about on leaving the editor
 
+- [x] **4.13 Small helps for filling in content types** · Effort **S** (asked for by the owner on 2026-12-31)
+  - A content type can ask for a "New ..." button on the dashboard
+  - A removed row of a list field can be brought back until its dialog closes
+  - A text field can warn about a value that looks wrong, without refusing it
+
 ---
 
 ## M4 Platform (months 6-12, after v1.0)

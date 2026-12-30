@@ -1,4 +1,14 @@
-import { ChevronDown, ChevronUp, ImageIcon, ListPlus, Pencil, Plus, Trash2, X } from 'lucide-react';
+import {
+    ChevronDown,
+    ChevronUp,
+    ImageIcon,
+    ListPlus,
+    Pencil,
+    Plus,
+    Trash2,
+    Undo2,
+    X,
+} from 'lucide-react';
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useController, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -153,6 +163,27 @@ function ListEditor({
         onChange([...rows, ...added]);
     };
 
+    // Removed rows can be brought back until the dialog closes, the last one first.
+    const [removed, setRemoved] = useState<{ row: ListRow; index: number }[]>([]);
+    const last = removed.at(-1);
+    const undoButton = useRef<HTMLButtonElement>(null);
+    useEffect(() => {
+        // The button that was pressed went away with its row; keyboard users go on from here, and
+        // can press it again while there is more to bring back.
+        undoButton.current?.focus({ preventScroll: true });
+    }, [last]);
+    const undo = () => {
+        if (last === undefined) {
+            return;
+        }
+        const next = [...rows];
+        const index = Math.min(last.index, next.length);
+        next.splice(index, 0, last.row);
+        goTo.current = index;
+        onChange(next);
+        setRemoved(removed.slice(0, -1));
+    };
+
     // The handlers stay the same between renders, so typing in one row draws only that row again.
     const latest = useRef({ rows, onChange });
     useEffect(() => {
@@ -164,7 +195,12 @@ function ListEditor({
         );
     }, []);
     const remove = useCallback((id: string) => {
-        latest.current.onChange(latest.current.rows.filter((row) => row.id !== id));
+        const index = latest.current.rows.findIndex((row) => row.id === id);
+        const row = latest.current.rows[index];
+        if (row !== undefined) {
+            setRemoved((current) => [...current, { row, index }]);
+            latest.current.onChange(latest.current.rows.filter((item) => item.id !== id));
+        }
     }, []);
     const move = useCallback((id: string, offset: number) => {
         const next = [...latest.current.rows];
@@ -249,7 +285,7 @@ function ListEditor({
             </div>
 
             <DialogFooter className="flex-wrap justify-between">
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     {!readOnly && (
                         <Button
                             variant="outline"
@@ -268,6 +304,18 @@ function ListEditor({
                         >
                             <ListPlus className="size-4" aria-hidden="true" />
                             {t('editor.rows.addMany')}
+                        </Button>
+                    )}
+                    <p role="status" className="text-sm text-muted-foreground">
+                        {last !== undefined &&
+                            t('editor.rows.removed', {
+                                row: rowName(columns, last.row, last.index, i18n.language),
+                            })}
+                    </p>
+                    {last !== undefined && (
+                        <Button ref={undoButton} variant="ghost" disabled={full} onClick={undo}>
+                            <Undo2 className="size-4 ltr:-scale-x-100" aria-hidden="true" />
+                            {t('editor.rows.undo')}
                         </Button>
                     )}
                 </div>

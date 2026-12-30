@@ -92,6 +92,8 @@ $this->app->make(ContentTypeRegistry::class)->register(new ContentType(
 - Field types: `text`, `textarea`, `number`, `boolean`, `select`, `url`, `date`, `media`, `list`, `reference`.
 - Required fields block publishing and scheduling, not saving a draft.
 - Taxonomies are database rows: create them in a module migration with `insertOrIgnore` (see the Portfolio migration).
+- `quickCreate: true` puts a "New Event" button on the dashboard. Use it for the one type editors add to most.
+- A text field can warn about a value that looks wrong, without refusing it: `ContentField::text('code', 'Code', pattern: '[A-Z]{2}\d{4}', warning: 'A code looks like AB1234.')`. The pattern has no delimiters or anchors, must work in both PHP and JavaScript, and is tested with Latin digits. Not for the fields of a list's rows.
 - Labels are source strings passed through `__()`; translate them in `lang/fa.json`.
 - Content types use the shared `content.*` permissions.
 - When the module is off, its entries stay in the database but leave the public site, sitemaps and search.

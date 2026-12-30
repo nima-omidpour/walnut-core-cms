@@ -47,6 +47,8 @@ final readonly class ContentField
      * @param  list<self>  $fields  list: the fields of each row
      * @param  string|null  $of  reference: the list whose rows can be chosen
      * @param  ListNumbering|null  $numbering  list: how the editor adds many rows at once
+     * @param  string|null  $pattern  text outside a list: what a value usually looks like, as a regular expression that PHP and JavaScript both read, without delimiters or anchors. It is tested with Latin digits, "." and ","
+     * @param  string|null  $warning  text: what the editor says beside a value unlike the pattern; it is saved all the same
      */
     public function __construct(
         public string $name,
@@ -62,6 +64,8 @@ final readonly class ContentField
         public array $fields = [],
         public ?string $of = null,
         public ?ListNumbering $numbering = null,
+        public ?string $pattern = null,
+        public ?string $warning = null,
     ) {
         if (preg_match(self::NAME_PATTERN, $name) !== 1 || in_array($name, self::RESERVED_NAMES, true)) {
             throw new InvalidArgumentException("Invalid content field name \"{$name}\": use lower-case letters, digits and _, starting with a letter.");
@@ -75,14 +79,18 @@ final readonly class ContentField
         if ($type === ContentFieldType::Reference && $of === null) {
             throw new InvalidArgumentException("The reference field \"{$name}\" needs the list it chooses from.");
         }
+        if (($pattern === null) !== ($warning === null) || ($pattern !== null && $type !== ContentFieldType::Text)) {
+            throw new InvalidArgumentException("The field \"{$name}\" needs both a pattern and a warning, and must be a text field, to warn about a value.");
+        }
         if ($type === ContentFieldType::List) {
             $this->checkList();
         }
     }
 
-    public static function text(string $name, string $label, bool $required = false, ?int $max = null, ?string $help = null): self
+    /** With `$pattern` and `$warning` the editor warns about a value that looks wrong, such as a mistyped code. */
+    public static function text(string $name, string $label, bool $required = false, ?int $max = null, ?string $help = null, ?string $pattern = null, ?string $warning = null): self
     {
-        return new self($name, ContentFieldType::Text, $label, $required, $help, max: $max ?? self::TEXT_MAX);
+        return new self($name, ContentFieldType::Text, $label, $required, $help, max: $max ?? self::TEXT_MAX, pattern: $pattern, warning: $warning);
     }
 
     public static function textarea(string $name, string $label, bool $required = false, ?int $max = null, ?string $help = null): self
@@ -149,6 +157,9 @@ final readonly class ContentField
         foreach ($this->fields as $field) {
             if ($field->type === ContentFieldType::List || $field->name === self::ROW_ID || isset($types[$field->name])) {
                 throw new InvalidArgumentException("The list \"{$this->name}\" cannot have the row field \"{$field->name}\": it is another list, a reserved name or declared twice.");
+            }
+            if ($field->pattern !== null) {
+                throw new InvalidArgumentException("The row field \"{$field->name}\" of the list \"{$this->name}\" cannot have a pattern: the table of rows shows no warnings.");
             }
             $types[$field->name] = $field->type;
         }

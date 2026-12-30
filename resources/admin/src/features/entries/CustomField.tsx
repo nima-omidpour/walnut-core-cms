@@ -1,5 +1,6 @@
-import { FileText, ImageIcon, X } from 'lucide-react';
-import { Controller, useFormContext } from 'react-hook-form';
+import { FileText, ImageIcon, TriangleAlert, X } from 'lucide-react';
+import { useId, useState } from 'react';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '../../components/form/FormField';
 import { Button } from '../../components/ui/button';
@@ -14,7 +15,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '../../components/ui/select';
-import { displayDigits } from '../../lib/digits';
+import { displayDigits, toLatinDigits } from '../../lib/digits';
 import type { ContentFieldData } from '../../types/generated';
 import type { MediaSource } from '../blocks/context';
 import { dayToInstant, instantToDay } from './day';
@@ -175,22 +176,72 @@ export function CustomField({
             );
         default:
             // text and url
-            return (
-                <FormField {...common}>
-                    {({ value, ...rest }) => (
-                        <Input
-                            {...rest}
-                            dir={field.type === 'url' ? 'ltr' : 'auto'}
-                            inputMode={field.type === 'url' ? 'url' : undefined}
-                            placeholder={field.type === 'url' ? 'https://' : undefined}
-                            maxLength={field.max ?? undefined}
-                            disabled={readOnly}
-                            value={typeof value === 'string' ? value : ''}
-                        />
-                    )}
-                </FormField>
-            );
+            return <LineField field={field} readOnly={readOnly} />;
     }
+}
+
+/** Whether a value is filled in but unlike what the field expects. */
+function looksWrong(field: ContentFieldData, value: unknown): boolean {
+    if (field.pattern === null || typeof value !== 'string' || value.trim() === '') {
+        return false;
+    }
+    return !new RegExp(`^(?:${field.pattern})$`, 'u').test(toLatinDigits(value.trim()));
+}
+
+/**
+ * One line of text or an address. A value unlike the field's pattern gets a warning once the
+ * person leaves the field, not while they type; it is only advice, so saving still works.
+ */
+function LineField({ field, readOnly }: { field: ContentFieldData; readOnly: boolean }) {
+    const { control } = useFormContext<EntryFormValues>();
+    const name = `fields.${field.name}` as const;
+    const current: unknown = useWatch({ control, name });
+    const [typing, setTyping] = useState(false);
+    const warningId = useId();
+    const warns = !typing && looksWrong(field, current);
+
+    return (
+        <div>
+            <FormField
+                name={name}
+                label={field.label}
+                required={field.required}
+                description={field.help ?? undefined}
+            >
+                {({ value, onBlur, 'aria-describedby': describedBy, ...rest }) => (
+                    <Input
+                        {...rest}
+                        aria-describedby={
+                            warns ? [describedBy, warningId].filter(Boolean).join(' ') : describedBy
+                        }
+                        dir={field.type === 'url' ? 'ltr' : 'auto'}
+                        inputMode={field.type === 'url' ? 'url' : undefined}
+                        placeholder={field.type === 'url' ? 'https://' : undefined}
+                        maxLength={field.max ?? undefined}
+                        disabled={readOnly}
+                        value={typeof value === 'string' ? value : ''}
+                        onFocus={() => setTyping(true)}
+                        onBlur={() => {
+                            setTyping(false);
+                            onBlur();
+                        }}
+                    />
+                )}
+            </FormField>
+            {/* Always there, so a screen reader hears the warning when it appears. */}
+            <div role="status">
+                {warns && (
+                    <p
+                        id={warningId}
+                        className="mt-1.5 flex items-start gap-1.5 text-sm text-warning-foreground"
+                    >
+                        <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                        {field.warning}
+                    </p>
+                )}
+            </div>
+        </div>
+    );
 }
 
 /** A choice among the rows of one of the entry's lists (ADR 0022). */

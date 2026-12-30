@@ -82,6 +82,8 @@ decimals: boolean,
 fields: ContentFieldData[] | null,
 of: string | null,
 numbering: ListNumberingData | null,
+pattern: string | null,
+warning: string | null,
 };
 export type ContentFieldGroupData = {
 label: string,
@@ -108,6 +110,7 @@ fields: ContentFieldData[],
 taxonomies: string[],
 templates: ContentOptionData[],
 groups: ContentFieldGroupData[],
+quick_create: boolean,
 };
 export type CurrentUserData = {
 id: number,

@@ -1010,6 +1010,8 @@ export const en = {
             moveUp: 'Move row {{row}} up',
             moveDown: 'Move row {{row}} down',
             remove: 'Remove row {{row}}',
+            removed: 'Row {{row}} was removed.',
+            undo: 'Undo',
             chooseMedia: 'Choose a file for {{field}}',
             removeMedia: 'Remove the file of {{field}}',
             many: {
