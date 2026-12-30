@@ -450,6 +450,9 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - Lists of posts, pages and custom content types open on the main language; the language select shows another one or all
   - Dashboard links to drafts and pending entries show all languages
 
+- [x] **4.11 Outdated translations on the main-language row** · Effort **S** (asked for by the owner on 2026-12-30)
+  - In entry lists, a main-language entry shows which of its translations need an update
+
 ---
 
 ## M4 Platform (months 6-12, after v1.0)

@@ -37,6 +37,7 @@ function row(overrides: Partial<EntrySummaryData>): EntrySummaryData {
         deleted_at: null,
         abilities: { update: true, publish: true, delete: true },
         translation_outdated: false,
+        outdated_translations: [],
         ...overrides,
     };
 }

@@ -28,6 +28,7 @@ use App\Core\Content\Http\Resources\EntrySummaryResource;
 use App\Core\Content\Models\Entry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -43,7 +44,16 @@ final class EntryController
 {
     public function index(ListEntriesRequest $request): AnonymousResourceCollection
     {
-        $query = QueryBuilder::for(Entry::query()->with(['author', 'terms.taxonomy', 'translationState:id,entry_id,outdated']), $request)
+        $rows = Entry::query()->with([
+            'author',
+            'terms.taxonomy',
+            'translationState:id,entry_id,outdated',
+            // Only the translations that lag behind, for the mark on their main-language entry.
+            'translations' => fn (Relation $translations) => $translations
+                ->select(['id', 'translation_key', 'locale'])
+                ->whereHas('translationState', fn (Builder $state) => $state->where('outdated', true)),
+        ]);
+        $query = QueryBuilder::for($rows, $request)
             ->allowedFilters(
                 AllowedFilter::callback('search', function (Builder $query, mixed $value): void {
                     // The query builder splits values on commas; a search is one string.

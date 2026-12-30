@@ -206,12 +206,21 @@ export function EntryListPage({ type }: { type: EntryType }) {
                     : []),
                 helper.accessor('status', {
                     header: t('entries.list.status'),
-                    cell: ({ row }) => (
-                        <span className="flex flex-wrap items-center gap-1">
-                            <EntryStatusBadge status={row.original.status} />
-                            {row.original.translation_outdated && <OutdatedBadge />}
-                        </span>
-                    ),
+                    cell: ({ row }) => {
+                        // Only the languages that are switched on; the others are not on the site.
+                        const outdated = languages
+                            .filter((item) =>
+                                row.original.outdated_translations.includes(item.code),
+                            )
+                            .map((item) => item.label);
+                        return (
+                            <span className="flex flex-wrap items-center gap-1">
+                                <EntryStatusBadge status={row.original.status} />
+                                {row.original.translation_outdated && <OutdatedBadge />}
+                                {outdated.length > 0 && <OutdatedBadge languages={outdated} />}
+                            </span>
+                        );
+                    },
                 }),
                 helper.accessor((row) => row.author?.name ?? '', {
                     id: 'author',

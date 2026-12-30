@@ -21,6 +21,7 @@ final class EntrySummaryData extends Data
 {
     /**
      * @param  list<EntryTermData>  $terms
+     * @param  list<Locale>  $outdated_translations
      */
     public function __construct(
         public int $id,
@@ -42,10 +43,13 @@ final class EntrySummaryData extends Data
         public EntryAbilitiesData $abilities,
         /** A translation whose main-language entry changed since (ADR 0021). */
         public bool $translation_outdated = false,
+        /** For a main-language entry: the languages whose translation is outdated. */
+        public array $outdated_translations = [],
     ) {}
 
     /**
-     * Needs `author`, `terms.taxonomy` and `translationState` loaded.
+     * Needs `author`, `terms.taxonomy` and `translationState` loaded, and `translations` with only
+     * the outdated ones.
      */
     public static function fromModel(Entry $entry, ?User $viewer): self
     {
@@ -68,6 +72,9 @@ final class EntrySummaryData extends Data
             deleted_at: $entry->deleted_at?->toIso8601String(),
             abilities: EntryAbilitiesData::for($entry, $viewer),
             translation_outdated: $entry->translationState->outdated ?? false,
+            outdated_translations: $entry->locale->isDefault()
+                ? array_values($entry->translations->map(fn (Entry $translation): Locale => $translation->locale)->all())
+                : [],
         );
     }
 }

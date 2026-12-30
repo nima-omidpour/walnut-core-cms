@@ -780,6 +780,7 @@ export const fa = {
             publish: 'انتشار',
             trash: 'زباله‌دان',
             empty: 'هنوز چیزی اینجا نیست.',
+            outdatedTranslations: 'به‌روزرسانی ترجمه: {{languages}}',
             partial:
                 '{{done}} مورد انجام شد و {{failed}} مورد انجام نشد. یا اجازه تغییر آن‌ها را ندارید، یا وضعیتشان اجازه نمی‌دهد.',
             partialReasons: '{{done}} مورد انجام شد و {{failed}} مورد نه: {{reasons}}',

@@ -780,6 +780,7 @@ export const en = {
             publish: 'Publish',
             trash: 'Trash',
             empty: 'Nothing here yet.',
+            outdatedTranslations: 'Update translation: {{languages}}',
             partial:
                 '{{done}} done, {{failed}} not done. You may not change them, or their status does not allow it.',
             partialReasons: '{{done}} done, {{failed}} not: {{reasons}}',

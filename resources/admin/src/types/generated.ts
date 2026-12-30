@@ -220,6 +220,7 @@ updated_at: string | null,
 deleted_at: string | null,
 abilities: EntryAbilitiesData,
 translation_outdated: boolean,
+outdated_translations: Locale[],
 };
 export type EntryTermData = {
 id: number,

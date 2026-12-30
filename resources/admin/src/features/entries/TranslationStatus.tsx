@@ -4,11 +4,14 @@ import { Button } from '../../components/ui/button';
 import type { TranslationStateData } from '../../types/generated';
 import { isTranslating } from './use-translations';
 
-export function OutdatedBadge() {
+/** On a translation; on a main-language entry, `languages` names the translations that lag behind. */
+export function OutdatedBadge({ languages }: { languages?: string[] }) {
     const { t } = useTranslation();
     return (
         <span className="inline-flex items-center rounded-full bg-warning px-2 py-0.5 text-xs font-medium text-warning-foreground">
-            {t('editor.translation.outdated')}
+            {languages === undefined
+                ? t('editor.translation.outdated')
+                : t('entries.list.outdatedTranslations', { languages: languages.join('، ') })}
         </span>
     );
 }
