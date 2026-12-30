@@ -148,7 +148,11 @@ export default function BackupsPage() {
                                   })}
                         </dd>
                         <dt className="text-muted-foreground">{t('backups.kept')}</dt>
-                        <dd>{t('backups.keptValue', { count: data.keep })}</dd>
+                        <dd>
+                            {t('backups.keptValue', {
+                                shown: formatNumber(data.keep, i18n.language),
+                            })}
+                        </dd>
                     </dl>
                     <p className="mt-4 text-muted-foreground">{t('backups.appKeyNote')}</p>
                 </section>

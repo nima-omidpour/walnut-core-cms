@@ -68,7 +68,14 @@ export default function MenusPage() {
         const language = languages.find((item) => item.code === locale);
         return language === undefined ? '' : ` (${language.label})`;
     };
-    const current = list.find((menu) => menu.id === chosenId) ?? list[0];
+    // Starts with the menu visitors see first: the main language's, in the theme's first place.
+    const mainMenus =
+        languages.length === 0 ? list : list.filter((menu) => menu.locale === languages[0]?.code);
+    const current =
+        list.find((menu) => menu.id === chosenId) ??
+        mainMenus.find((menu) => menu.location === locations.data?.[0]?.key) ??
+        mainMenus[0] ??
+        list[0];
 
     const refresh = () => queryClient.invalidateQueries({ queryKey: MENUS_KEY });
 
@@ -194,7 +201,11 @@ export default function MenusPage() {
                                 key={current.id}
                                 menuId={current.id}
                                 canSearchEntries={can(user, 'content.view')}
-                                onDirtyChange={setDirty}
+                                onDirtyChange={(changed) => {
+                                    setDirty(changed);
+                                    // Moving a place to another menu must not swap the edited one.
+                                    setChosenId(current.id);
+                                }}
                             />
                         </>
                     )}

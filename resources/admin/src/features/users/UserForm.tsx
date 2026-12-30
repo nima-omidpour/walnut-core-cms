@@ -12,6 +12,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '../../components/ui/dialog';
+import { toast } from '../../components/ui/toaster';
 import { toLatinDigits } from '../../lib/digits';
 import type { UserData } from '../../types/generated';
 import { useConfirmedRun } from '../auth/password-confirmation';
@@ -129,6 +130,7 @@ function UserFormBody({
         }
 
         await queryClient.invalidateQueries({ queryKey: ['users'] });
+        toast.success(t('common.saved'));
         onDone();
     }
 

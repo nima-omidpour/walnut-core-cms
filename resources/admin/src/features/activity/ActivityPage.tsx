@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../../components/layout/PageHeader';
+import { formatNumber } from '../../lib/digits';
 import { formatDate } from '../../lib/jalali';
 import type { ActivityChangeData, ActivityData } from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
@@ -141,7 +142,7 @@ export default function ActivityPage() {
 
 /** The first fields that changed; the rest are counted. Values are text, so React escapes them. */
 function Changes({ changes }: { changes: ActivityChangeData[] }) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     if (changes.length === 0) {
         return <span className="text-muted-foreground">{t('activity.none')}</span>;
@@ -160,7 +161,9 @@ function Changes({ changes }: { changes: ActivityChangeData[] }) {
             ))}
             {changes.length > CHANGES_SHOWN ? (
                 <li className="text-muted-foreground">
-                    {t('activity.moreChanges', { count: changes.length - CHANGES_SHOWN })}
+                    {t('activity.moreChanges', {
+                        shown: formatNumber(changes.length - CHANGES_SHOWN, i18n.language),
+                    })}
                 </li>
             ) : null}
         </ul>

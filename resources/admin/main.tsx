@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
+import { isAxiosError } from 'axios';
 import './src/i18n';
 import { I18nDirectionProvider } from './src/components/direction-provider';
 import { ThemeProvider } from './src/components/theme-provider';
@@ -12,7 +13,19 @@ import { createAppRouter } from './src/router';
 import './src/styles.css';
 
 const queryClient = new QueryClient({
-    defaultOptions: { queries: { refetchOnWindowFocus: false } },
+    defaultOptions: {
+        queries: {
+            refetchOnWindowFocus: false,
+            // "Not found" or "not allowed" stays the same however often it is asked, so say it at
+            // once. A lost connection, a busy server or too many requests is worth another try.
+            retry: (failures, error) => {
+                const status = isAxiosError(error) ? error.response?.status : undefined;
+                const final =
+                    status !== undefined && status >= 400 && status < 500 && status !== 429;
+                return !final && failures < 3;
+            },
+        },
+    },
 });
 const router = createAppRouter(queryClient);
 

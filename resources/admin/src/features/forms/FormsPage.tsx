@@ -125,7 +125,7 @@ export default function FormsPage() {
                                 <TableCell>
                                     {formatNumber(form.submissions_count, i18n.language)}
                                     {form.unread_count > 0 && (
-                                        <span className="ms-2 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
+                                        <span className="ms-2 inline-block rounded-full bg-primary px-2 py-0.5 text-xs whitespace-nowrap text-primary-foreground">
                                             {t('forms.unread', {
                                                 shown: formatNumber(
                                                     form.unread_count,

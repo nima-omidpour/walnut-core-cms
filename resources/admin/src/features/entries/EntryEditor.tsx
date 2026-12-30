@@ -949,7 +949,7 @@ export function EntryEditor({
                     />
                 </DetailsSheet>
             )}
-            <UnsavedChangesGuard when={isDirty && !readOnly} />
+            <UnsavedChangesGuard when={isDirty && !readOnly} inEditor />
         </FormProvider>
     );
 }

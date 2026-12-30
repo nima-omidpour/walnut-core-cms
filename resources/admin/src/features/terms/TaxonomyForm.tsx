@@ -11,6 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '../../components/ui/dialog';
+import { toast } from '../../components/ui/toaster';
 import type { TaxonomyData } from '../../types/generated';
 import { createTaxonomy, renameTaxonomy, TAXONOMIES_KEY } from './api';
 
@@ -88,6 +89,7 @@ function CreateForm({ onDone }: { onDone: (taxonomy: TaxonomyData) => void }) {
     async function save(values: z.output<typeof createSchema>) {
         const created = await createTaxonomy(values);
         await queryClient.invalidateQueries({ queryKey: TAXONOMIES_KEY });
+        toast.success(t('common.saved'));
         onDone(created);
     }
 
@@ -115,6 +117,7 @@ function RenameForm({ taxonomy, onDone }: { taxonomy: TaxonomyData; onDone: () =
     async function save(values: z.output<typeof renameSchema>) {
         await renameTaxonomy(taxonomy.id, values.name);
         await queryClient.invalidateQueries({ queryKey: TAXONOMIES_KEY });
+        toast.success(t('common.saved'));
         onDone();
     }
 

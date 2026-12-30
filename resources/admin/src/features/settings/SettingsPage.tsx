@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { serverMessage, validationErrors } from '../../components/form/server-errors';
 import { PageHeader } from '../../components/layout/PageHeader';
@@ -19,6 +19,8 @@ import { cn } from '../../lib/utils';
 import type { SettingFieldData, SettingsGroupData } from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
 import { useConfirmedRun } from '../auth/password-confirmation';
+import { ConfirmDialog } from '../entries/ConfirmDialog';
+import { UnsavedChangesGuard } from '../entries/UnsavedChangesGuard';
 import { LANGUAGES_KEY } from '../languages/api';
 import { useMediaPicker } from '../media/MediaPicker';
 import { saveSettingsGroup, SETTINGS_KEY, settingsQuery } from './api';
@@ -28,6 +30,25 @@ type Draft = Record<string, unknown>;
 
 /** The "nothing chosen" item of a select setting. */
 const NONE = '__none';
+
+/** The order of the sections, the ones set up first on top. A module's own come after these. */
+const ORDER = [
+    'general',
+    'reading',
+    'languages',
+    'login',
+    'seo',
+    'forms',
+    'translation',
+    'maintenance',
+    'scripts',
+    'security',
+];
+
+function place(group: SettingsGroupData): number {
+    const index = ORDER.indexOf(group.name);
+    return index === -1 ? ORDER.length : index;
+}
 
 /**
  * General settings (task 1.14, docs/05): one section per settings group the user may see. The
@@ -40,6 +61,8 @@ export default function SettingsPage() {
     const canView = can(user, 'settings.view');
     const groups = useQuery({ ...settingsQuery, enabled: canView });
     const [active, setActive] = useState<string | null>(null);
+    const [dirty, setDirty] = useState(false);
+    const [switchTo, setSwitchTo] = useState<string | null>(null);
 
     if (!canView) {
         return (
@@ -49,8 +72,18 @@ export default function SettingsPage() {
         );
     }
 
-    const list = groups.data ?? [];
+    const list = [...(groups.data ?? [])].sort((a, b) => place(a) - place(b));
     const current = list.find((group) => group.name === active) ?? list[0];
+
+    const show = (name: string) => {
+        setActive(name);
+        // On a small screen the section is below the list of sections, out of sight.
+        if (!window.matchMedia('(min-width: 1024px)').matches) {
+            window.setTimeout(() => {
+                document.getElementById(`settings-${name}`)?.scrollIntoView({ block: 'start' });
+            });
+        }
+    };
 
     return (
         <>
@@ -80,7 +113,11 @@ export default function SettingsPage() {
                                         aria-current={
                                             group.name === current.name ? 'true' : undefined
                                         }
-                                        onClick={() => setActive(group.name)}
+                                        onClick={() =>
+                                            dirty && group.name !== current.name
+                                                ? setSwitchTo(group.name)
+                                                : show(group.name)
+                                        }
                                         className={cn(
                                             'min-h-9 w-full rounded-md px-3 text-start text-sm',
                                             group.name === current.name
@@ -95,14 +132,36 @@ export default function SettingsPage() {
                         </ul>
                     </nav>
 
-                    <SettingsSection key={current.name} group={current} />
+                    <SettingsSection key={current.name} group={current} onDirtyChange={setDirty} />
                 </div>
             )}
+
+            <ConfirmDialog
+                open={switchTo !== null}
+                onOpenChange={(open) => !open && setSwitchTo(null)}
+                title={t('editor.leave.title')}
+                description={t('editor.leave.description')}
+                confirmLabel={t('editor.leave.leave')}
+                busy={false}
+                onConfirm={() => {
+                    if (switchTo !== null) {
+                        show(switchTo);
+                    }
+                    setSwitchTo(null);
+                }}
+            />
+            <UnsavedChangesGuard when={dirty} />
         </>
     );
 }
 
-function SettingsSection({ group }: { group: SettingsGroupData }) {
+function SettingsSection({
+    group,
+    onDirtyChange,
+}: {
+    group: SettingsGroupData;
+    onDirtyChange: (dirty: boolean) => void;
+}) {
     const { t } = useTranslation();
     const queryClient = useQueryClient();
     const confirmed = useConfirmedRun();
@@ -112,6 +171,11 @@ function SettingsSection({ group }: { group: SettingsGroupData }) {
 
     const values: Draft = { ...group.values, ...draft };
     const dirty = Object.keys(draft).length > 0;
+
+    useEffect(() => {
+        onDirtyChange(dirty);
+        return () => onDirtyChange(false);
+    }, [dirty, onDirtyChange]);
 
     const save = useMutation({
         mutationFn: () =>
@@ -164,7 +228,7 @@ function SettingsSection({ group }: { group: SettingsGroupData }) {
     return (
         <section aria-labelledby={`settings-${group.name}`} className="min-w-0 space-y-4">
             <div className="rounded-lg border bg-card p-4">
-                <h2 id={`settings-${group.name}`} className="text-base font-semibold">
+                <h2 id={`settings-${group.name}`} className="scroll-mt-24 text-base font-semibold">
                     {t(`settings.sections.${group.name}.title`)}
                 </h2>
                 <p className="text-sm text-muted-foreground">

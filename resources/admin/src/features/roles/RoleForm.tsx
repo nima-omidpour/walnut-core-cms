@@ -11,6 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '../../components/ui/dialog';
+import { toast } from '../../components/ui/toaster';
 import { toLatinDigits } from '../../lib/digits';
 import type { RoleData } from '../../types/generated';
 import { useConfirmedRun } from '../auth/password-confirmation';
@@ -104,6 +105,7 @@ function RoleFormBody({ role, onDone }: { role?: RoleData; onDone: () => void })
         }
 
         await queryClient.invalidateQueries({ queryKey: ['roles'] });
+        toast.success(t('common.saved'));
         onDone();
     }
 

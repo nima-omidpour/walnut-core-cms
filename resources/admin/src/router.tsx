@@ -9,6 +9,7 @@ import {
     redirect,
 } from '@tanstack/react-router';
 import { AppLayout } from './components/layout/AppLayout';
+import { NotFoundScreen, UnexpectedErrorScreen } from './components/layout/StatusScreen';
 import {
     mustSetUpTwoFactor,
     requireAuth,
@@ -297,6 +298,8 @@ export function createAppRouter(
         context: { queryClient },
         history,
         defaultPreload: 'intent',
+        defaultNotFoundComponent: NotFoundScreen,
+        defaultErrorComponent: UnexpectedErrorScreen,
     });
 }
 

@@ -11,10 +11,17 @@ import {
 } from '../../components/ui/dialog';
 
 /**
- * Stops the user from leaving the editor with unsaved changes: navigating inside the admin asks
+ * Stops the user from leaving a screen with unsaved changes: navigating inside the admin asks
  * first, and closing or reloading the tab gets the browser's own warning.
  */
-export function UnsavedChangesGuard({ when }: { when: boolean }) {
+export function UnsavedChangesGuard({
+    when,
+    inEditor = false,
+}: {
+    when: boolean;
+    /** The entry editor's own wording. */
+    inEditor?: boolean;
+}) {
     const { t } = useTranslation();
     const blocker = useBlocker({
         shouldBlockFn: () => when,
@@ -38,7 +45,7 @@ export function UnsavedChangesGuard({ when }: { when: boolean }) {
                 </DialogHeader>
                 <DialogFooter>
                     <Button variant="outline" onClick={() => blocker.reset?.()}>
-                        {t('editor.leave.stay')}
+                        {t(inEditor ? 'editor.leave.stay' : 'editor.leave.stayHere')}
                     </Button>
                     <Button variant="destructive" onClick={() => blocker.proceed?.()}>
                         {t('editor.leave.leave')}

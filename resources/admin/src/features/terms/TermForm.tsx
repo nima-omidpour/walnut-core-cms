@@ -11,6 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '../../components/ui/dialog';
+import { toast } from '../../components/ui/toaster';
 import { isHttpUrl } from '../../lib/safe-url';
 import type { LanguageData, TaxonomyData, TermData } from '../../types/generated';
 import { languagesQuery } from '../languages/api';
@@ -228,6 +229,7 @@ function TermFormBody({
             queryClient.removeQueries({ queryKey: ['terms', term.id] });
         }
         await queryClient.invalidateQueries({ queryKey: TAXONOMIES_KEY });
+        toast.success(t('common.saved'));
         onDone();
     }
 

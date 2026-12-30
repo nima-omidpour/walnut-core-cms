@@ -15,6 +15,7 @@ import {
 } from '../../components/ui/select';
 import { toast } from '../../components/ui/toaster';
 import type { ThemeSettingData } from '../../types/generated';
+import { UnsavedChangesGuard } from '../entries/UnsavedChangesGuard';
 import { appearanceQuery, saveThemeSettings } from './api';
 
 type Values = Record<string, string | boolean>;
@@ -79,6 +80,7 @@ export function ThemeSettingsForm({
             <Button type="submit" disabled={!dirty || saving} aria-busy={saving}>
                 {t('common.save')}
             </Button>
+            <UnsavedChangesGuard when={dirty} />
         </form>
     );
 }

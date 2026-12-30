@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/button';
 import { toast } from '../../components/ui/toaster';
 import type { FormData as FormDefinition } from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
+import { UnsavedChangesGuard } from '../entries/UnsavedChangesGuard';
 import { formQuery, FORMS_KEY, saveForm } from './api';
 import { FieldsDesigner } from './FieldsDesigner';
 import {
@@ -63,7 +64,15 @@ function Editor({ form }: { form: FormDefinition | undefined }) {
         await queryClient.invalidateQueries({ queryKey: FORMS_KEY });
         toast.success(t('forms.saved'));
         if (form === undefined) {
-            await navigate({ to: '/forms/$formId', params: { formId: String(saved.id) } });
+            await navigate({
+                to: '/forms/$formId',
+                params: { formId: String(saved.id) },
+                // Everything is saved, but this screen still counts as changed.
+                ignoreBlocker: true,
+            });
+        } else {
+            // What was just saved is what later changes are compared with.
+            editor.reset(editor.getValues());
         }
     }
 
@@ -143,6 +152,7 @@ function Editor({ form }: { form: FormDefinition | undefined }) {
 
                 <SubmitButton>{t('common.save')}</SubmitButton>
             </Form>
+            <UnsavedChangesGuard when={editor.formState.isDirty} />
         </>
     );
 }

@@ -6,7 +6,16 @@ export const fa = {
     common: {
         close: 'بستن',
         save: 'ذخیره',
+        saved: 'ذخیره شد.',
         forbidden: 'شما اجازه دیدن این صفحه را ندارید.',
+    },
+    status: {
+        notFound: 'این صفحه پیدا نشد',
+        notFoundHint: 'شاید نشانی اشتباه باشد یا این صفحه دیگر وجود نداشته باشد.',
+        toDashboard: 'رفتن به داشبورد',
+        failed: 'این صفحه باز نشد',
+        failedHint: 'ارتباط با سایت برقرار نشد یا پاسخ درستی نرسید. کمی بعد دوباره تلاش کنید.',
+        retry: 'تلاش دوباره',
     },
     language: { fa: 'فارسی', en: 'English' },
     shell: {
@@ -243,7 +252,7 @@ export const fa = {
             failed: 'کپی روی {{disk}} ناموفق بود',
         },
         kept: 'نگهداری',
-        keptValue: 'نسخه‌های روزانهٔ {{count}} روز آخر، و ۳ نسخهٔ تازهٔ دیگر',
+        keptValue: 'نسخه‌های روزانهٔ {{shown}} روز آخر، و ۳ نسخهٔ تازهٔ دیگر',
         appKeyNote:
             'APP_KEY و فایل ‎.env داخل پشتیبان نیستند. APP_KEY را جای دیگری نگه دارید: بدون آن، رمزهای دومرحله‌ای و تنظیمات رمزشده بازیابی نمی‌شوند. راهنمای بازیابی: docs/12-backup-restore.md.',
         empty: 'هنوز پشتیبانی ساخته نشده است.',
@@ -258,7 +267,7 @@ export const fa = {
         none: '—',
         noUser: 'بدون کاربر واردشده',
         change: '{{field}}: {{before}} ← {{after}}',
-        moreChanges: 'و {{count}} مورد دیگر',
+        moreChanges: 'و {{shown}} مورد دیگر',
         filters: { user: 'کاربر', module: 'بخش', period: 'بازه زمانی' },
         periods: {
             today: 'امروز',
@@ -935,6 +944,7 @@ export const fa = {
             title: 'تغییرات ذخیره نشده‌اند',
             description: 'اگر اکنون بروید، تغییرات ذخیره‌نشده از دست می‌روند.',
             stay: 'ماندن در ویرایشگر',
+            stayHere: 'ماندن در همین صفحه',
             leave: 'رفتن بدون ذخیره',
         },
         publish: {

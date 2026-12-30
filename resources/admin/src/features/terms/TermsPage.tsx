@@ -166,7 +166,7 @@ export default function TermsPage() {
                             className="space-y-3"
                         >
                             <div className="flex flex-wrap items-center gap-2">
-                                <p className="flex-1 text-sm text-muted-foreground">
+                                <p className="w-full text-sm text-muted-foreground sm:w-auto sm:flex-1">
                                     {taxonomy.hierarchical
                                         ? t('terms.hintNested')
                                         : t('terms.hintFlat')}

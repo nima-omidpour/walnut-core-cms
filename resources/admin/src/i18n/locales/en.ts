@@ -4,7 +4,17 @@ export const en = {
     common: {
         close: 'Close',
         save: 'Save',
+        saved: 'Saved.',
         forbidden: 'You do not have access to this page.',
+    },
+    status: {
+        notFound: 'This page was not found',
+        notFoundHint: 'The address may be wrong, or the page no longer exists.',
+        toDashboard: 'Go to the dashboard',
+        failed: 'This page could not be opened',
+        failedHint:
+            'The site could not be reached, or its answer was not right. Try again shortly.',
+        retry: 'Try again',
     },
     language: { fa: 'فارسی', en: 'English' },
     shell: {
@@ -242,7 +252,7 @@ export const en = {
             failed: 'Copy to {{disk}} failed',
         },
         kept: 'Kept',
-        keptValue: 'The daily backups of the last {{count}} days, and the 3 newest others',
+        keptValue: 'The daily backups of the last {{shown}} days, and the 3 newest others',
         appKeyNote:
             'APP_KEY and the .env file are not inside a backup. Keep APP_KEY somewhere else: without it, two-factor secrets and encrypted settings cannot be recovered. Restore steps: docs/12-backup-restore.md.',
         empty: 'No backup has been made yet.',
@@ -257,7 +267,7 @@ export const en = {
         none: '—',
         noUser: 'No signed-in user',
         change: '{{field}}: {{before}} → {{after}}',
-        moreChanges: 'and {{count}} more',
+        moreChanges: 'and {{shown}} more',
         filters: { user: 'User', module: 'Module', period: 'Period' },
         periods: {
             today: 'Today',
@@ -927,6 +937,7 @@ export const en = {
             title: 'Your changes are not saved',
             description: 'If you leave now, your unsaved changes are lost.',
             stay: 'Stay in the editor',
+            stayHere: 'Stay on this page',
             leave: 'Leave without saving',
         },
         publish: {
