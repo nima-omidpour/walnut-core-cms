@@ -9,6 +9,7 @@ use App\Core\Content\Blocks\BlockRegistry;
 use App\Core\Content\Blocks\Field;
 use App\Core\Content\Blocks\RichText;
 use App\Core\Content\Models\Entry;
+use App\Core\Content\Types\ContentField;
 use App\Core\Content\Types\ContentFieldType;
 
 /**
@@ -39,17 +40,34 @@ final class EntrySearchText
         $this->bytes = 0;
         $parts = [$entry->title, (string) $entry->excerpt];
 
-        $values = $entry->fields ?? [];
-        foreach ($entry->contentType()->fields as $field) {
-            $value = $values[$field->name] ?? null;
-            if (in_array($field->type, [ContentFieldType::Text, ContentFieldType::Textarea], true) && is_string($value)) {
-                $parts[] = $value;
-            }
-        }
+        $this->fields($entry->contentType()->fields, $entry->fields ?? [], $parts);
 
         $this->collect($entry->content ?? [], $parts, inReusable: false);
 
         return implode("\n", array_filter($parts, fn (string $part): bool => $part !== ''));
+    }
+
+    /**
+     * The text fields of a content type, those in the rows of its lists included.
+     *
+     * @param  list<ContentField>  $fields
+     * @param  array<mixed>  $values
+     * @param  list<string>  $parts
+     */
+    private function fields(array $fields, array $values, array &$parts): void
+    {
+        foreach ($fields as $field) {
+            $value = $values[$field->name] ?? null;
+            if (is_string($value) && in_array($field->type, [ContentFieldType::Text, ContentFieldType::Textarea], true)) {
+                $this->add($value, $parts);
+            } elseif (is_array($value) && $field->type === ContentFieldType::List) {
+                foreach ($value as $row) {
+                    if (is_array($row)) {
+                        $this->fields($field->fields, $row, $parts);
+                    }
+                }
+            }
+        }
     }
 
     /**

@@ -1,4 +1,4 @@
-import { ImageIcon, Trash2, X } from 'lucide-react';
+import { FileText, ImageIcon, Trash2, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +16,7 @@ import {
 } from '../../components/ui/select';
 import { displayDigits, formatNumber } from '../../lib/digits';
 import { NumberInput } from '../../components/ui/number-input';
-import { atTimeOfDay, DISPLAY_TIME_ZONE, formatDate, timeOfDay } from '../../lib/jalali';
+import { atTimeOfDay, formatDate, timeOfDay } from '../../lib/jalali';
 import { isHttpUrl } from '../../lib/safe-url';
 import { siteName } from '../../lib/site';
 import type {
@@ -29,8 +29,11 @@ import type {
 } from '../../types/generated';
 import type { MediaSource } from '../blocks/context';
 import { allowsTaxonomy, type EntryType } from '../content-types/api';
+import { dayToInstant, instantToDay } from './day';
 import { EntryStatusBadge } from './EntryStatusBadge';
 import { DEFAULT_ROBOTS, ROBOTS, type EntryFormValues } from './form';
+import { ListField } from './ListField';
+import { useRowOptions } from './use-row-options';
 import { publicPath } from './public-path';
 
 const textareaClass =
@@ -80,6 +83,8 @@ export function EditorSidebar({
     const status = entry?.status ?? 'new';
     const dateEditable = canPublish && !readOnly && status !== 'published';
     const type = contentType.name;
+    const lists = contentType.fields.filter((field) => field.type === 'list');
+    const details = contentType.fields.filter((field) => field.type !== 'list');
 
     return (
         <div className="divide-y-0">
@@ -107,12 +112,25 @@ export function EditorSidebar({
                 <SlugField type={type} locale={locale} readOnly={readOnly} />
             </Section>
 
-            {contentType.fields.length > 0 && (
+            {/* A list is a part of its own ("Rooms"), above the single values. */}
+            {lists.map((field) => (
+                <Section key={field.name} title={field.label}>
+                    <ListField
+                        field={field}
+                        fields={contentType.fields}
+                        media={media}
+                        readOnly={readOnly}
+                    />
+                </Section>
+            ))}
+
+            {details.length > 0 && (
                 <Section title={t('editor.sidebar.details')}>
-                    {contentType.fields.map((field) => (
+                    {details.map((field) => (
                         <CustomField
                             key={field.name}
                             field={field}
+                            fields={contentType.fields}
                             media={media}
                             readOnly={readOnly}
                         />
@@ -360,35 +378,19 @@ function TermPicker({ taxonomy, readOnly }: { taxonomy: TaxonomyData; readOnly: 
 /** The select's value for "none"; Radix selects cannot hold an empty string. */
 const NONE = '__none';
 
-/** `Y-m-d` (how date fields are stored) as an instant inside that day in Tehran. */
-function dayToInstant(value: unknown): string | null {
-    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
-        ? `${value}T12:00:00Z`
-        : null;
-}
-
-const dayFormat = new Intl.DateTimeFormat('en-CA', {
-    timeZone: DISPLAY_TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-});
-
-/** The Tehran day of an instant, as `Y-m-d`. */
-function instantToDay(value: string | null): string | null {
-    return value === null ? null : dayFormat.format(new Date(value));
-}
-
 /**
  * One field the content type declares (task 3.2), bound to `fields.<name>`. The server checks
  * every value and requires the required ones when the entry is published or scheduled.
  */
 function CustomField({
     field,
+    fields,
     media,
     readOnly,
 }: {
     field: ContentFieldData;
+    /** Every field of the content type, for the lists that references choose from. */
+    fields: readonly ContentFieldData[];
     media: MediaSource | null;
     readOnly: boolean;
 }) {
@@ -488,6 +490,8 @@ function CustomField({
                     )}
                 </FormField>
             );
+        case 'reference':
+            return <ReferenceField field={field} fields={fields} readOnly={readOnly} />;
         case 'date':
             return (
                 <FormField {...common}>
@@ -516,8 +520,9 @@ function CustomField({
                         name={name}
                         media={media}
                         readOnly={readOnly}
-                        chooseLabel={t('editor.sidebar.chooseImage')}
-                        removeLabel={t('editor.sidebar.removeImage')}
+                        anyFile
+                        chooseLabel={t('media.upload.choose')}
+                        removeLabel={t('editor.rows.removeMedia', { field: field.label })}
                     />
                     {field.help !== null && (
                         <p className="text-xs text-muted-foreground">{field.help}</p>
@@ -542,6 +547,55 @@ function CustomField({
                 </FormField>
             );
     }
+}
+
+/** A choice among the rows of one of the entry's lists (ADR 0022). */
+function ReferenceField({
+    field,
+    fields,
+    readOnly,
+}: {
+    field: ContentFieldData;
+    fields: readonly ContentFieldData[];
+    readOnly: boolean;
+}) {
+    const { t } = useTranslation();
+    const choices = useRowOptions([field], fields)[field.of ?? ''] ?? [];
+
+    return (
+        <FormField
+            name={`fields.${field.name}`}
+            label={field.label}
+            required={field.required}
+            description={field.help ?? undefined}
+        >
+            {({ value, onChange, onBlur, name, id, ...aria }) => (
+                <Select
+                    name={name}
+                    disabled={readOnly}
+                    value={choices.some((choice) => choice.value === value) ? String(value) : NONE}
+                    onValueChange={(next) => onChange(next === NONE ? null : next)}
+                >
+                    <SelectTrigger
+                        id={id}
+                        onBlur={onBlur}
+                        aria-invalid={aria['aria-invalid']}
+                        aria-describedby={aria['aria-describedby']}
+                    >
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value={NONE}>{t('editor.sidebar.noValue')}</SelectItem>
+                        {choices.map((choice) => (
+                            <SelectItem key={choice.value} value={choice.value}>
+                                {choice.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            )}
+        </FormField>
+    );
 }
 
 /** The theme template, from the ones the content type offers; "default" stores none. */
@@ -593,12 +647,15 @@ function ImageIdField({
     name,
     media,
     readOnly,
+    anyFile = false,
     chooseLabel,
     removeLabel,
 }: {
     name: 'featured_image' | 'seo.og_image_id' | `fields.${string}`;
     media: MediaSource | null;
     readOnly: boolean;
+    /** Not only pictures: the field may hold a PDF, for example. */
+    anyFile?: boolean;
     chooseLabel: string;
     removeLabel: string;
 }) {
@@ -613,11 +670,12 @@ function ImageIdField({
                 const raw: unknown = field.value;
                 const id = typeof raw === 'number' && Number.isInteger(raw) && raw > 0 ? raw : null;
                 const thumbnail = id === null ? null : (media?.thumbnail?.(id) ?? null);
+                const fileName = id === null ? null : (media?.fileName?.(id) ?? null);
                 const choose = async () => {
                     if (media === null) {
                         return;
                     }
-                    const [item] = await media.pick({ multiple: false });
+                    const [item] = await media.pick({ multiple: false, anyFile });
                     if (item !== undefined) {
                         field.onChange(item.id);
                     }
@@ -634,7 +692,16 @@ function ImageIdField({
                                 />
                             ) : (
                                 <span className="flex size-16 items-center justify-center rounded-md border bg-muted text-xs text-muted-foreground">
-                                    {displayDigits(`#${id}`, i18n.language)}
+                                    {fileName === null ? (
+                                        displayDigits(`#${id}`, i18n.language)
+                                    ) : (
+                                        <FileText className="size-5" aria-hidden="true" />
+                                    )}
+                                </span>
+                            )}
+                            {thumbnail === null && fileName !== null && (
+                                <span className="min-w-0 flex-1 truncate text-sm" dir="ltr">
+                                    {fileName}
                                 </span>
                             )}
                             {!readOnly && (

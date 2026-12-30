@@ -89,12 +89,33 @@ $this->app->make(ContentTypeRegistry::class)->register(new ContentType(
 ));
 ```
 
-- Field types: `text`, `textarea`, `number`, `boolean`, `select`, `url`, `date`, `media`.
+- Field types: `text`, `textarea`, `number`, `boolean`, `select`, `url`, `date`, `media`, `list`, `reference`.
 - Required fields block publishing and scheduling, not saving a draft.
 - Taxonomies are database rows: create them in a module migration with `insertOrIgnore` (see the Portfolio migration).
 - Labels are source strings passed through `__()`; translate them in `lang/fa.json`.
 - Content types use the shared `content.*` permissions.
 - When the module is off, its entries stay in the database but leave the public site, sitemaps and search.
+
+A **list** holds rows with fields of their own, and a **reference** chooses one of those rows (ADR 0022):
+
+```php
+ContentField::list('halls', 'Halls', [
+    ContentField::text('name', 'Name', required: true),
+    ContentField::media('map', 'Map'),
+]),
+ContentField::list('seats', 'Seats', [
+    ContentField::text('number', 'Number', required: true, max: 20),
+    ContentField::number('row', 'Row', min: 0, max: 100),
+    ContentField::reference('hall', 'Hall', of: 'halls'),
+    ContentField::select('state', 'State', ['free' => 'Free', 'sold' => 'Sold'], required: true),
+], max: 500, numbering: new ListNumbering(group: 'row', number: 'number')),
+```
+
+- Rows are stored in `$entry->fields['seats']` as `['id' => '…', 'number' => '201', 'row' => 2, …]`; an empty value has no key. `hall` holds the `id` of a hall.
+- The public view's `$fields` leaves lists out, so show them in your own template.
+- The first text field names a row where it is chosen. A required select in a row starts at its first option.
+- `numbering` adds an "Add many" button: rows 2 to 8 with 4 seats each become 201 to 804.
+- A list holds 50 rows unless `max` says otherwise, 1000 at most.
 
 ### A block
 

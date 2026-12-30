@@ -79,6 +79,13 @@ final readonly class ContentType
             }
             $names[$field->name] = true;
         }
+        foreach ($fields as $field) {
+            foreach ([$field, ...$field->fields] as $candidate) {
+                if ($candidate->of !== null && $this->field($candidate->of)?->type !== ContentFieldType::List) {
+                    throw new InvalidArgumentException("The field \"{$candidate->name}\" of the content type \"{$name}\" chooses from \"{$candidate->of}\", which is not a list of that type.");
+                }
+            }
+        }
         foreach (array_keys($templates) as $template) {
             if (preg_match(self::TEMPLATE_PATTERN, $template) !== 1) {
                 throw new InvalidArgumentException("Invalid template name \"{$template}\" for the content type \"{$name}\".");

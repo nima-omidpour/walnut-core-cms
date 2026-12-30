@@ -1,6 +1,6 @@
 # 09 Task list
 
-69 tasks in 5 milestones. Work through them in order within each milestone (**task 0.17 comes before 0.11**). Tick a task in the same commit that completes it.
+70 tasks in 5 milestones. Work through them in order within each milestone (**task 0.17 comes before 0.11**). Tick a task in the same commit that completes it.
 
 ## How to use this list
 1. Pick the next unchecked task.
@@ -35,7 +35,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 | [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 17/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 20/21 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 7/10 |
-| [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 17 | 2 / 8 / 7 | 13/17 |
+| [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 18 | 2 / 9 / 7 | 14/18 |
 | [M4 Platform](#m4-platform-months-6-12-after-v10) | months 6-12, after v1.0 | 4 | 1 / 1 / 2 | 0/4 |
 
 ---
@@ -436,6 +436,11 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 - [x] **4.7 Customisable sign-in page** · 🔵 _Sonnet 5.5_ · Effort **L** (asked for by the owner on 2026-12-26)
   - New layout for the sign-in, forgotten-password and new-password pages, with a button that shows the password
   - Settings for the logo, picture, title, text, main colour, corners and an always-dark look; plain by default
+
+- [x] **4.8 List fields for content types** · 🟣 _Opus 5.5_ · Effort **M** (asked for by the owner on 2026-12-30, ADR 0022)
+  - Two field types: a list of rows with fields of their own, and a choice of one row of such a list
+  - Rows edited as a table in a dialog, with adding many numbered rows at once
+  - Rows keep an id that never changes, so translations follow each row's values
 
 ---
 

@@ -8,6 +8,7 @@ use App\Core\Content\Blocks\BlockFieldType;
 use App\Core\Content\Blocks\BlockRegistry;
 use App\Core\Content\Blocks\Field;
 use App\Core\Content\Blocks\RichText;
+use App\Core\Content\Types\ContentField;
 use App\Core\Content\Types\ContentFieldType;
 use App\Core\Content\Types\ContentType;
 use App\Core\I18n\Digits;
@@ -100,12 +101,89 @@ final class MergeRun
 
         foreach ($type->fields as $field) {
             [$now, $before, $mine] = [$s[$field->name] ?? null, $p[$field->name] ?? null, $t[$field->name] ?? null];
-            $result[$field->name] = in_array($field->type, [ContentFieldType::Text, ContentFieldType::Textarea], true)
-                ? $this->text(['fields', $field->name], self::string($now), self::string($before), self::string($mine), true, $field->max === null ? null : (int) $field->max, $field->type === ContentFieldType::Textarea)
-                : $this->value($now, $before, $mine, true);
+            $result[$field->name] = $field->type === ContentFieldType::List
+                ? $this->rows(['fields', $field->name], $field, self::list($now), self::list($before), self::list($mine))
+                : $this->field(['fields', $field->name], $field, $now, $before, $mine, true);
         }
 
         return array_filter($result, fn (mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * @param  list<string|int>  $path
+     */
+    private function field(array $path, ContentField $field, mixed $s, mixed $p, mixed $t, bool $known): mixed
+    {
+        return in_array($field->type, [ContentFieldType::Text, ContentFieldType::Textarea], true)
+            ? $this->text($path, self::string($s), self::string($p), self::string($t), $known, $field->max === null ? null : (int) $field->max, $field->type === ContentFieldType::Textarea)
+            : $this->value($s, $p, $t, $known);
+    }
+
+    /**
+     * The rows of a list field, matched by id and in the source's order. A row only the
+     * translation has stays, at the end; one the translator removed is not brought back. When
+     * only values are copied, a new row whose texts need translating waits for them.
+     *
+     * @param  list<string|int>  $path
+     * @param  array<mixed>  $s
+     * @param  array<mixed>  $p
+     * @param  array<mixed>  $t
+     * @return list<array<string, mixed>>|null
+     */
+    private function rows(array $path, ContentField $list, array $s, array $p, array $t): ?array
+    {
+        if ($s == $p && ! $this->first) {
+            return $t === [] ? null : array_values($t);
+        }
+
+        [$before, $mine] = [self::byId($p), self::byId($t)];
+        $result = [];
+        $seen = [];
+        foreach ($s as $row) {
+            $id = self::id($row);
+            $seen[$id] = true;
+            $known = isset($before[$id], $mine[$id]);
+            if (isset($before[$id]) && ! isset($mine[$id])) {
+                continue;
+            }
+            if (! $known && ! $this->translate && ! isset($mine[$id]) && $this->hasWords($list, self::list($row))) {
+                continue;
+            }
+
+            $merged = [ContentField::ROW_ID => $id];
+            foreach ($list->fields as $field) {
+                $name = $field->name;
+                $value = $this->field([...$path, count($result), $name], $field, $row[$name] ?? null, $before[$id][$name] ?? null, $mine[$id][$name] ?? null, $known);
+                if ($value !== null) {
+                    $merged[$name] = $value;
+                }
+            }
+            $result[] = $merged;
+        }
+
+        foreach ($mine as $id => $row) {
+            if (! isset($seen[$id]) && ! isset($before[$id])) {
+                $result[] = $row;
+            }
+        }
+
+        return $result === [] ? null : $result;
+    }
+
+    /**
+     * Whether a row holds text to translate.
+     *
+     * @param  array<mixed>  $row
+     */
+    private function hasWords(ContentField $list, array $row): bool
+    {
+        foreach ($list->fields as $field) {
+            if (in_array($field->type, [ContentFieldType::Text, ContentFieldType::Textarea], true) && $this->translatable((string) self::string($row[$field->name] ?? null))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -19,5 +19,5 @@ Task 3.2 lets a module declare its own kinds of content (a portfolio, a team, se
 ## Consequences
 - The TypeScript `EntryType` union is gone; `type` is `string` in every entry data class. The admin keeps built-in stand-ins for page and post so screens work before the types load.
 - Field labels and type labels are translated on the server, in the request's locale; modules ship their own `lang/fa.json`.
-- No per-type permissions, no repeater or relation fields, and no admin UI to define types. Types are code. These can come later without changing the storage.
+- No per-type permissions, no repeater or relation fields (added later: ADR 0022), and no admin UI to define types. Types are code. These can come later without changing the storage.
 - A module that is switched off hides its public pages; its entries come back when it is switched on again. Its taxonomy rows and terms stay.

@@ -18,6 +18,7 @@ final class ContentFieldData extends Data
 {
     /**
      * @param  list<ContentOptionData>|null  $options  select only
+     * @param  list<ContentFieldData>|null  $fields  list only: the fields of each row
      */
     public function __construct(
         public string $name,
@@ -29,10 +30,15 @@ final class ContentFieldData extends Data
         public ?array $options,
         /** number: smallest value; text and textarea: shortest length. */
         public int|float|null $min,
-        /** number: largest value; text and textarea: longest length. */
+        /** number: largest value; text and textarea: longest length; list: most rows. */
         public int|float|null $max,
         /** number: whether decimals are allowed. */
         public bool $decimals,
+        public ?array $fields,
+        /** reference: the list field whose rows can be chosen, by their `id`. */
+        public ?string $of,
+        /** list: how to add many rows at once; null when it cannot. */
+        public ?ListNumberingData $numbering,
     ) {}
 
     public static function fromField(ContentField $field): self
@@ -55,6 +61,11 @@ final class ContentFieldData extends Data
             min: $field->min,
             max: $field->max,
             decimals: $field->decimals,
+            fields: $field->type === ContentFieldType::List
+                ? array_map(fn (ContentField $item): self => self::fromField($item), $field->fields)
+                : null,
+            of: $field->of,
+            numbering: $field->numbering === null ? null : new ListNumberingData($field->numbering->group, $field->numbering->number),
         );
     }
 }

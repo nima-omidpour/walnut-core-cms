@@ -11,14 +11,17 @@ use App\Core\Content\Types\ContentField;
 use App\Core\Content\Types\ContentFieldType;
 use App\Core\Content\Types\ContentType;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use LogicException;
 use Throwable;
 
 /**
  * Turns submitted custom fields (`fields`) into what is stored, by the entry's content type
  * (task 3.2): each declared field is checked and normalised (numbers to numbers, empty text to
  * null, dates to `Y-m-d`), the featured image is kept when the type has one, and anything the
- * type does not declare is dropped. Every problem is reported at once, keyed `fields.<name>`.
+ * type does not declare is dropped. Every problem is reported at once, keyed `fields.<name>`; one
+ * inside a list (ADR 0022) says which row it is in.
  *
  * Required fields may be empty while an entry is a draft or waiting for review; `assertComplete`
  * checks them when the entry is published or scheduled, and when a public entry is saved.
@@ -26,6 +29,9 @@ use Throwable;
 final class PrepareEntryFields
 {
     private const URL_MAX = 2048;
+
+    /** Ids the editor makes for blocks and rows. */
+    private const ROW_ID_PATTERN = '/^[A-Za-z0-9_-]{1,40}$/D';
 
     /**
      * @param  array<string, mixed>|null  $fields  submitted fields
@@ -53,7 +59,9 @@ final class PrepareEntryFields
                 continue;
             }
             try {
-                $value = $this->normalize($field, $fields[$field->name]);
+                $value = $field->type === ContentFieldType::List
+                    ? $this->rows($field, $fields[$field->name], $errors)
+                    : $this->normalize($field, $fields[$field->name]);
             } catch (InvalidFieldValue $e) {
                 $errors['fields.'.$field->name] = [$e->getMessage()];
 
@@ -68,7 +76,104 @@ final class PrepareEntryFields
             throw ValidationException::withMessages($errors);
         }
 
+        $stored = $this->withoutLostReferences($type, $stored);
+
         return $stored === [] ? null : $stored;
+    }
+
+    /**
+     * The rows of a list. Each keeps its `id`; a new or repeated one gets another. A problem is
+     * added to `$errors` under the list, with the row it is in.
+     *
+     * @param  array<string, list<string>>  $errors
+     * @return list<array<string, mixed>>|null
+     *
+     * @throws InvalidFieldValue
+     */
+    private function rows(ContentField $list, mixed $value, array &$errors): ?array
+    {
+        if ($value === null || $value === '' || $value === []) {
+            return null;
+        }
+        if (! is_array($value) || ! array_is_list($value)) {
+            throw new InvalidFieldValue(__('This field must be a list.'));
+        }
+        if (count($value) > (int) $list->max) {
+            throw new InvalidFieldValue(__('This list may not have more than :max items.', ['max' => (int) $list->max]));
+        }
+
+        $rows = [];
+        $ids = [];
+        foreach ($value as $index => $given) {
+            if (! is_array($given)) {
+                throw new InvalidFieldValue(__('This field must be a list.'));
+            }
+            $id = $given[ContentField::ROW_ID] ?? null;
+            if (! is_string($id) || preg_match(self::ROW_ID_PATTERN, $id) !== 1 || isset($ids[$id])) {
+                $id = Str::random(12);
+            }
+            $ids[$id] = true;
+
+            $row = [ContentField::ROW_ID => $id];
+            foreach ($list->fields as $field) {
+                try {
+                    $item = $this->normalize($field, $given[$field->name] ?? null);
+                } catch (InvalidFieldValue $e) {
+                    $errors['fields.'.$list->name][] = $this->inRow($index, $field, $e->getMessage());
+
+                    continue;
+                }
+                if ($item !== null) {
+                    $row[$field->name] = $item;
+                }
+            }
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    private function inRow(int $index, ContentField $field, string $message): string
+    {
+        return __('Row :row, “:field”: :message', ['row' => $index + 1, 'field' => __($field->label), 'message' => $message]);
+    }
+
+    /**
+     * Drops references to rows that were removed, so none is ever stored without its row.
+     *
+     * @param  array<string, mixed>  $stored
+     * @return array<string, mixed>
+     */
+    private function withoutLostReferences(ContentType $type, array $stored): array
+    {
+        $ids = [];
+        foreach ($type->fields as $field) {
+            if ($field->type === ContentFieldType::List) {
+                $rows = $stored[$field->name] ?? [];
+                $ids[$field->name] = is_array($rows) ? array_column($rows, ContentField::ROW_ID, ContentField::ROW_ID) : [];
+            }
+        }
+
+        foreach ($type->fields as $field) {
+            if ($field->of !== null && ! isset($ids[$field->of][$stored[$field->name] ?? ''])) {
+                unset($stored[$field->name]);
+            }
+            if ($field->type !== ContentFieldType::List || ! is_array($stored[$field->name] ?? null)) {
+                continue;
+            }
+            foreach ($field->fields as $item) {
+                if ($item->of === null) {
+                    continue;
+                }
+                foreach ($stored[$field->name] as $index => $row) {
+                    if (! isset($ids[$item->of][$row[$item->name] ?? ''])) {
+                        unset($stored[$field->name][$index][$item->name]);
+                    }
+                }
+            }
+        }
+
+        return $stored;
     }
 
     /**
@@ -82,6 +187,14 @@ final class PrepareEntryFields
         foreach ($type->fields as $field) {
             if ($field->required && self::isEmpty($entry->fields[$field->name] ?? null)) {
                 $errors['fields.'.$field->name] = [__('Fill in “:field” before publishing.', ['field' => __($field->label)])];
+            }
+            $rows = $field->type === ContentFieldType::List ? ($entry->fields[$field->name] ?? null) : null;
+            foreach (is_array($rows) ? array_values($rows) : [] as $index => $row) {
+                foreach ($field->fields as $item) {
+                    if ($item->required && self::isEmpty($row[$item->name] ?? null)) {
+                        $errors['fields.'.$field->name][] = __('Row :row: fill in “:field” before publishing.', ['row' => $index + 1, 'field' => __($item->label)]);
+                    }
+                }
             }
         }
 
@@ -116,6 +229,8 @@ final class PrepareEntryFields
             ContentFieldType::Url => $this->url($value),
             ContentFieldType::Date => $this->date($value),
             ContentFieldType::Media => $this->media($value),
+            ContentFieldType::Reference => $this->reference($value),
+            ContentFieldType::List => throw new LogicException('Lists are read by rows().'),
         };
     }
 
@@ -244,6 +359,20 @@ final class PrepareEntryFields
         }
         if (! is_int($value) || $value < 1) {
             throw new InvalidFieldValue(__('Choose a file from the media library.'));
+        }
+
+        return $value;
+    }
+
+    /**
+     * The id of a row; withoutLostReferences() checks that the row is there.
+     *
+     * @throws InvalidFieldValue
+     */
+    private function reference(mixed $value): string
+    {
+        if (! is_string($value) || preg_match(self::ROW_ID_PATTERN, $value) !== 1) {
+            throw new InvalidFieldValue(__('Choose one of the options.'));
         }
 
         return $value;

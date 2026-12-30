@@ -17,7 +17,8 @@ use Throwable;
  * type declares them: numbers and dates in the site's language (Jalali dates and Persian digits
  * in Persian), yes or no for a switch, the option's label for a select, and the image for a media
  * field (all images in one query). Empty fields, and values that no longer pass their field's
- * rules, are left out.
+ * rules, are left out. So are lists and references: they are data for the type's own template,
+ * which reads them from `$entry->fields`.
  */
 final class MakeEntryFieldValues
 {
@@ -67,6 +68,7 @@ final class MakeEntryFieldValues
                 ContentFieldType::Media => is_int($value) && isset($images[$value])
                     ? new EntryFieldValue($field->name, $label, $field->type->value, $images[$value]->alt, $value, image: $images[$value])
                     : null,
+                ContentFieldType::List, ContentFieldType::Reference => null,
             };
             if ($item !== null) {
                 $values[] = $item;

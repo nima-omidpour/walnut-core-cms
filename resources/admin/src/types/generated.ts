@@ -79,8 +79,11 @@ options: ContentOptionData[] | null,
 min: number | null,
 max: number | null,
 decimals: boolean,
+fields: ContentFieldData[] | null,
+of: string | null,
+numbering: ListNumberingData | null,
 };
-export type ContentFieldType = 'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'url' | 'date' | 'media';
+export type ContentFieldType = 'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'url' | 'date' | 'media' | 'list' | 'reference';
 export type ContentOptionData = {
 value: string,
 label: string,
@@ -338,6 +341,10 @@ content: any[],
 author: EntryAuthorData | null,
 created_at: string | null,
 updated_at: string | null,
+};
+export type ListNumberingData = {
+group: string,
+number: string,
 };
 export type Locale = 'fa' | 'ar' | 'en';
 export type LogData = {
