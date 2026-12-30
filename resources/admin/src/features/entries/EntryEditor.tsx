@@ -342,35 +342,78 @@ export function EntryEditor({
         save: () => persist('autosave'),
     });
 
+    function failureText(error: unknown): string {
+        return displayDigits(serverMessage(error) ?? t('form.unexpected'), lang);
+    }
+
     async function withBusy(work: () => Promise<void>) {
         setBusy(true);
         try {
             await work();
         } catch (error) {
             if (!isEditConflict(error)) {
-                toast.error(serverMessage(error) ?? t('form.unexpected'));
+                toast.error(failureText(error));
             }
         } finally {
             setBusy(false);
         }
     }
 
+    /**
+     * Takes the user to the first field with a problem, in the text or in the side panel. The field
+     * shows its own message; `otherwise` is said when no field on the screen does.
+     */
+    function showFirstError(otherwise: string) {
+        if (wide) {
+            setSidebarOpen(true);
+        } else if (form.getValues('title').trim() !== '') {
+            setSheetOpen(true);
+        }
+        // Once the dialog is closed, the panel is open and the messages are drawn.
+        window.setTimeout(() => {
+            const field = document.querySelector<HTMLElement>(
+                '[aria-invalid="true"], [data-invalid="true"]',
+            );
+            if (field === null) {
+                setSheetOpen(false);
+                toast.error(otherwise);
+                return;
+            }
+            field.scrollIntoView({ block: 'center' });
+            field.focus({ preventScroll: true });
+        }, 200);
+    }
+
     async function confirmPublish() {
         if (!(await form.trigger())) {
             setPublishOpen(false);
+            showFirstError(t('form.unexpected'));
             return;
         }
         await withBusy(async () => {
-            const saved = await persist('save');
-            const at = form.getValues('published_at');
-            const result =
-                plan === 'now'
+            const saveAndPublish = async () => {
+                const saved = await persist('save');
+                const at = form.getValues('published_at');
+                return plan === 'now'
                     ? await runEntryAction(saved.id, 'publish')
                     : plan === 'schedule' && at !== null
                       ? await scheduleEntry(saved.id, at)
                       : plan === 'submit'
                         ? await runEntryAction(saved.id, 'submit')
                         : saved;
+            };
+            const result = await saveAndPublish().catch((error: unknown) => {
+                // The fields the problem is about are behind the dialog.
+                setPublishOpen(false);
+                if (applyServerErrors(form as unknown as UseFormReturn<FieldValues>, error)) {
+                    showFirstError(failureText(error));
+                    return null;
+                }
+                throw error;
+            });
+            if (result === null) {
+                return;
+            }
             setEntry(result);
             form.reset(
                 { ...form.getValues(), published_at: result.published_at },

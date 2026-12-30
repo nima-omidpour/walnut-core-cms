@@ -6,10 +6,18 @@ import i18n from '../../i18n';
 /**
  * Zod's built-in messages follow the UI language (schemas can still give their own). `jitless`:
  * the admin's CSP forbids `eval`, so Zod must not even try its `new Function` fast path, which
- * would only log a CSP violation before falling back (docs/07, task 2.5).
+ * would only log a CSP violation before falling back (docs/07, task 2.5). An empty required text
+ * is "too small" to Zod, which means nothing to an editor, so it gets a message of our own.
  */
 function applyZodLocale(language: string): void {
-    z.config({ ...(language === 'fa' ? z.locales.fa() : z.locales.en()), jitless: true });
+    z.config({
+        ...(language === 'fa' ? z.locales.fa() : z.locales.en()),
+        customError: (issue) =>
+            issue.code === 'too_small' && issue.origin === 'string' && issue.minimum === 1
+                ? i18n.t('blocks.errors.required')
+                : undefined,
+        jitless: true,
+    });
 }
 
 applyZodLocale(i18n.language);

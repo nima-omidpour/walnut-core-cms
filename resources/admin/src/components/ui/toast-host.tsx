@@ -2,6 +2,7 @@ import { sileo, Toaster as Sileo } from 'sileo';
 import 'sileo/styles.css';
 import { useEffect, type ComponentProps } from 'react';
 import i18n from '../../i18n';
+import { useMediaQuery } from '../../lib/use-media-query';
 import { connect, type ToastRequest } from './toast-store';
 
 function present({ kind, message, options }: ToastRequest): void {
@@ -24,5 +25,11 @@ export default function ToastHost({ theme }: { theme: ComponentProps<typeof Sile
     // The child's effects run first, so the library is listening when this connects.
     useEffect(() => connect(present), []);
 
-    return <Sileo position="top-center" theme={theme} />;
+    // On a phone a toast is as wide as the top bar and would cover its buttons, so it sits below the
+    // tallest one: the editor's, which takes two rows.
+    const wide = useMediaQuery('(min-width: 768px)');
+
+    return (
+        <Sileo position="top-center" offset={wide ? undefined : { top: '7.75rem' }} theme={theme} />
+    );
 }

@@ -11,9 +11,12 @@ export type MediaItem = { id: number; url: string; alt: string };
  * `media.view` permission) image blocks say the library is not available.
  */
 export type MediaSource = {
-    pick: (options: { multiple: boolean }) => Promise<MediaItem[]>;
+    /** `anyFile`: show every kind of file at first, not only pictures. */
+    pick: (options: { multiple: boolean; anyFile?: boolean }) => Promise<MediaItem[]>;
     /** A small preview URL for an item already in a block, when known. */
     thumbnail?: (id: number) => string | null;
+    /** The file's name, when known; for files without a preview, such as a PDF. */
+    fileName?: (id: number) => string | null;
 };
 
 /**

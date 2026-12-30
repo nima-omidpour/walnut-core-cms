@@ -21,7 +21,7 @@ import { MediaBrowser, useMediaView } from './MediaBrowser';
 import { UploadPanel } from './UploadPanel';
 import { useUploads } from './use-uploads';
 
-type Request = { multiple: boolean; resolve: (items: MediaItem[]) => void };
+type Request = { multiple: boolean; anyFile: boolean; resolve: (items: MediaItem[]) => void };
 
 /** What a block or field keeps of a chosen file. */
 export function toMediaItem(media: MediaData): MediaItem {
@@ -46,8 +46,10 @@ export function useMediaPicker(): { source: MediaSource | null; dialog: ReactNod
             return null;
         }
         return {
-            pick: ({ multiple }) =>
-                new Promise<MediaItem[]>((resolve) => setRequest({ multiple, resolve })),
+            pick: ({ multiple, anyFile = false }) =>
+                new Promise<MediaItem[]>((resolve) => setRequest({ multiple, anyFile, resolve })),
+            fileName: (id) =>
+                queryClient.getQueryData<MediaData>(mediaKeys.item(id))?.original_name ?? null,
             thumbnail: (id) => {
                 const key = mediaKeys.item(id);
                 const known = queryClient.getQueryData<MediaData>(key);
@@ -84,6 +86,7 @@ export function useMediaPicker(): { source: MediaSource | null; dialog: ReactNod
                 {request !== null && (
                     <MediaPickerBody
                         multiple={request.multiple}
+                        anyFile={request.anyFile}
                         onDone={finish}
                         onCancel={() => finish([])}
                     />
@@ -97,10 +100,12 @@ export function useMediaPicker(): { source: MediaSource | null; dialog: ReactNod
 
 function MediaPickerBody({
     multiple,
+    anyFile,
     onDone,
     onCancel,
 }: {
     multiple: boolean;
+    anyFile: boolean;
     onDone: (items: MediaData[]) => void;
     onCancel: () => void;
 }) {
@@ -108,7 +113,7 @@ function MediaPickerBody({
     const user = useCurrentUser();
     const canUpload = can(user, 'media.upload');
     // Image blocks and the featured image want images, so the picker starts with them.
-    const { state, actions } = useLocalTableState({ filters: { kind: 'image' } });
+    const { state, actions } = useLocalTableState({ filters: anyFile ? {} : { kind: 'image' } });
     const [view, setView] = useMediaView();
     const [chosen, setChosen] = useState<Map<number, MediaData>>(new Map());
 
