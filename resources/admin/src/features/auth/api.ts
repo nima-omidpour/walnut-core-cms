@@ -17,6 +17,16 @@ export const meQueryOptions = queryOptions({
     retry: false,
 });
 
+/** Saves the signed-in user's own language; every screen reads the answer from the cache. */
+export async function saveOwnLanguage(queryClient: QueryClient, locale: string): Promise<void> {
+    const response = await http.patch<ApiItem<CurrentUserData>>(`${API_BASE}/me`, { locale });
+    // A read that started before the save must not put the old language back.
+    await queryClient.cancelQueries({ queryKey: meQueryOptions.queryKey });
+    queryClient.setQueryData(meQueryOptions.queryKey, response.data.data);
+    // The users screen shows this user too.
+    void queryClient.invalidateQueries({ queryKey: ['users'] });
+}
+
 /** The signed-in user, or null for a guest (401). Other errors are thrown. */
 export async function currentUser(queryClient: QueryClient): Promise<CurrentUserData | null> {
     try {

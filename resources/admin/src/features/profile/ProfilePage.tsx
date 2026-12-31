@@ -1,4 +1,6 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { serverMessage } from '../../components/form/server-errors';
 import { displayDigits } from '../../lib/digits';
 import { setLanguage, type Language } from '../../i18n';
 import {
@@ -8,7 +10,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from '../../components/ui/select';
+import { toast } from '../../components/ui/toaster';
 import { PageHeader } from '../../components/layout/PageHeader';
+import { saveOwnLanguage } from '../auth/api';
 import { useCurrentUser } from '../auth/current-user';
 import { roleLabel } from '../roles/labels';
 import { TwoFactorSection } from '../two-factor/TwoFactorSection';
@@ -16,6 +20,17 @@ import { TwoFactorSection } from '../two-factor/TwoFactorSection';
 export default function ProfilePage() {
     const { t, i18n } = useTranslation();
     const user = useCurrentUser();
+    const queryClient = useQueryClient();
+
+    // Saved first, shown after: the language on the screen is always the account's.
+    const changeLanguage = useMutation({
+        mutationFn: (language: Language) => saveOwnLanguage(queryClient, language),
+        onSuccess: async (_, language) => {
+            await setLanguage(language);
+            toast.success(i18n.t('common.saved'));
+        },
+        onError: (error) => toast.error(serverMessage(error) ?? t('form.unexpected')),
+    });
 
     if (user === undefined) {
         return null;
@@ -54,7 +69,8 @@ export default function ProfilePage() {
                 <div className="w-48">
                     <Select
                         value={language}
-                        onValueChange={(value) => void setLanguage(value as Language)}
+                        disabled={changeLanguage.isPending}
+                        onValueChange={(value) => changeLanguage.mutate(value as Language)}
                     >
                         <SelectTrigger aria-label={t('profile.language')}>
                             <SelectValue />

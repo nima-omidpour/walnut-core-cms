@@ -27,7 +27,7 @@ describe('profile page', () => {
         renderPage(ProfilePage, { user: adminUser([]) });
 
         expect(await screen.findByRole('combobox', { name: 'زبان رابط' })).toBeTruthy();
-        expect(screen.getByText('این انتخاب فقط در همین مرورگر ذخیره می‌شود.')).toBeTruthy();
+        expect(screen.getByText(/^در حساب شما ذخیره می‌شود/)).toBeTruthy();
     });
 
     it('shows a dash for a missing mobile number and for no roles', async () => {

@@ -175,7 +175,8 @@ export const en = {
     profile: {
         title: 'My profile',
         language: 'Interface language',
-        languageNote: 'This choice is saved in this browser only.',
+        languageNote:
+            'Saved in your account, so it is the same on every device. Emails about your account use it too.',
     },
     permissions: {
         modules: {

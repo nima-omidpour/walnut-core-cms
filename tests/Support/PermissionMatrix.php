@@ -21,9 +21,11 @@ final class PermissionMatrix
      */
     public static function openToSignedInUsers(): array
     {
-        // The user's own two-factor settings (task 3.6) act only on the signed-in account.
+        // The user's own language (task 4.14) and two-factor settings (task 3.6) act only on the
+        // signed-in account.
         return [
             'admin.api.me',
+            'admin.api.me.update',
             'admin.api.two-factor.store',
             'admin.api.two-factor.confirm',
             'admin.api.two-factor.recovery-codes',

@@ -36,6 +36,12 @@ final class UserPolicy
         return $actor->checkPermissionTo('users.update') && $this->mayManage($actor, $target);
     }
 
+    /** Everyone chooses the language of their own account, and only of that one. */
+    public function updateOwnLanguage(User $actor, User $target): bool
+    {
+        return $actor->is($target);
+    }
+
     public function delete(User $actor, User $target): bool
     {
         return $actor->checkPermissionTo('users.delete')

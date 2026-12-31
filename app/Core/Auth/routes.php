@@ -37,6 +37,9 @@ Route::middleware('web')->prefix('admin')->name('admin.')->group(function (): vo
 
 AdminApi::routes(function (): void {
     Route::get('me', MeController::class)->name('me');
+    // The signed-in user's own language (task 4.14): open to every signed-in user, for their own
+    // account only.
+    Route::patch('me', [MeController::class, 'update'])->name('me.update');
 
     // The signed-in user's own two-factor settings (task 3.6): open to every signed-in user, for
     // their own account only, and each change needs a recent password confirmation (docs/07).
