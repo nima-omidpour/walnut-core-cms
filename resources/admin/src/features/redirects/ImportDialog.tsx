@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { serverMessage, validationErrors } from '../../components/form/server-errors';
 import { Button } from '../../components/ui/button';
@@ -37,6 +37,7 @@ export function ImportDialog({ open, onClose }: { open: boolean; onClose: () => 
 function ImportForm({ onClose }: { onClose: () => void }) {
     const { t, i18n } = useTranslation();
     const queryClient = useQueryClient();
+    const input = useRef<HTMLInputElement>(null);
     const [file, setFile] = useState<File | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -123,13 +124,27 @@ function ImportForm({ onClose }: { onClose: () => void }) {
                 <label htmlFor="redirects-import-file" className="block text-sm font-medium">
                     {t('redirects.import.file')}
                 </label>
+                {/* The browser writes its own file button in the browser's language, so ours is shown. */}
                 <input
+                    ref={input}
                     id="redirects-import-file"
                     type="file"
                     accept=".csv,text/csv"
-                    className="block w-full text-sm file:me-3 file:rounded-md file:border file:border-input file:bg-card file:px-3 file:py-2 file:text-sm"
-                    onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+                    className="sr-only"
+                    tabIndex={-1}
+                    onChange={(event) => {
+                        setFile(event.target.files?.[0] ?? null);
+                        setError(null);
+                    }}
                 />
+                <div className="flex flex-wrap items-center gap-3">
+                    <Button variant="outline" type="button" onClick={() => input.current?.click()}>
+                        {t('media.upload.choose')}
+                    </Button>
+                    <span role="status" className="text-sm break-all text-muted-foreground">
+                        {file === null ? t('redirects.import.noFile') : <bdi>{file.name}</bdi>}
+                    </span>
+                </div>
                 <p className="text-xs text-muted-foreground" dir="ltr">
                     from,to,status
                     <br />

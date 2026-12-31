@@ -89,25 +89,25 @@ describe('role editor: the permission matrix', () => {
         const dialog = await openEditor();
 
         expect(
-            ((await dialog.findByRole('checkbox', { name: 'users.view' })) as HTMLInputElement)
+            ((await dialog.findByRole('checkbox', { name: 'دیدن کاربران' })) as HTMLInputElement)
                 .checked,
         ).toBe(true);
         expect(
-            (dialog.getByRole('checkbox', { name: 'users.update' }) as HTMLInputElement).checked,
+            (dialog.getByRole('checkbox', { name: 'ویرایش کاربران' }) as HTMLInputElement).checked,
         ).toBe(false);
-        expect(dialog.getByRole('checkbox', { name: 'roles.view' })).toBeTruthy();
+        expect(dialog.getByRole('checkbox', { name: 'دیدن نقش‌ها' })).toBeTruthy();
     });
 
     it('toggles single permissions and saves them sorted, with updated_at', async () => {
         const { writes } = api();
         renderPage(RolesPage, { user: adminUser(ROLE_PERMISSIONS) });
         const dialog = await openEditor();
-        await dialog.findByRole('checkbox', { name: 'users.view' });
+        await dialog.findByRole('checkbox', { name: 'دیدن کاربران' });
 
-        await userEvent.click(dialog.getByRole('checkbox', { name: 'roles.view' }));
-        await userEvent.click(dialog.getByRole('checkbox', { name: 'users.update' }));
-        await userEvent.click(dialog.getByRole('checkbox', { name: 'users.view' }));
-        await userEvent.click(dialog.getByRole('checkbox', { name: 'users.view' }));
+        await userEvent.click(dialog.getByRole('checkbox', { name: 'دیدن نقش‌ها' }));
+        await userEvent.click(dialog.getByRole('checkbox', { name: 'ویرایش کاربران' }));
+        await userEvent.click(dialog.getByRole('checkbox', { name: 'دیدن کاربران' }));
+        await userEvent.click(dialog.getByRole('checkbox', { name: 'دیدن کاربران' }));
         await userEvent.click(dialog.getByRole('button', { name: 'ذخیره' }));
 
         await waitFor(() => expect(writes).toHaveLength(1));
@@ -127,7 +127,7 @@ describe('role editor: the permission matrix', () => {
         const { writes } = api();
         renderPage(RolesPage, { user: adminUser(ROLE_PERMISSIONS) });
         const dialog = await openEditor();
-        await dialog.findByRole('checkbox', { name: 'users.view' });
+        await dialog.findByRole('checkbox', { name: 'دیدن کاربران' });
         const moduleBox = () =>
             dialog.getByRole('checkbox', { name: /^کاربران/ }) as HTMLInputElement;
 
@@ -147,9 +147,9 @@ describe('role editor: the permission matrix', () => {
         const { writes } = api();
         renderPage(RolesPage, { user: adminUser(ROLE_PERMISSIONS) });
         const dialog = await openEditor();
-        await dialog.findByRole('checkbox', { name: 'users.view' });
+        await dialog.findByRole('checkbox', { name: 'دیدن کاربران' });
 
-        await userEvent.click(dialog.getByRole('checkbox', { name: 'users.view' }));
+        await userEvent.click(dialog.getByRole('checkbox', { name: 'دیدن کاربران' }));
         await userEvent.click(dialog.getByRole('button', { name: 'ذخیره' }));
 
         await waitFor(() => expect(writes).toHaveLength(1));
@@ -167,7 +167,7 @@ describe('role editor: creating and validating', () => {
         await userEvent.type(dialog.getByLabelText(/^نام/), 'Auditor');
         await userEvent.clear(dialog.getByLabelText(/^سطح/));
         await userEvent.type(dialog.getByLabelText(/^سطح/), '۲۰');
-        await userEvent.click(dialog.getByRole('checkbox', { name: 'roles.view' }));
+        await userEvent.click(dialog.getByRole('checkbox', { name: 'دیدن نقش‌ها' }));
         await userEvent.click(dialog.getByRole('button', { name: 'ذخیره' }));
 
         await waitFor(() => expect(writes).toHaveLength(1));
@@ -206,7 +206,7 @@ describe('role editor: creating and validating', () => {
         });
         renderPage(RolesPage, { user: adminUser(ROLE_PERMISSIONS) });
         const dialog = await openEditor();
-        await dialog.findByRole('checkbox', { name: 'users.view' });
+        await dialog.findByRole('checkbox', { name: 'دیدن کاربران' });
 
         await userEvent.click(dialog.getByRole('button', { name: 'ذخیره' }));
 

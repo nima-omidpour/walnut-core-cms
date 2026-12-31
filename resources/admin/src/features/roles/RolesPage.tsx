@@ -9,6 +9,7 @@ import type { RoleData } from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
 import { DataTable, dataColumnHelper, type FilterConfig } from '../table/DataTable';
 import { useServerTable } from '../table/use-server-table';
+import { roleLabel } from './labels';
 import { RoleFormDialog } from './RoleForm';
 
 const ROLE_FILTER_KEYS = ['search'];
@@ -42,18 +43,31 @@ export default function RolesPage() {
                 helper.accessor('name', {
                     header: t('roles.name'),
                     meta: { sortKey: 'name', className: 'text-start' },
-                    cell: ({ row }) =>
-                        canUpdate ? (
-                            <button
-                                type="button"
-                                className="font-medium text-primary underline-offset-4 hover:underline"
-                                onClick={() => setEditing(row.original)}
-                            >
-                                {row.original.name}
-                            </button>
-                        ) : (
-                            row.original.name
-                        ),
+                    cell: ({ row }) => {
+                        const { name } = row.original;
+                        const label = roleLabel(name, t);
+                        return (
+                            <span className="flex flex-wrap items-baseline gap-x-2">
+                                {canUpdate ? (
+                                    <button
+                                        type="button"
+                                        className="font-medium text-primary underline-offset-4 hover:underline"
+                                        onClick={() => setEditing(row.original)}
+                                    >
+                                        {label}
+                                    </button>
+                                ) : (
+                                    label
+                                )}
+                                {/* The stored name, which the search and the form use. */}
+                                {label !== name && (
+                                    <span dir="ltr" className="text-xs text-muted-foreground">
+                                        {name}
+                                    </span>
+                                )}
+                            </span>
+                        );
+                    },
                 }),
                 helper.accessor('level', {
                     header: t('roles.level'),

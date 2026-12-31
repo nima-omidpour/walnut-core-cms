@@ -1,7 +1,7 @@
 {
     "name": "Walnut Default",
     "version": "0.3.0",
-    "description": "قالب پیش‌فرض والنات: ساده، راست‌چین و بدون جاوااسکریپت.",
+    "description": "پوستهٔ پیش‌فرض والنات: ساده، راست‌چین و بدون جاوااسکریپت.",
     "requires": { "core": "^0.1" },
     "menu_locations": {
         "primary": "منوی اصلی",

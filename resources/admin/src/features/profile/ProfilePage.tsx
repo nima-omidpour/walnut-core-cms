@@ -10,6 +10,7 @@ import {
 } from '../../components/ui/select';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { useCurrentUser } from '../auth/current-user';
+import { roleLabel } from '../roles/labels';
 import { TwoFactorSection } from '../two-factor/TwoFactorSection';
 
 export default function ProfilePage() {
@@ -41,7 +42,11 @@ export default function ProfilePage() {
                 </dd>
 
                 <dt className="text-muted-foreground">{t('users.roles')}</dt>
-                <dd>{user.roles.length > 0 ? user.roles.join('، ') : '—'}</dd>
+                <dd>
+                    {user.roles.length > 0
+                        ? user.roles.map((name) => roleLabel(name, t)).join('، ')
+                        : '—'}
+                </dd>
             </dl>
 
             <section className="space-y-2">

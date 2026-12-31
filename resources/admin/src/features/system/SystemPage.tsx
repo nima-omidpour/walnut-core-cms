@@ -5,7 +5,8 @@ import { serverMessage } from '../../components/form/server-errors';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Button } from '../../components/ui/button';
 import { toast } from '../../components/ui/toaster';
-import { formatNumber } from '../../lib/digits';
+import { formatBytes } from '../../lib/bytes';
+import { displayDigits } from '../../lib/digits';
 import type { SystemCheckData } from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
 import { CheckLine, HealthLines } from '../dashboard/widgets/HealthList';
@@ -40,10 +41,9 @@ export default function SystemPage() {
             return t(`dashboard.health.${check.status}`);
         }
         if (check.key === 'disk') {
-            const gigabytes = Math.round((Number(check.value) / 1024 ** 3) * 10) / 10;
-            return `${formatNumber(gigabytes, i18n.language)} GB`;
+            return formatBytes(Number(check.value), i18n.language);
         }
-        return check.value;
+        return check.key === 'php' ? displayDigits(check.value, i18n.language) : check.value;
     }
 
     const data = query.data;
@@ -95,7 +95,9 @@ export default function SystemPage() {
                                 ))}
                             </ul>
                             <p className="mt-3 text-xs text-muted-foreground">
-                                {t('system.version', { version: data.cms_version })}
+                                {t('system.version', {
+                                    version: displayDigits(data.cms_version, i18n.language),
+                                })}
                             </p>
                         </section>
                         <section

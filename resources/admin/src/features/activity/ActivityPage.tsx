@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { formatNumber } from '../../lib/digits';
 import { formatDate } from '../../lib/jalali';
-import type { ActivityChangeData, ActivityData } from '../../types/generated';
+import type { ActivityData } from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
+import { useContentTypes } from '../content-types/api';
 import { DataTable, dataColumnHelper, type FilterConfig } from '../table/DataTable';
 import { useServerTable } from '../table/use-server-table';
 import {
@@ -15,6 +16,7 @@ import {
     ACTIVITY_PERIODS,
     activityUsersQuery,
 } from './api';
+import { fieldLabel, isolate, subjectLabel, valueLabel, type ActivityWords } from './labels';
 
 const FILTER_KEYS = ['causer_id', 'log_name', 'period'];
 const CHANGES_SHOWN = 3;
@@ -22,14 +24,19 @@ const helper = dataColumnHelper<ActivityData>();
 
 /**
  * The activity log (`/admin/activity`; task 2.6): who changed what and when, newest first.
- * Filters: user, module and period. Read-only; the values shown are the ones stored when the
- * change was made.
+ * Filters: user, module and period. Read-only; the values are the ones stored when the
+ * change was made, with codes such as "draft" or "ar" put into words.
  */
 export default function ActivityPage() {
     const { t, i18n } = useTranslation();
     const user = useCurrentUser();
     const allowed = can(user, 'activity.view');
     const canSeeUsers = can(user, 'users.view');
+    const types = useContentTypes(can(user, 'content.view'));
+    const words = useMemo<ActivityWords>(
+        () => ({ t, lang: i18n.language, types }),
+        [t, i18n.language, types],
+    );
 
     const table = useServerTable<ActivityData>({
         queryKey: ACTIVITY_KEY,
@@ -105,16 +112,16 @@ export default function ActivityPage() {
                     header: t('activity.columns.subject'),
                     cell: ({ row }) => (
                         <span className="block max-w-xs truncate">
-                            {row.original.subject ?? t('activity.none')}
+                            {subjectLabel(row.original, words)}
                         </span>
                     ),
                 }),
                 helper.accessor('changes', {
                     header: t('activity.columns.changes'),
-                    cell: ({ row }) => <Changes changes={row.original.changes} />,
+                    cell: ({ row }) => <Changes row={row.original} words={words} />,
                 }),
             ]),
-        [t, i18n.language],
+        [t, i18n.language, words],
     );
 
     if (!allowed) {
@@ -141,8 +148,9 @@ export default function ActivityPage() {
 }
 
 /** The first fields that changed; the rest are counted. Values are text, so React escapes them. */
-function Changes({ changes }: { changes: ActivityChangeData[] }) {
+function Changes({ row, words }: { row: ActivityData; words: ActivityWords }) {
     const { t, i18n } = useTranslation();
+    const { changes } = row;
 
     if (changes.length === 0) {
         return <span className="text-muted-foreground">{t('activity.none')}</span>;
@@ -153,9 +161,9 @@ function Changes({ changes }: { changes: ActivityChangeData[] }) {
             {changes.slice(0, CHANGES_SHOWN).map((change, index) => (
                 <li key={`${change.field}-${index}`}>
                     {t('activity.change', {
-                        field: t(`activity.fields.${change.field}`, { defaultValue: change.field }),
-                        before: change.before ?? t('activity.none'),
-                        after: change.after ?? t('activity.none'),
+                        field: fieldLabel(row, change.field, words),
+                        before: isolate(valueLabel(row, change.field, change.before, words)),
+                        after: isolate(valueLabel(row, change.field, change.after, words)),
                     })}
                 </li>
             ))}

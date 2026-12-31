@@ -16,6 +16,7 @@ import { toast } from '../../components/ui/toaster';
 import { toLatinDigits } from '../../lib/digits';
 import type { UserData } from '../../types/generated';
 import { useConfirmedRun } from '../auth/password-confirmation';
+import { roleLabel } from '../roles/labels';
 import { ResetUserTwoFactor } from '../two-factor/ResetUserTwoFactor';
 import { createUser, updateUser, type RoleOption, type UserInput } from './api';
 import { DeleteUser } from './DeleteUser';
@@ -176,7 +177,7 @@ function UserFormBody({
                                             )
                                         }
                                     />
-                                    {role.name}
+                                    {roleLabel(role.name, t)}
                                 </label>
                             ))}
                         </div>

@@ -11,7 +11,7 @@ import {
     DialogTitle,
 } from '../../components/ui/dialog';
 import { toast } from '../../components/ui/toaster';
-import { formatNumber } from '../../lib/digits';
+import { formatBytes } from '../../lib/bytes';
 import { formatDate } from '../../lib/jalali';
 import { downloadAttachment, FORMS_KEY, readSubmission } from './api';
 
@@ -79,8 +79,9 @@ export function SubmissionDialog({
                             {message.values.map((value) => (
                                 <div key={value.name}>
                                     <dt className="text-xs text-muted-foreground">{value.label}</dt>
-                                    <dd className="whitespace-pre-wrap break-words" dir="auto">
-                                        {value.value}
+                                    <dd className="whitespace-pre-wrap break-words">
+                                        {/* Own direction, but on the same side as its label. */}
+                                        <bdi>{value.value}</bdi>
                                     </dd>
                                 </div>
                             ))}
@@ -102,12 +103,7 @@ export function SubmissionDialog({
                                             <span dir="auto">{file.name}</span>
                                         </Button>
                                         <span className="text-xs text-muted-foreground">
-                                            {t('forms.messageList.kilobytes', {
-                                                shown: formatNumber(
-                                                    Math.max(1, Math.round(file.size / 1024)),
-                                                    i18n.language,
-                                                ),
-                                            })}
+                                            {formatBytes(file.size, i18n.language)}
                                         </span>
                                     </li>
                                 ))}

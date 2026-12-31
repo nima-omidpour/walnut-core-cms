@@ -34,7 +34,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 | --- | --- | --- | --- | --- |
 | [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 17/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 20/21 |
-| [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 7/10 |
+| [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 8/10 |
 | [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 19 | 3 / 9 / 7 | 15/19 |
 | [M4 Platform](#m4-platform-months-6-12-after-v10) | months 6-12, after v1.0 | 4 | 1 / 1 / 2 | 0/4 |
 
@@ -342,7 +342,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
   - Scheduled and manual backups, AES-256 encrypted zips (password from env, not in the backup), stored on a non-public disk, download behind password confirmation and logged, off-site copy option, documented restore steps including APP_KEY
   - Restore steps checked by the owner
 
-- [ ] **2.8 Persian and RTL polish** · 🔵 _Sonnet 5.5_ · Effort **M**
+- [x] **2.8 Persian and RTL polish** · 🔵 _Sonnet 5.5_ · Effort **M**
   - Review every admin screen and the default theme in RTL
   - Fix mirrored icons, number formats, Jalali dates everywhere, and Persian copy
 

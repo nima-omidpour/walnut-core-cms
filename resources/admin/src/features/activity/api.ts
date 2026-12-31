@@ -17,6 +17,7 @@ export const ACTIVITY_MODULES = [
     'media',
     'navigation',
     'redirects',
+    'forms',
     'settings',
     'system',
 ] as const;

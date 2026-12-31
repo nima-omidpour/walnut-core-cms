@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Checkbox } from '../../components/ui/checkbox';
 import type { PermissionGroup } from '../users/api';
+import { permissionLabel } from './labels';
 
 export type PermissionMatrixProps = {
     groups: PermissionGroup[];
@@ -14,7 +15,7 @@ export type PermissionMatrixProps = {
 
 /**
  * Every permission, grouped by module. Each module has a box that selects or clears all of its
- * permissions. The value is always a sorted, unique list of permission names (what the API stores).
+ * permissions. A module without permissions of its own is left out. The value is always a sorted, unique list of permission names (what the API stores).
  */
 export function PermissionMatrix({
     groups,
@@ -52,49 +53,51 @@ export function PermissionMatrix({
 
     return (
         <div id={id} className="space-y-3" {...aria}>
-            {groups.map((group) => {
-                const count = group.permissions.filter((name) => selected.has(name)).length;
-                const all = count === group.permissions.length;
-                // The API names groups "Users", "Content"...; translation keys are lower-case.
-                const moduleLabel = t(`permissions.modules.${group.module.toLowerCase()}`, {
-                    defaultValue: group.module,
-                });
+            {groups
+                .filter((group) => group.permissions.length > 0)
+                .map((group) => {
+                    const count = group.permissions.filter((name) => selected.has(name)).length;
+                    const all = count === group.permissions.length;
+                    // The API names groups "Users", "Content"...; translation keys are lower-case.
+                    const moduleLabel = t(`permissions.modules.${group.module.toLowerCase()}`, {
+                        defaultValue: group.module,
+                    });
 
-                return (
-                    <fieldset
-                        key={group.module}
-                        className="rounded-md border p-3"
-                        disabled={disabled}
-                    >
-                        <legend className="px-1">
-                            <label className="flex items-center gap-2 text-sm font-medium">
-                                <Checkbox
-                                    checked={all}
-                                    indeterminate={count > 0 && !all}
-                                    disabled={disabled}
-                                    onChange={() => toggleModule(group)}
-                                />
-                                {moduleLabel}
-                                <span className="text-xs font-normal text-muted-foreground">
-                                    {t('roles.count', { count: group.permissions.length })}
-                                </span>
-                            </label>
-                        </legend>
-                        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                            {group.permissions.map((name) => (
-                                <label key={name} className="flex items-center gap-2 text-sm">
+                    return (
+                        <fieldset
+                            key={group.module}
+                            className="rounded-md border p-3"
+                            disabled={disabled}
+                        >
+                            <legend className="px-1">
+                                <label className="flex items-center gap-2 text-sm font-medium">
                                     <Checkbox
-                                        checked={selected.has(name)}
+                                        checked={all}
+                                        indeterminate={count > 0 && !all}
                                         disabled={disabled}
-                                        onChange={() => toggle(name)}
+                                        onChange={() => toggleModule(group)}
                                     />
-                                    <span dir="ltr">{name}</span>
+                                    {moduleLabel}
+                                    <span className="text-xs font-normal text-muted-foreground">
+                                        {t('roles.count', { count: group.permissions.length })}
+                                    </span>
                                 </label>
-                            ))}
-                        </div>
-                    </fieldset>
-                );
-            })}
+                            </legend>
+                            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                {group.permissions.map((name) => (
+                                    <label key={name} className="flex items-center gap-2 text-sm">
+                                        <Checkbox
+                                            checked={selected.has(name)}
+                                            disabled={disabled}
+                                            onChange={() => toggle(name)}
+                                        />
+                                        <span title={name}>{permissionLabel(name, t)}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
+                    );
+                })}
         </div>
     );
 }

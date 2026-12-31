@@ -1,5 +1,6 @@
-import i18n from 'i18next';
+import i18n, { type FormatterModule } from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { displayDigits } from '../lib/digits';
 import { en } from './locales/en';
 import { fa } from './locales/fa';
 
@@ -39,16 +40,37 @@ export async function setLanguage(locale: string): Promise<void> {
     await i18n.changeLanguage(language);
 }
 
-void i18n.use(initReactI18next).init({
-    resources: { fa: { translation: fa }, en: { translation: en } },
-    lng: savedLanguage(),
-    // A key missing from English shows the Persian text; a key missing everywhere shows the key.
-    fallbackLng: DEFAULT_LANGUAGE,
-    supportedLngs: [...SUPPORTED_LANGUAGES],
-    initAsync: false,
-    returnNull: false,
-    // React already escapes what it renders.
-    interpolation: { escapeValue: false },
-});
+/**
+ * A number put into a text gets the digits of the language: "۳ مورد", not "3 مورد". It replaces
+ * i18next's own formatter, so formats inside texts (`{{x, number}}`) are not available.
+ */
+const digits: FormatterModule = {
+    type: 'formatter',
+    init: () => undefined,
+    add: () => undefined,
+    addCached: () => undefined,
+    format: (value: unknown, _format, lng) =>
+        typeof value === 'number'
+            ? displayDigits(value, lng ?? DEFAULT_LANGUAGE)
+            : (value as string),
+};
+
+void i18n
+    .use(digits)
+    .use(initReactI18next)
+    .init({
+        resources: { fa: { translation: fa }, en: { translation: en } },
+        lng: savedLanguage(),
+        // A key missing from English shows the Persian text; a key missing everywhere shows the key.
+        fallbackLng: DEFAULT_LANGUAGE,
+        supportedLngs: [...SUPPORTED_LANGUAGES],
+        initAsync: false,
+        returnNull: false,
+        interpolation: {
+            // React already escapes what it renders.
+            escapeValue: false,
+            alwaysFormat: true,
+        },
+    });
 
 export default i18n;

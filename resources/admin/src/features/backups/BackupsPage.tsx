@@ -14,6 +14,7 @@ import {
 } from '../../components/ui/table';
 import { toast } from '../../components/ui/toaster';
 import { serverMessage } from '../../components/form/server-errors';
+import { formatBytes } from '../../lib/bytes';
 import { formatNumber } from '../../lib/digits';
 import { formatDate } from '../../lib/jalali';
 import { can, useCurrentUser } from '../auth/current-user';
@@ -23,17 +24,6 @@ import { BACKUPS_KEY, backupsQuery, createDownloadLink, startBackup } from './ap
 /** After "Back up now", the list refreshes every few seconds for this long. */
 const WATCH_MS = 120_000;
 const WATCH_INTERVAL_MS = 5_000;
-
-function formatSize(bytes: number, lang: string): string {
-    const units = ['B', 'KB', 'MB', 'GB'] as const;
-    let value = bytes;
-    let unit = 0;
-    while (value >= 1024 && unit < units.length - 1) {
-        value /= 1024;
-        unit += 1;
-    }
-    return `${formatNumber(Math.round(value * 10) / 10, lang)} ${units[unit]}`;
-}
 
 /**
  * Backups (`/admin/backups`; task 2.7, docs/07): the encrypted backups on this server, the result
@@ -196,7 +186,7 @@ export default function BackupsPage() {
                                         withTime: true,
                                     })}
                                 </TableCell>
-                                <TableCell>{formatSize(backup.size, i18n.language)}</TableCell>
+                                <TableCell>{formatBytes(backup.size, i18n.language)}</TableCell>
                                 {canDownload ? (
                                     <TableCell className="text-end">
                                         <Button

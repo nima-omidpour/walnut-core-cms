@@ -4,6 +4,7 @@ import { LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { logout } from '../../features/auth/api';
 import { useContentTypes } from '../../features/content-types/api';
+import { roleLabel } from '../../features/roles/labels';
 import type { CurrentUserData } from '../../types/generated';
 import { cn } from '../../lib/utils';
 import { visibleNav } from './nav';
@@ -80,7 +81,9 @@ export function SidebarContent({
                     <span className="flex min-w-0 flex-col leading-snug">
                         <span className="truncate text-sm font-semibold">{user.name}</span>
                         <span className="truncate text-xs text-muted-foreground">
-                            {user.roles[0] ?? t('profile.title')}
+                            {user.roles[0] === undefined
+                                ? t('profile.title')
+                                : roleLabel(user.roles[0], t)}
                         </span>
                     </span>
                 </Link>

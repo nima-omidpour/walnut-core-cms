@@ -14,6 +14,7 @@ import {
     type FilterConfig,
     type StatusTabs,
 } from '../table/DataTable';
+import { roleLabel } from '../roles/labels';
 import { useServerTable } from '../table/use-server-table';
 import type { UserData } from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
@@ -49,7 +50,10 @@ export default function UsersPage() {
                 key: 'role',
                 label: t('users.role'),
                 type: 'select',
-                options: roleOptions.map((role) => ({ value: String(role.id), label: role.name })),
+                options: roleOptions.map((role) => ({
+                    value: String(role.id),
+                    label: roleLabel(role.name, t),
+                })),
             },
         ],
         [t, roleOptions],
@@ -101,11 +105,14 @@ export default function UsersPage() {
                         </span>
                     ),
                 }),
-                helper.accessor((row) => row.roles.map((role) => role.name).join('، '), {
-                    id: 'roles',
-                    header: t('users.roles'),
-                    cell: (info) => info.getValue(),
-                }),
+                helper.accessor(
+                    (row) => row.roles.map((role) => roleLabel(role.name, t)).join('، '),
+                    {
+                        id: 'roles',
+                        header: t('users.roles'),
+                        cell: (info) => info.getValue(),
+                    },
+                ),
                 helper.accessor('is_active', {
                     header: t('users.status'),
                     cell: ({ row }) => (
