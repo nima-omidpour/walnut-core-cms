@@ -13,7 +13,7 @@ export function DashboardCard({
     const headingId = useId();
     return (
         <section aria-labelledby={headingId} className="rounded-xl border bg-card p-6">
-            <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3">
                 <h2 id={headingId} className="text-base font-bold">
                     {title}
                 </h2>

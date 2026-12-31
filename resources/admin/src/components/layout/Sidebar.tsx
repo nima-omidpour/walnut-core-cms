@@ -58,7 +58,10 @@ export function SidebarContent({
                 </span>
                 <span className="flex flex-col leading-snug">
                     <strong className="text-[15px]">{appName}</strong>
-                    <a href="/" className="text-xs text-muted-foreground hover:text-foreground">
+                    <a
+                        href="/"
+                        className="-my-1 py-1 text-xs text-muted-foreground hover:text-foreground"
+                    >
                         {t('shell.viewSite')}
                     </a>
                 </span>

@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     createColumnHelper,
@@ -29,6 +29,7 @@ import {
     TableRow,
 } from '../../components/ui/table';
 import { displayDigits } from '../../lib/digits';
+import { onTabListKeyDown } from '../../lib/tab-keys';
 import { cn } from '../../lib/utils';
 import { PAGE_SIZES, sortDirection } from './table-state';
 import type { ServerTable } from './use-server-table';
@@ -112,6 +113,7 @@ export function DataTable<T extends RowData>({
     });
 
     const [running, setRunning] = useState(false);
+    const tableId = useId();
 
     // The selection belongs to one request. A different page, sort or filter shows different rows,
     // so a selection made under another key is simply not used any more.
@@ -167,6 +169,7 @@ export function DataTable<T extends RowData>({
                 <div
                     role="tablist"
                     aria-label={tabs.label}
+                    onKeyDown={onTabListKeyDown}
                     className="flex flex-wrap gap-1 border-b"
                 >
                     {[{ value: '', label: t('table.filterAll') }, ...tabs.options].map((tab) => {
@@ -177,6 +180,7 @@ export function DataTable<T extends RowData>({
                                 type="button"
                                 role="tab"
                                 aria-selected={active}
+                                tabIndex={active ? 0 : -1}
                                 onClick={() => actions.setFilter(tabs.filterKey, tab.value)}
                                 className={cn(
                                     '-mb-px min-h-11 border-b-2 px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
@@ -191,6 +195,15 @@ export function DataTable<T extends RowData>({
                     })}
                 </div>
             )}
+
+            {/* Always there, so a screen reader hears what a filter, a sort or a selection did. */}
+            <p aria-live="polite" className="sr-only">
+                {selected.size > 0
+                    ? t('table.announceSelected', { count: selected.size })
+                    : meta === undefined || query.isFetching
+                      ? ''
+                      : t('table.announceTotal', { count: meta.total })}
+            </p>
 
             {(filters.length > 0 || toolbar !== undefined) && (
                 <div className="flex flex-wrap items-end gap-3">
@@ -258,13 +271,17 @@ export function DataTable<T extends RowData>({
                         <TableRow key={group.id} className="hover:bg-transparent">
                             {selectable && (
                                 <TableHead className="w-10">
-                                    <Checkbox
-                                        aria-label={t('table.selectAll')}
-                                        checked={allSelected}
-                                        indeterminate={selectedOnPage.length > 0 && !allSelected}
-                                        disabled={pageIds.length === 0}
-                                        onChange={toggleAll}
-                                    />
+                                    <CheckboxTarget>
+                                        <Checkbox
+                                            aria-label={t('table.selectAll')}
+                                            checked={allSelected}
+                                            indeterminate={
+                                                selectedOnPage.length > 0 && !allSelected
+                                            }
+                                            disabled={pageIds.length === 0}
+                                            onChange={toggleAll}
+                                        />
+                                    </CheckboxTarget>
                                 </TableHead>
                             )}
                             {group.headers.map((header) => {
@@ -300,7 +317,7 @@ export function DataTable<T extends RowData>({
                                             <button
                                                 type="button"
                                                 onClick={() => actions.toggleSort(sortKey)}
-                                                className="inline-flex items-center gap-1 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                className="inline-flex h-10 items-center gap-1 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             >
                                                 <instance.FlexRender header={header} />
                                                 <Icon className="size-3.5" aria-hidden="true" />
@@ -344,16 +361,21 @@ export function DataTable<T extends RowData>({
                             <TableRow key={row.id} data-selected={selected.has(row.id)}>
                                 {selectable && (
                                     <TableCell>
-                                        <Checkbox
-                                            aria-label={t('table.selectRow')}
-                                            checked={selected.has(row.id)}
-                                            onChange={() => toggleRow(row.id)}
-                                        />
+                                        <CheckboxTarget>
+                                            <Checkbox
+                                                aria-label={t('table.selectRow')}
+                                                aria-describedby={`${tableId}-${row.id}`}
+                                                checked={selected.has(row.id)}
+                                                onChange={() => toggleRow(row.id)}
+                                            />
+                                        </CheckboxTarget>
                                     </TableCell>
                                 )}
-                                {row.getAllCells().map((cell) => (
+                                {row.getAllCells().map((cell, index) => (
                                     <TableCell
                                         key={cell.id}
+                                        // The first column names the row for its checkbox.
+                                        id={index === 0 ? `${tableId}-${row.id}` : undefined}
                                         className={cell.column.columnDef.meta?.className}
                                     >
                                         <instance.FlexRender cell={cell} />
@@ -376,6 +398,15 @@ export function DataTable<T extends RowData>({
                 />
             )}
         </div>
+    );
+}
+
+/** Makes the whole corner of the row the click target of its small checkbox (44 px, docs/05). */
+function CheckboxTarget({ children }: { children: ReactNode }) {
+    return (
+        <label className="-m-3.5 flex size-11 cursor-pointer items-center justify-center">
+            {children}
+        </label>
     );
 }
 

@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CurrentUserData } from '../../types/generated';
 import { SidebarContent } from './Sidebar';
+import { RememberOpener, useReturnFocus } from '../ui/return-focus';
 
 /**
  * The phone menu: a drawer that slides in from the start side (the right in Persian) over a dimmed
@@ -19,14 +20,18 @@ export function MobileNav({
 }) {
     const { t } = useTranslation();
 
+    const { remember, onCloseAutoFocus } = useReturnFocus();
+
     return (
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
             <DialogPrimitive.Portal>
                 <DialogPrimitive.Overlay className="drawer-overlay fixed inset-0 z-50 bg-black/50 md:hidden" />
                 <DialogPrimitive.Content
+                    onCloseAutoFocus={onCloseAutoFocus}
                     aria-describedby={undefined}
                     className="drawer-panel fixed inset-y-0 start-0 z-50 w-72 max-w-[85vw] overflow-y-auto border-e bg-card shadow-xl focus-visible:outline-none md:hidden"
                 >
+                    <RememberOpener {...remember} />
                     <DialogPrimitive.Title className="sr-only">
                         {t('nav.label')}
                     </DialogPrimitive.Title>

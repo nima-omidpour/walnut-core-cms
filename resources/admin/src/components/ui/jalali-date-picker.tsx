@@ -126,7 +126,7 @@ export function JalaliDatePicker({
                         <CalendarDays className="size-4" aria-hidden="true" />
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-72">
+                <PopoverContent aria-label={t('datePicker.placeholder')} className="w-72">
                     <div className="mb-2 flex items-center justify-between">
                         <Button
                             variant="ghost"

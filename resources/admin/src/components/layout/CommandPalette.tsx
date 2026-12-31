@@ -24,6 +24,7 @@ import type { ApiPage } from '../../types/api';
 import type { CurrentUserData, EntrySummaryData, MediaData } from '../../types/generated';
 import { useTheme } from '../theme-provider';
 import { navKey, visibleNav } from './nav';
+import { RememberOpener, useReturnFocus } from '../ui/return-focus';
 
 type Command = {
     id: string;
@@ -51,14 +52,18 @@ export function CommandPalette({
     onOpenChange: (open: boolean) => void;
     user: CurrentUserData;
 }) {
+    const { remember, onCloseAutoFocus } = useReturnFocus();
+
     return (
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
             <DialogPrimitive.Portal>
                 <DialogPrimitive.Overlay className="modal-overlay fixed inset-0 z-50 bg-black/45" />
                 <DialogPrimitive.Content
+                    onCloseAutoFocus={onCloseAutoFocus}
                     aria-describedby={undefined}
                     className="modal-panel fixed start-1/2 top-24 z-50 w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-2xl ltr:-translate-x-1/2 rtl:translate-x-1/2"
                 >
+                    <RememberOpener {...remember} />
                     {/* Mounted only while open, so every opening starts with an empty search. */}
                     <PaletteBody user={user} close={() => onOpenChange(false)} />
                 </DialogPrimitive.Content>
@@ -213,8 +218,13 @@ function PaletteBody({ user, close }: { user: CurrentUserData; close: () => void
                     onKeyDown={onKeyDown}
                     className="min-h-14 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
                 />
-                <DialogPrimitive.Close className="rounded-md border bg-muted px-2 py-0.5 text-xs text-secondary-foreground">
-                    Esc
+                <DialogPrimitive.Close
+                    aria-label={`${t('common.close')} (Esc)`}
+                    className="group flex min-h-11 items-center rounded-md focus-visible:outline-none"
+                >
+                    <span className="rounded-md border bg-muted px-2 py-0.5 text-xs text-secondary-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring">
+                        Esc
+                    </span>
                 </DialogPrimitive.Close>
             </div>
             <div

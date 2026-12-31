@@ -318,7 +318,7 @@ function LinkButton({
                     <Link2 className="size-4" aria-hidden />
                 </ToolbarButton>
             </PopoverTrigger>
-            <PopoverContent className="w-80">
+            <PopoverContent aria-label={t('blocks.marks.link')} className="w-80">
                 <form
                     onSubmit={(event) => {
                         event.preventDefault();
@@ -342,7 +342,9 @@ function LinkButton({
                         }}
                     />
                     {error && (
-                        <p className="text-sm text-destructive">{t('blocks.errors.unsafeUrl')}</p>
+                        <p role="alert" className="text-sm text-destructive">
+                            {t('blocks.errors.unsafeUrl')}
+                        </p>
                     )}
                     <label className="flex items-center gap-2 text-sm">
                         <Checkbox

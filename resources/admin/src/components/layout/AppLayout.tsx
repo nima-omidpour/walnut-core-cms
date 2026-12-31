@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useRouterState } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { InsideMain } from '../../lib/inside-main';
 import type { CurrentUserData } from '../../types/generated';
 import { CommandPalette } from './CommandPalette';
 import { MobileNav } from './MobileNav';
@@ -62,7 +63,9 @@ export function AppLayout({ user }: { user: CurrentUserData }) {
                     tabIndex={-1}
                     className="mx-auto w-full max-w-[1180px] flex-1 p-4 focus:outline-none md:p-7"
                 >
-                    <Outlet />
+                    <InsideMain value>
+                        <Outlet />
+                    </InsideMain>
                 </main>
             </div>
             <MobileNav user={user} open={menuOpen} onOpenChange={setMenuOpen} />

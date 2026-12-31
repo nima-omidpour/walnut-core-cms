@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { Form, SubmitButton } from '../../components/form/Form';
@@ -203,6 +204,10 @@ function TermFormBody({
             }),
         },
     });
+
+    // The form comes after the dialog opened: start in its first field, not on "close".
+    const { setFocus } = form;
+    useEffect(() => setFocus('name'), [setFocus]);
 
     // A term cannot sit under itself or one of its own children.
     const excluded = term === undefined ? new Set<number>() : subtreeIds(nodes, term.id);

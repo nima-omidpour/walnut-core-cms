@@ -35,7 +35,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 | [M0 Foundations](#m0-foundations-weeks-1-3) | weeks 1-3 | 17 | 3 / 10 / 4 | 17/17 |
 | [M1 Content core](#m1-content-core-weeks-4-9) | weeks 4-9 | 21 | 2 / 10 / 9 | 20/21 |
 | [M2 Shared-hosting MVP](#m2-shared-hosting-mvp-weeks-10-13) | weeks 10-13 | 10 | 2 / 6 / 2 | 8/10 |
-| [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 19 | 3 / 9 / 7 | 15/19 |
+| [M3 v1.0](#m3-v10-weeks-14-20) | weeks 14-20 | 19 | 3 / 9 / 7 | 16/19 |
 | [M4 Platform](#m4-platform-months-6-12-after-v10) | months 6-12, after v1.0 | 4 | 1 / 1 / 2 | 0/4 |
 
 ---
@@ -414,7 +414,7 @@ Have Opus 5.5 review any Sonnet or Haiku pull request that touches login, upload
 - [x] **3.12 Persian user guide** · 🔵 _Sonnet 5.5_ · Effort **M**
   - Step-by-step guide for editors: install, pages, posts, media, menus, SEO, forms, users, backups, with screenshots
 
-- [ ] **3.13 Accessibility and admin performance pass** · 🔵 _Sonnet 5.5_ · Effort **M**
+- [x] **3.13 Accessibility and admin performance pass** · 🔵 _Sonnet 5.5_ · Effort **M**
   - Keyboard and screen-reader check of all admin screens (WCAG 2.1 AA target)
   - Bundle-size budget of about 250 KB gzipped enforced in CI
 

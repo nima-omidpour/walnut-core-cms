@@ -30,10 +30,12 @@ export function BlockInserter({
     /** The trigger button. */
     children: ReactNode;
 }) {
+    const { t } = useTranslation();
+
     return (
         <Popover open={open} onOpenChange={onOpenChange}>
             <PopoverTrigger asChild>{children}</PopoverTrigger>
-            <PopoverContent className="w-72 p-2">
+            <PopoverContent aria-label={t('blocks.add')} className="w-72 p-2">
                 {open && (
                     <InserterList
                         parent={parent}

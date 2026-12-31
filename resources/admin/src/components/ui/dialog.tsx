@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ComponentProps, HTMLAttributes } from 'react';
 import { cn } from '../../lib/utils';
+import { RememberOpener, useReturnFocus } from './return-focus';
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
@@ -15,22 +16,25 @@ export function DialogContent({
     ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & { closeLabel?: string }) {
     const { t } = useTranslation();
+    const { remember, onCloseAutoFocus } = useReturnFocus();
 
     return (
         <DialogPrimitive.Portal>
             <DialogPrimitive.Overlay className="modal-overlay fixed inset-0 z-50 bg-black/50" />
-            {/* Radix traps focus inside, closes on Esc and returns focus to the trigger. */}
+            {/* Radix traps focus inside and closes on Esc; focus then goes back to the opener. */}
             <DialogPrimitive.Content
+                onCloseAutoFocus={onCloseAutoFocus}
                 className={cn(
                     'modal-panel fixed start-1/2 top-1/2 z-50 grid w-full max-w-lg -translate-y-1/2 gap-4 rounded-lg border bg-popover p-6 text-popover-foreground shadow-lg ltr:-translate-x-1/2 rtl:translate-x-1/2',
                     className,
                 )}
                 {...props}
             >
+                <RememberOpener {...remember} />
                 {children}
                 <DialogPrimitive.Close
                     aria-label={closeLabel ?? t('common.close')}
-                    className="absolute end-4 top-4 rounded-sm opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="absolute end-0.5 top-0.5 flex size-11 items-center justify-center rounded-lg opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     <X className="size-4" aria-hidden="true" />
                 </DialogPrimitive.Close>
@@ -40,7 +44,7 @@ export function DialogContent({
 }
 
 export function DialogHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-    return <div className={cn('flex flex-col gap-1.5 text-start', className)} {...props} />;
+    return <div className={cn('flex flex-col gap-1.5 pe-6 text-start', className)} {...props} />;
 }
 
 export function DialogFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {

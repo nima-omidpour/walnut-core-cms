@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { ShieldCheck, ShieldOff } from 'lucide-react';
@@ -33,6 +33,13 @@ export function TwoFactorSection({ user }: { user: CurrentUserData }) {
     const [busy, setBusy] = useState(false);
     const [codes, setCodes] = useState<string[] | null>(null);
     const status = user.two_factor;
+    const titleRef = useRef<HTMLHeadingElement>(null);
+
+    function closeSetup() {
+        setSettingUp(false);
+        // The button that had focus goes away with the steps.
+        titleRef.current?.focus();
+    }
 
     async function refresh() {
         await queryClient.fetchQuery({ ...meQueryOptions, staleTime: 0 });
@@ -87,7 +94,12 @@ export function TwoFactorSection({ user }: { user: CurrentUserData }) {
                     />
                 )}
                 <div className="space-y-1">
-                    <h2 id="two-factor-title" className="text-sm font-medium">
+                    <h2
+                        ref={titleRef}
+                        id="two-factor-title"
+                        tabIndex={-1}
+                        className="text-sm font-medium focus:outline-none"
+                    >
                         {t('twoFactor.title')}
                     </h2>
                     <p className="text-sm text-muted-foreground">
@@ -109,10 +121,7 @@ export function TwoFactorSection({ user }: { user: CurrentUserData }) {
                 <Button onClick={() => setSettingUp(true)}>{t('twoFactor.turnOn')}</Button>
             )}
             {!status.enabled && settingUp && (
-                <TwoFactorSetup
-                    onDone={() => setSettingUp(false)}
-                    onCancel={() => setSettingUp(false)}
-                />
+                <TwoFactorSetup onDone={closeSetup} onCancel={closeSetup} />
             )}
             {status.enabled && (
                 <div className="flex flex-wrap gap-2">

@@ -23,7 +23,7 @@ import { createLibraryItem, updateLibraryItem, type LibraryKind } from './api';
  * entry. The server checks the blocks (and refuses a reusable block inside a reusable block);
  * its first message is shown here.
  */
-export function LibraryItemDialog({
+export default function LibraryItemDialog({
     kind,
     item,
     open,

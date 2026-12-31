@@ -166,7 +166,10 @@ function UserFormBody({
                     return (
                         <div className="grid grid-cols-2 gap-2" id={id} {...aria}>
                             {roles.map((role) => (
-                                <label key={role.id} className="flex items-center gap-2 text-sm">
+                                <label
+                                    key={role.id}
+                                    className="flex min-h-9 items-center gap-2 text-sm"
+                                >
                                     <Checkbox
                                         checked={selected.includes(role.id)}
                                         onChange={(event) =>

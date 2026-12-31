@@ -65,7 +65,7 @@ export function NeedsActionCard({ data }: DashboardWidgetProps<NeedsActionCardDa
                                         to={link.to}
                                         params={link.params as never}
                                         search={link.search as never}
-                                        className="shrink-0 text-sm text-primary underline underline-offset-4"
+                                        className="-my-2.5 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-end text-sm text-primary underline underline-offset-4"
                                     >
                                         {t(`dashboard.needs.${item.kind}_action`)}
                                     </Link>

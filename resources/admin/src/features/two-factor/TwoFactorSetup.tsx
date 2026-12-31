@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -7,6 +7,7 @@ import { serverMessage } from '../../components/form/server-errors';
 import { useZodForm } from '../../components/form/use-zod-form';
 import { Button } from '../../components/ui/button';
 import { toLatinDigits } from '../../lib/digits';
+import { useFocusOnMount } from '../../lib/use-focus-on-mount';
 import type { TwoFactorSetupData } from '../../types/generated';
 import { meQueryOptions } from '../auth/api';
 import { useConfirmedRun } from '../auth/password-confirmation';
@@ -59,7 +60,7 @@ export function TwoFactorSetup({
 
     if (step.name === 'intro') {
         return (
-            <div className="space-y-4">
+            <StepPanel key="intro">
                 <p className="text-sm text-muted-foreground">{t('twoFactor.intro')}</p>
                 {error !== null && (
                     <p role="alert" className="text-sm text-destructive">
@@ -76,7 +77,7 @@ export function TwoFactorSetup({
                         </Button>
                     )}
                 </div>
-            </div>
+            </StepPanel>
         );
     }
 
@@ -91,12 +92,22 @@ export function TwoFactorSetup({
     }
 
     return (
-        <div className="space-y-4">
+        <StepPanel key="codes">
             <p role="status" className="text-sm font-medium">
                 {t('twoFactor.enabled')}
             </p>
             <RecoveryCodes codes={step.codes} />
             <Button onClick={() => void finish()}>{t('twoFactor.savedCodes')}</Button>
+        </StepPanel>
+    );
+}
+
+/** One step. Each replaces the button that led to it, so focus moves along. */
+function StepPanel({ children }: { children: ReactNode }) {
+    const ref = useFocusOnMount<HTMLDivElement>();
+    return (
+        <div ref={ref} tabIndex={-1} className="space-y-4 focus:outline-none">
+            {children}
         </div>
     );
 }
@@ -126,7 +137,7 @@ function ScanStep({
     );
 
     return (
-        <div className="space-y-4">
+        <StepPanel>
             <ol className="list-decimal space-y-1 ps-5 text-sm text-muted-foreground">
                 <li>{t('twoFactor.stepApp')}</li>
                 <li>{t('twoFactor.stepScan')}</li>
@@ -170,6 +181,6 @@ function ScanStep({
                     )}
                 </div>
             </Form>
-        </div>
+        </StepPanel>
     );
 }

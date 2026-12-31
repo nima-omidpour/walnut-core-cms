@@ -178,10 +178,7 @@ export function LanguageSection({
             {overview?.automatic === false && canSetUp && (
                 <p className="text-xs text-muted-foreground">
                     {t('editor.translation.notSetUp')}{' '}
-                    <Link
-                        to="/settings"
-                        className="text-primary underline-offset-4 hover:underline"
-                    >
+                    <Link to="/settings" className="text-primary underline underline-offset-4">
                         {t('editor.translation.setUp')}
                     </Link>
                 </p>

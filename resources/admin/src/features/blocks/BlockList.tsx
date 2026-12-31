@@ -202,7 +202,7 @@ export function BlockList({
     };
 
     return (
-        <div role="list" aria-label={label} className="space-y-1">
+        <div className="space-y-1">
             <DndContext
                 sensors={sensors}
                 collisionDetection={closestCenter}
@@ -216,18 +216,20 @@ export function BlockList({
                     items={blocks.map((block) => block.id)}
                     strategy={verticalListSortingStrategy}
                 >
-                    {blocks.map((block, index) => (
-                        <SortableBlock
-                            key={block.id}
-                            block={block}
-                            first={index === 0}
-                            last={index === blocks.length - 1}
-                            parent={parent}
-                            focus={focus}
-                            actions={actions}
-                            paragraphFits={paragraphFits}
-                        />
-                    ))}
+                    <div role="list" aria-label={label} className="space-y-1">
+                        {blocks.map((block, index) => (
+                            <SortableBlock
+                                key={block.id}
+                                block={block}
+                                first={index === 0}
+                                last={index === blocks.length - 1}
+                                parent={parent}
+                                focus={focus}
+                                actions={actions}
+                                paragraphFits={paragraphFits}
+                            />
+                        ))}
+                    </div>
                 </SortableContext>
             </DndContext>
             <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -338,7 +340,8 @@ function SortableBlock({
     void _tabIndex;
 
     const toolbar = (
-        <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within/block:opacity-100 group-hover/block:opacity-100">
+        // Gone while the entry cannot be edited: an empty stop for the Tab key otherwise.
+        <div className="flex items-center gap-0.5 in-disabled:hidden opacity-0 transition-opacity group-focus-within/block:opacity-100 group-hover/block:opacity-100">
             <button
                 ref={setActivatorNodeRef}
                 type="button"

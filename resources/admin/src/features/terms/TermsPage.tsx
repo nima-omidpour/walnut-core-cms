@@ -6,6 +6,7 @@ import { serverMessage } from '../../components/form/server-errors';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Button } from '../../components/ui/button';
 import { toast } from '../../components/ui/toaster';
+import { onTabListKeyDown } from '../../lib/tab-keys';
 import { cn } from '../../lib/utils';
 import type { TaxonomyData } from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
@@ -135,6 +136,7 @@ export default function TermsPage() {
                     <div
                         role="tablist"
                         aria-label={t('terms.taxonomies')}
+                        onKeyDown={onTabListKeyDown}
                         className="flex flex-wrap gap-1 border-b"
                     >
                         {list.map((item) => (
@@ -144,6 +146,7 @@ export default function TermsPage() {
                                 role="tab"
                                 id={`taxonomy-tab-${item.id}`}
                                 aria-selected={item.id === taxonomy?.id}
+                                tabIndex={item.id === taxonomy?.id ? 0 : -1}
                                 aria-controls="taxonomy-panel"
                                 onClick={() => setSelectedId(item.id)}
                                 className={cn(

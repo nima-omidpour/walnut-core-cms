@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { serverMessage } from '../../components/form/server-errors';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Button } from '../../components/ui/button';
 import { toast } from '../../components/ui/toaster';
 import { formatDate } from '../../lib/jalali';
+import { onTabListKeyDown } from '../../lib/tab-keys';
 import { cn } from '../../lib/utils';
 import type { LibraryItemData } from '../../types/generated';
 import { can, useCurrentUser } from '../auth/current-user';
@@ -15,7 +16,9 @@ import { plainTextOfBlocks } from '../blocks/library-preview';
 import { ConfirmDialog } from '../entries/ConfirmDialog';
 import { useMediaPicker } from '../media/MediaPicker';
 import { deleteLibraryItem, libraryKeys, libraryQuery, type LibraryKind } from './api';
-import { LibraryItemDialog } from './LibraryItemDialog';
+
+// Brings the block editor along, which the list itself does not need.
+const LibraryItemDialog = lazy(() => import('./LibraryItemDialog'));
 
 const KINDS: LibraryKind[] = ['reusable-blocks', 'page-templates'];
 
@@ -91,6 +94,7 @@ export default function LibraryPage() {
             <div
                 role="tablist"
                 aria-label={t('library.title')}
+                onKeyDown={onTabListKeyDown}
                 className="mb-4 flex gap-1 border-b"
             >
                 {KINDS.map((value) => (
@@ -100,6 +104,7 @@ export default function LibraryPage() {
                         type="button"
                         role="tab"
                         aria-selected={kind === value}
+                        tabIndex={kind === value ? 0 : -1}
                         aria-controls="library-panel"
                         onClick={() => setKind(value)}
                         className={cn(
@@ -176,24 +181,30 @@ export default function LibraryPage() {
             </div>
 
             {editing !== null && blockTypes.data !== undefined && (
-                <LibraryItemDialog
-                    key={`${kind}:${editing.key}`}
-                    kind={kind}
-                    item={editing.item}
-                    open
-                    onOpenChange={(open) => !open && setEditing(null)}
-                    onSaved={() => {
-                        void queryClient.invalidateQueries({ queryKey: libraryKeys.kind(kind) });
-                        toast.success(t('library.saved'));
-                    }}
-                    definitions={blockTypes.data}
-                    media={picker.source}
-                    permissions={permissions}
-                    // A template may use reusable blocks; a reusable block may not hold one.
-                    library={
-                        kind === 'page-templates' ? { reusableBlocks: reusable.data ?? [] } : null
-                    }
-                />
+                <Suspense>
+                    <LibraryItemDialog
+                        key={`${kind}:${editing.key}`}
+                        kind={kind}
+                        item={editing.item}
+                        open
+                        onOpenChange={(open) => !open && setEditing(null)}
+                        onSaved={() => {
+                            void queryClient.invalidateQueries({
+                                queryKey: libraryKeys.kind(kind),
+                            });
+                            toast.success(t('library.saved'));
+                        }}
+                        definitions={blockTypes.data}
+                        media={picker.source}
+                        permissions={permissions}
+                        // A template may use reusable blocks; a reusable block may not hold one.
+                        library={
+                            kind === 'page-templates'
+                                ? { reusableBlocks: reusable.data ?? [] }
+                                : null
+                        }
+                    />
+                </Suspense>
             )}
             <ConfirmDialog
                 open={deleting !== null}

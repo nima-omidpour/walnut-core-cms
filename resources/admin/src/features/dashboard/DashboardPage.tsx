@@ -108,7 +108,7 @@ export default function DashboardPage() {
                     {t('dashboard.empty')}
                 </section>
             ) : (
-                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+                <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
                     <Column
                         cards={dashboard.data.widgets.filter((card) => card.column === 'main')}
                     />

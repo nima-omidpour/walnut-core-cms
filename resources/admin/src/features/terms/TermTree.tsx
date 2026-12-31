@@ -224,7 +224,7 @@ function TermRow({
                     {...listeners}
                     disabled={busy}
                     aria-label={t('terms.drag.handle', { name: node.name })}
-                    className="cursor-grab touch-none rounded p-2 text-muted-foreground sm:p-1 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+                    className="cursor-grab touch-none rounded p-2 text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
                 >
                     <GripVertical className="size-4" aria-hidden="true" />
                 </button>
@@ -236,7 +236,7 @@ function TermRow({
                 </span>
             </div>
             {canManage && (
-                <div className="ms-auto flex shrink-0 items-center gap-0.5">
+                <div className="ms-auto flex flex-wrap items-center justify-end gap-0.5">
                     {moveButton('up', ArrowUp)}
                     {moveButton('down', ArrowDown)}
                     {hierarchical && moveButton('outdent', IndentDecrease)}

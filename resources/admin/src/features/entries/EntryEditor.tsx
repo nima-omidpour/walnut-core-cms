@@ -790,7 +790,7 @@ export function EntryEditor({
                 )}
                 {copyOffered && copy !== null && (
                     <div className="flex flex-wrap items-center gap-3 border-b bg-info px-4 py-3 text-sm text-info-foreground">
-                        <p className="flex-1">
+                        <p role="status" className="flex-1">
                             {t('editor.autosaveCopy.message', {
                                 time:
                                     copy.saved_at === null
@@ -807,7 +807,10 @@ export function EntryEditor({
                     </div>
                 )}
                 {readOnly && (
-                    <p className="border-b bg-muted px-4 py-3 text-sm text-secondary-foreground">
+                    <p
+                        role="status"
+                        className="border-b bg-muted px-4 py-3 text-sm text-secondary-foreground"
+                    >
                         {trashed ? t('editor.trashedNotice') : t('editor.readOnlyNotice')}
                     </p>
                 )}

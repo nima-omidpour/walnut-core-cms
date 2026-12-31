@@ -595,6 +595,8 @@ export const en = {
         clearFilters: 'Clear filters',
         filterAll: 'All',
         selected: '{{count}} selected',
+        announceSelected: '{{count}} selected. The bulk actions are above the table.',
+        announceTotal: 'List updated: {{count}} items.',
         selectAll: 'Select all rows on this page',
         selectRow: 'Select this row',
         rowsPerPage: 'Rows per page',

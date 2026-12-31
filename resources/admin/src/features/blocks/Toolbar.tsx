@@ -13,7 +13,7 @@ export function Toolbar({ className, ...props }: ComponentProps<typeof ToolbarPr
     return (
         <ToolbarPrimitive.Root
             dir={dir}
-            className={cn('flex flex-wrap items-center gap-0.5', className)}
+            className={cn('flex flex-wrap items-center gap-0.5 in-disabled:hidden', className)}
             {...props}
         />
     );

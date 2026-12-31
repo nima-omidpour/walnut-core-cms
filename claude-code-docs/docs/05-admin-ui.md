@@ -96,11 +96,16 @@ The mockups load Vazirmatn from Google Fonts only to render; the admin itself se
 - Stored codes are never shown as they are (task 2.8): the four system roles and the core permissions have texts (`roles.names`, `permissions.names`; `features/roles/labels.ts`), the stored role name stays beside the text on the roles screen, and the activity log puts statuses, types, languages, dates, roles and settings into words (`features/activity/labels.ts`). A permission of a module without a text shows its name.
 - One Persian word for one thing: «پوسته» theme, «قالب» page template, «ماژول» module, «افزونه» PHP extension, «پیوند» link, «نشانی» address, «گذرواژه» password, «فایل», «تصویر», «جستجو», «لوگو».
 - Permissions: a `<Can permission="content.publish">` component and route guards driven by `/me`.
-- Performance: route-level code splitting; the editor bundle loads only on edit screens; the toast library loads with the first toast. The initial load (entry JS and CSS, gzipped, without the font) must stay within 250 KB: `npm run budget` after a build, run in CI.
+- Performance: route-level code splitting; the editor bundle loads only on edit screens; the toast library loads with the first toast. The initial load (entry JS and CSS, gzipped, without the font) must stay within 250 KB: `npm run budget` after a build, run in CI and in the release build. A list screen that can open the block editor (the content library) loads it with `lazy()`.
 - Accessibility: keyboard-usable menus and dialogs (Radix), visible focus, labels on every input; WCAG 2.1 AA target.
   - A "skip to content" link is the first Tab stop; changing screen moves focus to the main area.
   - Every screen names the browser tab: `PageHeader` does it, other screens call `useDocumentTitle()`.
   - Toasts are repeated in a live region (the toast library announces nothing).
+  - Closing a dialog gives focus back to what opened it, or to the main area when that is gone or another screen opened. `DialogContent` does it; a dialog built on the Radix parts uses `useReturnFocus()` (`components/ui/return-focus.tsx`). A choice in a `PopoverContent` may move focus itself, such as to a new block's first field. A part of a screen that replaces its own button uses `useFocusOnMount()`.
+  - A list says in a live region how many items it has after a filter, sort or page change, and how many are selected. A row's checkbox is described by the row's first cell.
+  - Tab lists are one Tab stop; arrows (in the reading direction), Home and End move between the tabs (`onTabListKeyDown`).
+  - Every pop-up has a name (`aria-label` on `PopoverContent`). A page has one `<main>`; screens outside the layout bring their own.
+  - Every screen fits a 320 px wide window without sideways scrolling (tables scroll inside their own box).
   - Control borders use `--input` (3:1 against the page); dividers and cards use `--border`.
 - Extensibility: modules register routes, sidebar items, dashboard widgets and editor blocks through a small registry (`registerAdminModule({...})`).
 - No foreign runtime calls: no Google Fonts, CDNs or analytics in the admin bundle.

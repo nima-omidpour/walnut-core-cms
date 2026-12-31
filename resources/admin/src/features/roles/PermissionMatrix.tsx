@@ -70,7 +70,7 @@ export function PermissionMatrix({
                             disabled={disabled}
                         >
                             <legend className="px-1">
-                                <label className="flex items-center gap-2 text-sm font-medium">
+                                <label className="flex min-h-9 items-center gap-2 text-sm font-medium">
                                     <Checkbox
                                         checked={all}
                                         indeterminate={count > 0 && !all}
@@ -83,9 +83,12 @@ export function PermissionMatrix({
                                     </span>
                                 </label>
                             </legend>
-                            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            <div className="mt-1 grid grid-cols-1 gap-x-2 sm:grid-cols-2">
                                 {group.permissions.map((name) => (
-                                    <label key={name} className="flex items-center gap-2 text-sm">
+                                    <label
+                                        key={name}
+                                        className="flex min-h-9 items-center gap-2 text-sm"
+                                    >
                                         <Checkbox
                                             checked={selected.has(name)}
                                             disabled={disabled}

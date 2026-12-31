@@ -19,7 +19,7 @@ export function DraftsCard({ data }: DashboardWidgetProps<DraftsCardData>) {
                     <Link
                         to="/posts"
                         search={{ 'filter.status': 'draft', 'filter.locale': 'all' } as never}
-                        className="text-sm text-primary underline underline-offset-4"
+                        className="-my-2.5 inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4"
                     >
                         {t('dashboard.drafts.all', {
                             shown: formatNumber(data.total, i18n.language),
@@ -33,8 +33,11 @@ export function DraftsCard({ data }: DashboardWidgetProps<DraftsCardData>) {
             ) : (
                 <CardList>
                     {data.entries.map((entry) => (
-                        <li key={entry.id} className="flex items-center justify-between gap-4 py-3">
-                            <div className="min-w-0">
+                        <li
+                            key={entry.id}
+                            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3"
+                        >
+                            <div className="min-w-0 flex-[1_1_10rem]">
                                 <p className="truncate font-medium">{entry.title}</p>
                                 <p className="text-xs text-muted-foreground">
                                     {t(`dashboard.type.${entry.type}`, {

@@ -595,6 +595,8 @@ export const fa = {
         clearFilters: 'پاک کردن فیلترها',
         filterAll: 'همه',
         selected: '{{count}} مورد انتخاب شده',
+        announceSelected: '{{count}} مورد انتخاب شد. دکمه‌های کار گروهی بالای جدول است.',
+        announceTotal: 'فهرست به‌روز شد: {{count}} مورد.',
         selectAll: 'انتخاب همه ردیف‌های این صفحه',
         selectRow: 'انتخاب این ردیف',
         rowsPerPage: 'تعداد در هر صفحه',
