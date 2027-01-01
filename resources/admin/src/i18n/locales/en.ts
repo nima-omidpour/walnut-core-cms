@@ -1078,6 +1078,22 @@ export const en = {
             confirm: 'Move to trash',
             done: 'Moved to the trash.',
         },
+        place: {
+            open: 'Pick on the map',
+            title: 'Pick the place on the map',
+            description:
+                'Move the map, then click the place. You can also drag the pin. With the keyboard: arrows move the map, Enter puts the pin in its middle.',
+            map: 'Map',
+            zoomIn: 'Zoom in',
+            zoomOut: 'Zoom out',
+            none: 'No place picked yet.',
+            loading: 'Looking for the address…',
+            found: 'Address found. Correct it if needed.',
+            partly: 'Only part of the address was found. Check the other box.',
+            nothing: 'No address was found for this place. Type it yourself.',
+            broken: 'The pictures of the map do not load. Check your internet connection, or close this and type the numbers.',
+            save: 'Use this place',
+        },
         rows: {
             none: 'Nothing added yet.',
             count: 'Rows: {{number}}',

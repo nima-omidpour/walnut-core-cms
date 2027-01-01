@@ -143,6 +143,26 @@ final class ContentTypeRegistry
         return array_keys($keys);
     }
 
+    /**
+     * The other sites that the maps of the types' fields show pictures from (ADR 0024).
+     *
+     * @return list<string>
+     */
+    public function mapOrigins(): array
+    {
+        $origins = [];
+        foreach ($this->types as $type) {
+            foreach ($type->fields as $field) {
+                $origin = $field->mapView()?->origin();
+                if ($origin !== null) {
+                    $origins[$origin] = true;
+                }
+            }
+        }
+
+        return array_keys($origins);
+    }
+
     /** Whether entries of this type may use terms of this taxonomy. */
     public function allowsTaxonomy(ContentType $type, string $taxonomyKey): bool
     {

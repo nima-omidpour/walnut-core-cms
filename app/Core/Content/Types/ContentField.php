@@ -49,6 +49,8 @@ final readonly class ContentField
      * @param  ListNumbering|null  $numbering  list: how the editor adds many rows at once
      * @param  string|null  $pattern  text outside a list: what a value usually looks like, as a regular expression that PHP and JavaScript both read, without delimiters or anchors. It is tested with Latin digits, "." and ","
      * @param  string|null  $warning  text: what the editor says beside a value unlike the pattern; it is saved all the same
+     * @param  class-string<MapSource>|null  $map  text outside a list: the map a place is picked on; the value becomes "37.28080, 49.58320" (latitude, longitude)
+     * @param  list<string>  $fills  text with a map: other text fields of the type that the picked place can fill in
      */
     public function __construct(
         public string $name,
@@ -66,6 +68,8 @@ final readonly class ContentField
         public ?ListNumbering $numbering = null,
         public ?string $pattern = null,
         public ?string $warning = null,
+        public ?string $map = null,
+        public array $fills = [],
     ) {
         if (preg_match(self::NAME_PATTERN, $name) !== 1 || in_array($name, self::RESERVED_NAMES, true)) {
             throw new InvalidArgumentException("Invalid content field name \"{$name}\": use lower-case letters, digits and _, starting with a letter.");
@@ -82,15 +86,27 @@ final readonly class ContentField
         if (($pattern === null) !== ($warning === null) || ($pattern !== null && $type !== ContentFieldType::Text)) {
             throw new InvalidArgumentException("The field \"{$name}\" needs both a pattern and a warning, and must be a text field, to warn about a value.");
         }
+        if ($map !== null && ($type !== ContentFieldType::Text || ! is_subclass_of($map, MapSource::class))) {
+            throw new InvalidArgumentException("The field \"{$name}\" must be a text field, and its map a MapSource, to pick a place.");
+        }
+        if ($fills !== [] && $map === null) {
+            throw new InvalidArgumentException("The field \"{$name}\" needs a map to fill in other fields.");
+        }
         if ($type === ContentFieldType::List) {
             $this->checkList();
         }
     }
 
-    /** With `$pattern` and `$warning` the editor warns about a value that looks wrong, such as a mistyped code. */
-    public static function text(string $name, string $label, bool $required = false, ?int $max = null, ?string $help = null, ?string $pattern = null, ?string $warning = null): self
+    /**
+     * With `$pattern` and `$warning` the editor warns about a value that looks wrong, such as a
+     * mistyped code. With `$map` a place can be picked on a map, which can fill in other fields.
+     *
+     * @param  class-string<MapSource>|null  $map
+     * @param  list<string>  $fills
+     */
+    public static function text(string $name, string $label, bool $required = false, ?int $max = null, ?string $help = null, ?string $pattern = null, ?string $warning = null, ?string $map = null, array $fills = []): self
     {
-        return new self($name, ContentFieldType::Text, $label, $required, $help, max: $max ?? self::TEXT_MAX, pattern: $pattern, warning: $warning);
+        return new self($name, ContentFieldType::Text, $label, $required, $help, max: $max ?? self::TEXT_MAX, pattern: $pattern, warning: $warning, map: $map, fills: $fills);
     }
 
     public static function textarea(string $name, string $label, bool $required = false, ?int $max = null, ?string $help = null): self
@@ -151,12 +167,27 @@ final readonly class ContentField
         return new self($name, ContentFieldType::Reference, $label, $required, $help, of: $of);
     }
 
+    /** The map a place is picked on, or null when the field has none. */
+    public function mapView(): ?MapView
+    {
+        if ($this->map === null) {
+            return null;
+        }
+        /** @var MapSource $source */
+        $source = app($this->map);
+
+        return $source->map();
+    }
+
     private function checkList(): void
     {
         $types = [];
         foreach ($this->fields as $field) {
             if ($field->type === ContentFieldType::List || $field->name === self::ROW_ID || isset($types[$field->name])) {
                 throw new InvalidArgumentException("The list \"{$this->name}\" cannot have the row field \"{$field->name}\": it is another list, a reserved name or declared twice.");
+            }
+            if ($field->map !== null) {
+                throw new InvalidArgumentException("The row field \"{$field->name}\" of the list \"{$this->name}\" cannot have a map.");
             }
             if ($field->pattern !== null) {
                 throw new InvalidArgumentException("The row field \"{$field->name}\" of the list \"{$this->name}\" cannot have a pattern: the table of rows shows no warnings.");

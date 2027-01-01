@@ -43,10 +43,13 @@ final class ContentFieldData extends Data
         public ?string $pattern,
         /** text: said beside a value unlike the pattern, which is saved all the same. */
         public ?string $warning,
+        /** text: the map a place can be picked on (ADR 0024). */
+        public ?ContentFieldMapData $map,
     ) {}
 
     public static function fromField(ContentField $field): self
     {
+        $map = $field->mapView();
         $options = null;
         if ($field->type === ContentFieldType::Select) {
             $options = [];
@@ -72,6 +75,7 @@ final class ContentFieldData extends Data
             numbering: $field->numbering === null ? null : new ListNumberingData($field->numbering->group, $field->numbering->number),
             pattern: $field->pattern,
             warning: $field->warning !== null ? __($field->warning) : null,
+            map: $map === null ? null : ContentFieldMapData::fromView($map, $field->fills),
         );
     }
 }

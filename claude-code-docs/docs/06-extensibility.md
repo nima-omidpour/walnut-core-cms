@@ -36,6 +36,7 @@ $this->app->make(ContentTypeRegistry::class)->register(new ContentType(
 - **Lists (ADR 0022):** `ContentField::list()` holds rows with fields of their own, edited as a table; `ContentField::reference()` chooses a row by its `id`. They are not in the view's `$fields`: read them from `$entry->fields`. See [Build a module](developers/building-a-module.md).
 - **Groups (ADR 0023):** `groups: [new ContentFieldGroup('Place', ['venue', 'address'])]` shows those fields as a section in the middle of the editor; fields in no group stay in its side panel.
 - **Warnings:** `ContentField::text(..., pattern: '...', warning: '...')` shows the warning beside a value unlike the pattern. It is advice for the editor; the value is saved all the same.
+- **Picking a place (ADR 0024):** `ContentField::text('position', 'Position', map: VenueMap::class, fills: ['street'])` adds "Pick on the map" under the field. `VenueMap` implements `MapSource`: the map's pictures, and what is known about a place. The core names no map service. See [Build a module](developers/building-a-module.md).
 - **Dashboard button:** `quickCreate: true` adds "New {type}" to the dashboard's quick actions.
 - Taxonomies are rows: create them in a module migration (`insertOrIgnore` on `taxonomies` by `key`). A taxonomy a custom type lists is only offered to that type; pages and posts use the rest.
 - Labels are source strings passed through `__()`; ship a `lang/fa.json` and call `loadJsonTranslationsFrom()` in `boot()`.

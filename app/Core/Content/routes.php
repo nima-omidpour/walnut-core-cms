@@ -9,6 +9,7 @@ use App\Core\Content\Http\Controllers\EntryController;
 use App\Core\Content\Http\Controllers\EntryPreviewController;
 use App\Core\Content\Http\Controllers\EntryRevisionController;
 use App\Core\Content\Http\Controllers\PageTemplateController;
+use App\Core\Content\Http\Controllers\PlaceController;
 use App\Core\Content\Http\Controllers\ReusableBlockController;
 use App\Core\Content\Http\Controllers\TaxonomyController;
 use App\Core\Content\Http\Controllers\TermController;
@@ -35,6 +36,9 @@ AdminApi::routes(function (): void {
     // The content types (task 3.2): page, post and the ones enabled modules declare.
     Route::get('content-types', ContentTypeController::class)
         ->middleware('can:viewAny,'.Entry::class)->name('content-types.index');
+    // What is at a place picked on a field's map (ADR 0024). Limited: it asks another site.
+    Route::get('content-types/{type}/fields/{field}/place', PlaceController::class)
+        ->middleware(['can:create,'.Entry::class, 'throttle:30,1'])->name('content-types.place');
 
     // The content library (task 3.3): reusable blocks and page templates (LibraryPolicy).
     Route::get('reusable-blocks', [ReusableBlockController::class, 'index'])

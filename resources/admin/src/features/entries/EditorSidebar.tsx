@@ -130,6 +130,8 @@ export function EditorSidebar({
                             fields={contentType.fields}
                             media={media}
                             readOnly={readOnly}
+                            type={contentType.name}
+                            locale={locale}
                         />
                     ))}
                 </Section>

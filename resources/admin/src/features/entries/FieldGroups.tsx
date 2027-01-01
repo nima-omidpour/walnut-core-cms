@@ -24,6 +24,8 @@ type FieldGroupsProps = {
     contentType: ContentTypeData;
     media: MediaSource | null;
     readOnly: boolean;
+    /** The entry's language. */
+    locale: string | undefined;
 };
 
 /**
@@ -31,7 +33,7 @@ type FieldGroupsProps = {
  * editor, two fields to a row. They are part of the form around the text, so they follow the
  * admin's language and direction, not the entry's.
  */
-export function FieldGroups({ contentType, media, readOnly }: FieldGroupsProps) {
+export function FieldGroups({ contentType, media, readOnly, locale }: FieldGroupsProps) {
     const { i18n } = useTranslation();
 
     return (
@@ -43,6 +45,7 @@ export function FieldGroups({ contentType, media, readOnly }: FieldGroupsProps) 
                     contentType={contentType}
                     media={media}
                     readOnly={readOnly}
+                    locale={locale}
                 />
             ))}
         </div>
@@ -54,6 +57,7 @@ function Group({
     contentType,
     media,
     readOnly,
+    locale,
 }: FieldGroupsProps & { group: ContentFieldGroupData }) {
     const id = useId();
     const fields = group.fields.flatMap(
@@ -87,6 +91,8 @@ function Group({
                                 fields={contentType.fields}
                                 media={media}
                                 readOnly={readOnly}
+                                type={contentType.name}
+                                locale={locale}
                             />
                         )}
                     </div>

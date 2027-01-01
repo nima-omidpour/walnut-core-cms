@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Security\Http\Middleware;
 
+use App\Core\Content\Types\ContentTypeRegistry;
 use App\Core\Installer\Installation;
 use App\Core\Settings\Groups\SecuritySettings;
 use App\Core\Settings\SettingsManager;
@@ -11,6 +12,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * The headers docs/07 "HTTP headers and transport" asks for, on every response the app sends
@@ -45,6 +47,7 @@ final class SecurityHeaders
     public function __construct(
         private readonly Installation $installation,
         private readonly SettingsManager $settings,
+        private readonly ContentTypeRegistry $types,
     ) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -107,7 +110,24 @@ final class SecurityHeaders
             return null;
         }
 
-        return sprintf(self::ADMIN_CSP, $this->mediaOrigin());
+        return sprintf(self::ADMIN_CSP, $this->mediaOrigin().$this->mapOrigins($request));
+    }
+
+    /** The pictures of the maps in the entry editor (ADR 0024). Only the page needs them, not the API. */
+    private function mapOrigins(Request $request): string
+    {
+        if (! $request->is('admin', 'admin/*') || ! $this->installation->isInstalled()) {
+            return '';
+        }
+
+        try {
+            return implode('', array_map(fn (string $origin): string => ' '.$origin, $this->types->mapOrigins()));
+        } catch (Throwable $e) {
+            // A module's broken map must not take the whole admin down with it.
+            report($e);
+
+            return '';
+        }
     }
 
     /**

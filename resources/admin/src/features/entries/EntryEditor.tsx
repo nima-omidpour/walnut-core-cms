@@ -834,6 +834,7 @@ export function EntryEditor({
                                         contentType={contentType}
                                         media={media}
                                         readOnly={readOnly}
+                                        locale={locale}
                                     />
                                     <div lang={lang} dir={i18n.dir()} className="pt-2">
                                         <h2 className="text-base font-semibold">

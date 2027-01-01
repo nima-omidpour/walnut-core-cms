@@ -94,6 +94,7 @@ $this->app->make(ContentTypeRegistry::class)->register(new ContentType(
 - Taxonomies are database rows: create them in a module migration with `insertOrIgnore` (see the Portfolio migration).
 - `quickCreate: true` puts a "New Event" button on the dashboard. Use it for the one type editors add to most.
 - A text field can warn about a value that looks wrong, without refusing it: `ContentField::text('code', 'Code', pattern: '[A-Z]{2}\d{4}', warning: 'A code looks like AB1234.')`. The pattern has no delimiters or anchors, must work in both PHP and JavaScript, and is tested with Latin digits. Not for the fields of a list's rows.
+- A place can be picked on a map: `ContentField::text('position', 'Position', map: VenueMap::class, fills: ['address'])`. The value becomes `37.28080, 49.58320` (latitude, longitude). `VenueMap` implements `App\Core\Content\Types\MapSource`: `map()` returns a `MapView` (address of the pictures with `{z}`, `{x}`, `{y}`, credit, centre), and `valuesAt()` returns texts for the fields in `fills`, such as `['address' => '...']`, or `[]`. Ask other sites there with a short timeout, and keep their answers in the cache. Not for the fields of a list's rows.
 - Labels are source strings passed through `__()`; translate them in `lang/fa.json`.
 - Content types use the shared `content.*` permissions.
 - When the module is off, its entries stay in the database but leave the public site, sitemaps and search.

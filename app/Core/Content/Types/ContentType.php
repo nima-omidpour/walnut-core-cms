@@ -90,6 +90,13 @@ final readonly class ContentType
                 }
             }
         }
+        foreach ($fields as $field) {
+            foreach ($field->fills as $filled) {
+                if ($filled === $field->name || ! in_array($this->field($filled)?->type, [ContentFieldType::Text, ContentFieldType::Textarea], true)) {
+                    throw new InvalidArgumentException("The map of the field \"{$field->name}\" of the content type \"{$name}\" fills in \"{$filled}\", which is not another text field of that type.");
+                }
+            }
+        }
         $grouped = [];
         foreach ($groups as $group) {
             foreach ($group->fields as $field) {

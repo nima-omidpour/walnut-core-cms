@@ -1,5 +1,5 @@
-import { FileText, ImageIcon, TriangleAlert, X } from 'lucide-react';
-import { useId, useState } from 'react';
+import { FileText, ImageIcon, MapPin, TriangleAlert, X } from 'lucide-react';
+import { lazy, Suspense, useId, useState } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '../../components/form/FormField';
@@ -16,12 +16,15 @@ import {
     SelectValue,
 } from '../../components/ui/select';
 import { displayDigits, toLatinDigits } from '../../lib/digits';
-import type { ContentFieldData } from '../../types/generated';
+import type { ContentFieldData, ContentFieldMapData } from '../../types/generated';
 import type { MediaSource } from '../blocks/context';
 import { dayToInstant, instantToDay } from './day';
 import { NONE, textareaClass } from './field-control';
 import type { EntryFormValues } from './form';
 import { useRowOptions } from './use-row-options';
+
+// The map library comes along only when somebody opens the map.
+const PlaceDialog = lazy(() => import('./PlaceDialog'));
 
 /**
  * One field the content type declares (task 3.2), bound to `fields.<name>`. The server checks
@@ -32,12 +35,17 @@ export function CustomField({
     fields,
     media,
     readOnly,
+    type,
+    locale,
 }: {
     field: ContentFieldData;
     /** Every field of the content type, for the lists that references choose from. */
     fields: readonly ContentFieldData[];
     media: MediaSource | null;
     readOnly: boolean;
+    /** The entry's content type and language, for the map of a field. */
+    type: string;
+    locale: string | undefined;
 }) {
     const { t } = useTranslation();
     const name = `fields.${field.name}` as const;
@@ -176,7 +184,20 @@ export function CustomField({
             );
         default:
             // text and url
-            return <LineField field={field} readOnly={readOnly} />;
+            return (
+                <>
+                    <LineField field={field} readOnly={readOnly} />
+                    {field.map !== null && !readOnly && (
+                        <PlaceButton
+                            field={field}
+                            map={field.map}
+                            fields={fields}
+                            type={type}
+                            locale={locale}
+                        />
+                    )}
+                </>
+            );
     }
 }
 
@@ -241,6 +262,32 @@ function LineField({ field, readOnly }: { field: ContentFieldData; readOnly: boo
                 )}
             </div>
         </div>
+    );
+}
+
+/** Opens the map that a place is picked on (ADR 0024). */
+function PlaceButton(props: {
+    field: ContentFieldData;
+    map: ContentFieldMapData;
+    fields: readonly ContentFieldData[];
+    type: string;
+    locale: string | undefined;
+}) {
+    const { t } = useTranslation();
+    const [open, setOpen] = useState(false);
+
+    return (
+        <>
+            <Button variant="outline" className="mt-2 w-full" onClick={() => setOpen(true)}>
+                <MapPin className="size-4" aria-hidden="true" />
+                {t('editor.place.open')}
+            </Button>
+            {open && (
+                <Suspense fallback={null}>
+                    <PlaceDialog {...props} onClose={() => setOpen(false)} />
+                </Suspense>
+            )}
+        </>
     );
 }
 

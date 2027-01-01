@@ -75,6 +75,7 @@ final class PermissionMatrix
             'admin.api.appearance.theme' => ['method' => 'PUT', 'uri' => '/api/admin/v1/appearance/theme', 'permission' => 'themes.manage', 'body' => []],
             'admin.api.appearance.settings' => ['method' => 'PATCH', 'uri' => '/api/admin/v1/appearance/settings', 'permission' => 'themes.manage', 'body' => []],
             'admin.api.content-types.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/content-types', 'permission' => 'content.view', 'body' => []],
+            'admin.api.content-types.place' => ['method' => 'GET', 'uri' => '/api/admin/v1/content-types/page/fields/place/place', 'permission' => 'content.create', 'body' => []],
             'admin.api.reusable-blocks.index' => ['method' => 'GET', 'uri' => '/api/admin/v1/reusable-blocks', 'permission' => 'content.view', 'body' => []],
             'admin.api.reusable-blocks.store' => ['method' => 'POST', 'uri' => '/api/admin/v1/reusable-blocks', 'permission' => 'content.create', 'body' => []],
             'admin.api.reusable-blocks.update' => ['method' => 'PATCH', 'uri' => '/api/admin/v1/reusable-blocks/{reusableBlock}', 'permission' => 'content.update_any', 'body' => []],

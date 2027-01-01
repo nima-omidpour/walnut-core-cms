@@ -84,10 +84,19 @@ of: string | null,
 numbering: ListNumberingData | null,
 pattern: string | null,
 warning: string | null,
+map: ContentFieldMapData | null,
 };
 export type ContentFieldGroupData = {
 label: string,
 fields: string[],
+};
+export type ContentFieldMapData = {
+tiles: string,
+credit: string,
+credit_url: string | null,
+latitude: number,
+longitude: number,
+fills: string[],
 };
 export type ContentFieldType = 'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'url' | 'date' | 'media' | 'list' | 'reference';
 export type ContentOptionData = {
